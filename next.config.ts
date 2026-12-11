@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // Explicit opt-out keeps pre-16.5 prefetching; adopting Partial Prefetching
+  // is a separate migration (required in the next major).
+  partialPrefetching: false,
   // The OG/apple-icon routes read source assets at generation time via
   // `process.cwd()` + a literal path. `@vercel/nft` usually traces literal
   // reads, but declaring them guarantees the files ship in the function bundle

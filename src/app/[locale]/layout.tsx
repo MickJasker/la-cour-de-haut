@@ -33,6 +33,11 @@ const ptSerif = PT_Serif({
   weight: ["400", "700"],
 });
 
+// The header, footer links and modal slot read URL hooks outside <Suspense>.
+// Since Next 16.5 that 500s when a page is regenerated after a tag
+// revalidation (i.e. after an owner save), unless the layout opts out here.
+export const instant = false;
+
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }
