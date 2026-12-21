@@ -36,10 +36,10 @@ type FeedResult = { found: boolean; body?: string };
  */
 async function buildFeed(token: string): Promise<FeedResult> {
   "use cache: remote";
-  // `hours` = 1-hour server revalidate: the backstop for time-driven
-  // transitions no mutation announces (lazy hold expiry, bookings aging into
-  // the past). Event-driven changes invalidate immediately via updateTag.
-  cacheLife("hours");
+  // Every fill wakes Neon, so keep revalidate long (ADR-0024 amendment).
+  // Mutations still invalidate immediately via updateTag; the backstop only
+  // covers time-driven transitions. `expire` must exceed `revalidate`.
+  cacheLife({ revalidate: 60 * 60 * 24, expire: 60 * 60 * 24 * 7 });
   cacheTag(CACHE_TAGS.icalExport);
 
   const db = getDb();
