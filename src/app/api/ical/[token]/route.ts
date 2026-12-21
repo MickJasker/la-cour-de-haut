@@ -36,10 +36,12 @@ type FeedResult = { found: boolean; body?: string };
  */
 async function buildFeed(token: string): Promise<FeedResult> {
   "use cache: remote";
-  // `hours` = 1-hour server revalidate: the backstop for time-driven
-  // transitions no mutation announces (lazy hold expiry, bookings aging into
-  // the past). Event-driven changes invalidate immediately via updateTag.
-  cacheLife("hours");
+  // 24-hour server revalidate: the backstop for time-driven transitions no
+  // mutation announces (lazy hold expiry, bookings aging into the past). Every
+  // fill wakes Neon (ADR-0024 amendment 2026-12-21: hourly fills woke prod ~72
+  // times a day), so this stays long. Event-driven changes still invalidate
+  // immediately via updateTag. `expire` must exceed `revalidate`.
+  cacheLife({ revalidate: 60 * 60 * 24, expire: 60 * 60 * 24 * 7 });
   cacheTag(CACHE_TAGS.icalExport);
 
   const db = getDb();
