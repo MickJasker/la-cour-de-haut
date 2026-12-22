@@ -53,6 +53,23 @@ test.describe("booking dialog — intercepting route", () => {
     await expect(page).toHaveURL(/\/nl$/);
   });
 
+  test("the dialog shows again when reopened after closing", async ({
+    page,
+  }) => {
+    const bookLink = page.getByRole("banner").locator("a[href$='/book']");
+    const dialog = page.getByRole("dialog");
+
+    await bookLink.click();
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(page).toHaveURL(/\/nl$/);
+
+    await bookLink.click();
+    await expect(dialog).toBeVisible();
+    await expect(page).toHaveURL(/\/nl\/book$/);
+  });
+
   test("the privacy link opens in a new tab and keeps the dialog and form state intact", async ({
     page,
   }) => {
@@ -112,7 +129,9 @@ test.describe("booking page — direct navigation (hard refresh)", () => {
 });
 
 test.describe("booking dialog — locale variants", () => {
-  for (const locale of ["nl", "en", "fr", "de"]) {
+  const MONDAY = { nl: "maandag", en: "Monday", fr: "lundi", de: "Montag" };
+
+  for (const [locale, monday] of Object.entries(MONDAY)) {
     test(`dialog opens correctly on /${locale}`, async ({ page }) => {
       await page.goto(`/${locale}`);
       // Locate the header CTA by its /book href, not its per-locale label
@@ -121,7 +140,11 @@ test.describe("booking dialog — locale variants", () => {
       await page.getByRole("banner").locator("a[href$='/book']").click();
 
       await expect(page).toHaveURL(new RegExp(`\\/${locale}\\/book`));
-      await expect(page.getByRole("dialog")).toBeVisible();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog).toBeVisible();
+      await expect(
+        dialog.locator(`th[aria-label="${monday}"]`).first(),
+      ).toBeVisible();
 
       await page.keyboard.press("Escape");
       await expect(page).toHaveURL(new RegExp(`\\/${locale}$`));

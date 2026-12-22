@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
 /**
  * Client Components in a parallel-route slot aren't remounted by the App
@@ -11,7 +11,17 @@ import type { ReactNode } from "react";
  * which it always does across an open/close cycle (the modal route vs. the
  * page it was intercepted from).
  */
-export function ModalSlot({ children }: { children: ReactNode }) {
+function KeyedByPathname({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   return <div key={pathname}>{children}</div>;
+}
+
+// The pathname is unknown while a page with dynamic params is prerendered. The
+// fallback must not render `children`, or it could suspend as well.
+export function ModalSlot({ children }: { children: ReactNode }) {
+  return (
+    <Suspense fallback={null}>
+      <KeyedByPathname>{children}</KeyedByPathname>
+    </Suspense>
+  );
 }

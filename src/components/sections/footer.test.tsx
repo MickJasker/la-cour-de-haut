@@ -19,8 +19,8 @@ vi.mock("@/lib/pages/page-queries", () => ({
   getPublishedPageBySlug: getPublishedPageBySlugMock,
 }));
 
-// The real Link resolves the active locale via next/navigation's router
-// context, which isn't mounted under a bare react-dom render. Footer's own
+// The real Link resolves the active locale via I18nProvider, which isn't
+// mounted under a bare react-dom render. Footer's own
 // behavior under test is the legal-links degrade, not Link's locale
 // prefixing, so stub it down to a plain anchor.
 vi.mock("@/i18n/navigation", () => ({
