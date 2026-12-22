@@ -25,6 +25,10 @@ const BASE_URL = getBaseUrl();
 // becomes "poi-2"), so a page can never be shadowed.
 export const generateStaticParams = pageStaticParams;
 
+// Render unlisted slugs in full before responding. Otherwise Partial
+// Prefetching sends the App Shell first and `notFound()` can only be a 200.
+export const ensureStatic = "navigation";
+
 export async function generateMetadata({
   params,
 }: {

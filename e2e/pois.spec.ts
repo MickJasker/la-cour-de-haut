@@ -20,7 +20,7 @@ async function gotoFresh(page: Page, path: string) {
       `Failed to revalidate poi cache (status ${res.status}). Is E2E_TESTING set?`,
     );
   }
-  await page.goto(path);
+  return page.goto(path);
 }
 
 async function seedPoi(opts: {
@@ -267,7 +267,8 @@ test.describe("pois: detail view", () => {
   });
 
   test("unknown slug is not found", async ({ page }) => {
-    await gotoFresh(page, "/nl/poi/bestaat-niet");
+    const response = await gotoFresh(page, "/nl/poi/bestaat-niet");
+    expect(response?.status()).toBe(404);
     await expect(
       page.getByRole("heading", { name: "Geschiedenis" }),
     ).toHaveCount(0);
@@ -281,7 +282,8 @@ test.describe("pois: detail view", () => {
       detail: detailFixture(),
       published: false,
     });
-    await gotoFresh(page, "/nl/poi/verborgen");
+    const response = await gotoFresh(page, "/nl/poi/verborgen");
+    expect(response?.status()).toBe(404);
     await expect(
       page.getByRole("heading", { name: "Geschiedenis" }),
     ).toHaveCount(0);

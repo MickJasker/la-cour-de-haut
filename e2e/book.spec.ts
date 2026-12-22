@@ -70,6 +70,21 @@ test.describe("booking dialog — intercepting route", () => {
     await expect(page).toHaveURL(/\/nl\/book$/);
   });
 
+  test("a soft navigation to another page closes the dialog", async ({
+    page,
+  }) => {
+    await page.goto("/nl");
+    await page.getByRole("banner").locator("a[href$='/book']").click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+
+    // The overlay covers the footer, so dispatch the click directly.
+    await page.locator("footer a[href$='/terms']").dispatchEvent("click");
+
+    await expect(page).toHaveURL(/\/nl\/terms$/);
+    await expect(page.getByRole("article")).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
   test("the privacy link opens in a new tab and keeps the dialog and form state intact", async ({
     page,
   }) => {

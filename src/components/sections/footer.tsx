@@ -44,13 +44,15 @@ export async function Footer({ locale }: { locale: string }) {
           aria-label="Legal"
           className="text-style-body-small flex gap-6 opacity-70"
         >
+          {/* Both links share one route, and so one App Shell: without
+              `prefetch` only one of the two pages would load ahead of a click. */}
           {privacyPage && (
-            <Link href="/privacy" className="hover:underline">
+            <Link href="/privacy" prefetch className="hover:underline">
               {pickLocalized(privacyPage.title, loc)}
             </Link>
           )}
           {termsPage && (
-            <Link href="/terms" className="hover:underline">
+            <Link href="/terms" prefetch className="hover:underline">
               {pickLocalized(termsPage.title, loc)}
             </Link>
           )}
