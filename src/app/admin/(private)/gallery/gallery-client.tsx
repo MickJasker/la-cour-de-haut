@@ -42,7 +42,9 @@ import {
   type SaveAltTextActionState,
 } from "./actions";
 import type { AltText } from "@/db/schema";
-import type { GalleryImage } from "@/db/live-columns";
+import type { galleryImage } from "@/db/schema";
+
+type GalleryImage = typeof galleryImage.$inferSelect;
 
 function GalleryAltTextDialog({
   imageId,

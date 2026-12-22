@@ -52,7 +52,9 @@ import { presentLocales } from "@/lib/translation/present-locales";
 import { RichTextEditor } from "@/components/rich-text-editor";
 import { EMPTY_EDITOR_STATE } from "@/lib/content/lexical/empty-state";
 import type { LocalizedEditorState } from "@/db/schema";
-import type { Poi } from "@/db/live-columns";
+import type { poi } from "@/db/schema";
+
+type Poi = typeof poi.$inferSelect;
 
 function PoiForm({
   editing,

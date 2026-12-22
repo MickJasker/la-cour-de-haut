@@ -1,6 +1,5 @@
 import type { Locale } from "@/i18n/routing";
 import { getDb } from "@/db";
-import { poiColumns } from "@/db/live-columns";
 import { poi } from "@/db/schema";
 import { eq, asc } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
@@ -74,7 +73,7 @@ export async function PoiSection({ locale }: { locale: Locale }) {
   const [t, published] = await Promise.all([
     getTranslations({ locale, namespace: "sections.poi" }),
     getDb()
-      .select(poiColumns)
+      .select()
       .from(poi)
       .where(eq(poi.published, true))
       .orderBy(asc(poi.sortOrder)),

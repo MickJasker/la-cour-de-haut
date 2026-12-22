@@ -176,6 +176,13 @@
       "when": 1797937769346,
       "tag": "0024_clammy_sphinx",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797941787430,
+      "tag": "0025_useful_iron_patriot",
+      "breakpoints": true
     }
   ]
 }

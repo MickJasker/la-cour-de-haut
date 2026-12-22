@@ -37,7 +37,9 @@ import {
   hasEditorText,
 } from "@/lib/content/lexical/empty-state";
 import type { LocalizedEditorState } from "@/db/schema";
-import type { Page } from "@/db/live-columns";
+import type { page as pageTable } from "@/db/schema";
+
+type Page = typeof pageTable.$inferSelect;
 
 function PageForm({
   editing,

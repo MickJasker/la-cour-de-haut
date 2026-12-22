@@ -230,7 +230,6 @@ export const galleryImage = pgTable("gallery_image", {
   published: boolean("published").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   altText: jsonb("alt_text").$type<AltText>(),
-  altTextSource: jsonb("alt_text_source").$type<LocalizedSource>(),
   // Real intrinsic pixel dimensions, captured client-side at upload time
   // (see #103/#104). Nullable: never backfilled for legacy rows in this
   // slice, and a capture failure must never block the upload — the dialog
@@ -250,12 +249,9 @@ export const poi = pgTable("poi", {
   body: jsonb("body")
     .$type<{ nl: string; en?: string; fr?: string; de?: string }>()
     .notNull(),
-  titleSource: jsonb("title_source").$type<LocalizedSource>(),
-  bodySource: jsonb("body_source").$type<LocalizedSource>(),
   // Optional rich-text body shown on the POI detail page/modal. Each locale
   // holds a serialized Lexical EditorState; nullable so a POI need not have it.
   detail: jsonb("detail").$type<LocalizedEditorState>(),
-  detailSource: jsonb("detail_source").$type<LocalizedSource>(),
   imageUrl: text("image_url").notNull(),
   distanceKm: integer("distance_km"),
   sortOrder: integer("sort_order").notNull().default(0),
@@ -291,21 +287,9 @@ export type LocalizedEditorStateValue = {
 export type ContentBlockValue =
   LocalizedText | ImageUrl | LocalizedEditorStateValue;
 
-// Provenance shape of the authored `*_source` columns on poi, page,
-// gallery_image and content_block. Those columns are retired: nothing reads or
-// writes them, and they stay only until a later deployment can drop them safely
-// (ADR-0030). `review.bodySource` is separate and still live (ADR-0014).
-export type LocalizedSource = {
-  nl: "human" | "machine";
-  en?: "human" | "machine";
-  fr?: "human" | "machine";
-  de?: "human" | "machine";
-};
-
 export const contentBlock = pgTable("content_block", {
   key: text("key").primaryKey(),
   value: jsonb("value").$type<ContentBlockValue>().notNull(),
-  valueSource: jsonb("value_source").$type<LocalizedSource>(),
   updatedAt: timestamp("updated_at")
     .defaultNow()
     .$onUpdate(() => new Date())
@@ -334,9 +318,7 @@ export const page = pgTable("page", {
   title: jsonb("title")
     .$type<{ nl: string; en?: string; fr?: string; de?: string }>()
     .notNull(),
-  titleSource: jsonb("title_source").$type<LocalizedSource>(),
   body: jsonb("body").$type<LocalizedEditorState>().notNull(),
-  bodySource: jsonb("body_source").$type<LocalizedSource>(),
   published: boolean("published").notNull().default(false),
   // System pages (privacy, terms): editable, undeletable, always published,
   // so hardcoded links (booking form, footer) can never 404.
