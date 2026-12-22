@@ -22,6 +22,10 @@ const BASE_URL = getBaseUrl();
 // when there are no published POIs (Cache Components forbids an empty array).
 export const generateStaticParams = poiDetailStaticParams;
 
+// Render unlisted slugs in full before responding. Otherwise Partial
+// Prefetching sends the App Shell first and `notFound()` can only be a 200.
+export const ensureStatic = "navigation";
+
 export async function generateMetadata({
   params,
 }: {

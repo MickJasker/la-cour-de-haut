@@ -2,9 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
-  // Explicit opt-out keeps pre-16.5 prefetching; adopting Partial Prefetching
-  // is a separate migration (required in the next major).
-  partialPrefetching: false,
+  // Links prefetch one App Shell per route. That shell is also served, with a
+  // 200, for slugs that were not prerendered, so public routes that can call
+  // `notFound()` must export `ensureStatic = "navigation"` to keep a real 404.
+  partialPrefetching: true,
   // The OG/apple-icon routes read source assets at generation time via
   // `process.cwd()` + a literal path. `@vercel/nft` usually traces literal
   // reads, but declaring them guarantees the files ship in the function bundle
