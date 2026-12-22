@@ -3,7 +3,6 @@ import { revalidatePath, updateTag } from "next/cache";
 import {
   resolveLocalizedText,
   type Localized,
-  type LocalizedSource,
   type TargetLocale,
 } from "@/lib/translation/localized-field";
 import { resolveLocalizedDetail } from "@/lib/translation/localized-detail";
@@ -15,7 +14,7 @@ import type { CacheTag } from "@/lib/cache-tags";
  * outside, see ADR-0014): load the stored row → diff each field's Dutch
  * source against what's stored → resolve via `resolveAuthoredField` (one
  * `Promise.allSettled` fan-out per field, run in parallel across fields) →
- * hand the resolved locales + provenance to the caller to persist → collect
+ * hand the resolved locales to the caller to persist → collect
  * per-locale failures across every field → invalidate the cache tag.
  *
  * Per-content-type differences are thin configuration: which fields exist,
@@ -47,7 +46,6 @@ export type AuthoredFieldInput =
 
 type ResolvedOutcome<T> = {
   value: Localized<T>;
-  source: LocalizedSource;
   failures: TargetLocale[];
 };
 
@@ -120,7 +118,7 @@ export async function resolveAuthoredFields<
  * - `load` fetches the stored row (omit for a create with nothing to diff
  *   against — every field then translates unconditionally).
  * - `fields` maps the stored row to the field inputs to resolve.
- * - `persist` writes the resolved locales + provenance (and any
+ * - `persist` writes the resolved locales (and any
  *   non-translatable columns the caller closes over, e.g. `distanceKm`).
  * - `tag` / `revalidatePaths` name what to invalidate after persisting.
  */

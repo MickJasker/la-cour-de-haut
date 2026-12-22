@@ -90,10 +90,7 @@ export async function saveAltTextAction(
     persist: async (resolved) => {
       await db
         .update(galleryImage)
-        .set({
-          altText: resolved.altText.value,
-          altTextSource: resolved.altText.source,
-        })
+        .set({ altText: resolved.altText.value })
         .where(eq(galleryImage.id, id));
     },
   });

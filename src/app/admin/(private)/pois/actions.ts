@@ -11,6 +11,7 @@ import {
   deleteBlobBestEffort,
 } from "@/lib/media/blob-delete";
 import { getDb } from "@/db";
+import { poiColumns } from "@/db/live-columns";
 import { poi } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { verifySession } from "@/lib/auth/session";
@@ -137,11 +138,8 @@ export async function createPoiAction(
           id: crypto.randomUUID(),
           slug,
           title: resolved.title.value,
-          titleSource: resolved.title.source,
           body: resolved.body.value,
-          bodySource: resolved.body.source,
           detail: resolved.detail?.value ?? null,
-          detailSource: resolved.detail?.source ?? null,
           imageUrl,
           distanceKm: parseDistanceKm(data.distanceKm),
           sortOrder: parseSortOrder(formData.get("sortOrder")),
@@ -176,7 +174,10 @@ export async function updatePoiAction(
     // Load the existing row upfront for the image-swap check; the same row
     // is reused (not re-fetched) as the pipeline's stored row for the
     // dirty-check / gap-fill the translation resolvers perform.
-    const [existingPoi] = await db.select().from(poi).where(eq(poi.id, id));
+    const [existingPoi] = await db
+      .select(poiColumns)
+      .from(poi)
+      .where(eq(poi.id, id));
 
     let imageUrl: string | undefined;
     const newImageUrl = formData.get("imageUrl");
@@ -215,11 +216,8 @@ export async function updatePoiAction(
           .update(poi)
           .set({
             title: resolved.title.value,
-            titleSource: resolved.title.source,
             body: resolved.body.value,
-            bodySource: resolved.body.source,
             detail: resolved.detail?.value ?? null,
-            detailSource: resolved.detail?.source ?? null,
             distanceKm: parseDistanceKm(data.distanceKm),
             sortOrder: parseSortOrder(formData.get("sortOrder")),
             published: data.published,

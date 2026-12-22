@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { LocaleStatus } from "@/components/locale-status";
+import { presentLocales } from "@/lib/translation/present-locales";
 import { uploadAdminImage } from "../upload-file";
 import {
   uploadGalleryImageAction,
@@ -40,18 +41,15 @@ import {
   saveAltTextAction,
   type SaveAltTextActionState,
 } from "./actions";
-import type { galleryImage, AltText, LocalizedSource } from "@/db/schema";
-
-type GalleryImage = typeof galleryImage.$inferSelect;
+import type { AltText } from "@/db/schema";
+import type { GalleryImage } from "@/db/live-columns";
 
 function GalleryAltTextDialog({
   imageId,
   initialAltText,
-  initialAltTextSource,
 }: {
   imageId: string;
   initialAltText: AltText | null | undefined;
-  initialAltTextSource: LocalizedSource | null | undefined;
 }) {
   const [open, setOpen] = useState(false);
   const [nl, setNl] = useState(initialAltText?.nl ?? "");
@@ -88,10 +86,6 @@ function GalleryAltTextDialog({
     });
   }
 
-  const sourceForStatus: LocalizedSource = initialAltTextSource ?? {
-    nl: "human",
-  };
-
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -114,7 +108,7 @@ function GalleryAltTextDialog({
             onChange={(e) => setNl(e.target.value)}
             placeholder="Beschrijf de afbeelding in het Nederlands"
           />
-          <LocaleStatus source={sourceForStatus} />
+          <LocaleStatus present={presentLocales([initialAltText])} />
           {saveError && <p className="text-sm text-destructive">{saveError}</p>}
           {saveFailures?.length ? (
             <p className="text-sm text-amber-700">
@@ -199,7 +193,6 @@ function GalleryRow({
         <GalleryAltTextDialog
           imageId={image.id}
           initialAltText={image.altText}
-          initialAltTextSource={image.altTextSource}
         />
         <Button
           variant="ghost"

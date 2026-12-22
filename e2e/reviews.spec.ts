@@ -281,6 +281,23 @@ test.describe("reviews: admin", () => {
     ).toBeChecked();
   });
 
+  test("locale status in the edit form reflects the filled body locales", async ({
+    page,
+  }) => {
+    await seedReview({
+      id: "rev-status-1",
+      originalLocale: "en",
+      bodyMap: { en: "Lovely", nl: "Heerlijk", de: "Schön" },
+      bodySource: { en: "human", nl: "machine", de: "machine" },
+      published: false,
+    });
+    await page.goto("/admin/reviews/rev-status-1/edit");
+    await expect(page.getByLabel("Nederlands: vertaald")).toBeVisible();
+    await expect(page.getByLabel("Engels: vertaald")).toBeVisible();
+    await expect(page.getByLabel("Duits: vertaald")).toBeVisible();
+    await expect(page.getByLabel("Frans: ontbreekt")).toBeVisible();
+  });
+
   test("translate-on-save: auto-detects language and fills all display locales", async ({
     page,
   }) => {

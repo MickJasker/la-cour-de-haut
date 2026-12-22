@@ -39,22 +39,16 @@ async function seedPoi(opts: {
   const body = JSON.stringify({
     nl: opts.body ?? "Bezoek het sprookjeseiland.",
   });
-  const titleSource = JSON.stringify({ nl: "human" });
-  const bodySource = JSON.stringify({ nl: "human" });
   const slug = opts.slug ?? opts.id;
   const detail = opts.detail ? JSON.stringify({ nl: opts.detail }) : null;
-  const detailSource = opts.detail ? JSON.stringify({ nl: "human" }) : null;
   await sql`
-    INSERT INTO poi (id, slug, title, body, title_source, body_source, detail, detail_source, image_url, distance_km, sort_order, published, created_at)
+    INSERT INTO poi (id, slug, title, body, detail, image_url, distance_km, sort_order, published, created_at)
     VALUES (
       ${opts.id},
       ${slug},
       ${title}::jsonb,
       ${body}::jsonb,
-      ${titleSource}::jsonb,
-      ${bodySource}::jsonb,
       ${detail}::jsonb,
-      ${detailSource}::jsonb,
       ${opts.imageUrl ?? PLACEHOLDER_URL},
       ${opts.distanceKm ?? null},
       ${opts.sortOrder ?? 0},
@@ -367,6 +361,27 @@ test.describe("pois: admin", () => {
     ).not.toBeVisible();
   });
 
+  test("locale status flags a locale missing from any one field", async ({
+    page,
+  }) => {
+    await seedPoi({ id: "poi-status-1", published: false });
+    const sql = neon(process.env.DATABASE_URL!);
+    await sql`
+      UPDATE poi
+      SET title = ${JSON.stringify({ nl: "Strand", en: "Beach", fr: "Plage", de: "Strand" })}::jsonb,
+          body = ${JSON.stringify({ nl: "Mooi", en: "Nice", de: "Schön" })}::jsonb
+      WHERE id = 'poi-status-1'
+    `;
+    await page.goto("/admin/pois");
+    await page
+      .locator("[data-testid='poi-row-poi-status-1']")
+      .getByRole("button", { name: /bewerken/i })
+      .click();
+    await expect(page.getByLabel("Engels: vertaald")).toBeVisible();
+    await expect(page.getByLabel("Duits: vertaald")).toBeVisible();
+    await expect(page.getByLabel("Frans: ontbreekt")).toBeVisible();
+  });
+
   test("saving a POI auto-translates title and body into en/fr/de", async ({
     page,
   }) => {
@@ -403,7 +418,7 @@ test.describe("pois: admin", () => {
     // E2E_TESTING stub: translateText(text, locale) → `${text} [${locale}]`
     const sql = neon(process.env.DATABASE_URL!);
     const [row] = await sql`
-      SELECT title, body, title_source, body_source
+      SELECT title, body
       FROM poi
       WHERE title->>'nl' = ${nlTitle}
     `;
@@ -416,18 +431,5 @@ test.describe("pois: admin", () => {
     expect(row.body.en).toBe(`${nlBody} [en]`);
     expect(row.body.fr).toBe(`${nlBody} [fr]`);
     expect(row.body.de).toBe(`${nlBody} [de]`);
-
-    expect(row.title_source).toEqual({
-      nl: "human",
-      en: "machine",
-      fr: "machine",
-      de: "machine",
-    });
-    expect(row.body_source).toEqual({
-      nl: "human",
-      en: "machine",
-      fr: "machine",
-      de: "machine",
-    });
   });
 });

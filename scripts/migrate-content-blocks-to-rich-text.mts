@@ -6,8 +6,7 @@
  *
  * Each present locale's string becomes a single-paragraph EditorState (built
  * via a headless Lexical editor, so the JSON is exactly what the real editor
- * would produce — no hand-rolled node shape to keep in sync). `value_source`
- * is left untouched; only `value` changes shape.
+ * would produce — no hand-rolled node shape to keep in sync).
  *
  * Idempotent: rows already in the new shape (`type: "localizedEditorState"`)
  * are skipped, so re-running after a partial run just picks up what's left.
@@ -59,7 +58,7 @@ function wrapTextAsEditorState(text: string): SerializedEditorState {
 
 const db = getDb();
 const rows = await db
-  .select()
+  .select({ key: contentBlock.key, value: contentBlock.value })
   .from(contentBlock)
   .where(inArray(contentBlock.key, KEYS));
 

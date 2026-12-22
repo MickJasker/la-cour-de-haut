@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-form-nextjs";
 import { revalidatePath, updateTag } from "next/cache";
 import { getDb } from "@/db";
+import { pageColumns } from "@/db/live-columns";
 import { page } from "@/db/schema";
 import type { LocalizedEditorState } from "@/db/schema";
 import { eq } from "drizzle-orm";
@@ -124,9 +125,7 @@ export async function createPageAction(
           id: crypto.randomUUID(),
           slug,
           title: resolved.title.value,
-          titleSource: resolved.title.source,
           body: resolved.body.value,
-          bodySource: resolved.body.source,
           // Owner-created pages are draft by default (ADR-0020) — unlike
           // live-on-create POIs, pages claim top-level, sitemap-visible URLs.
           published: false,
@@ -161,7 +160,10 @@ export async function updatePageAction(
     // Load the existing row upfront; reused (not re-fetched) as the
     // pipeline's stored row for the dirty-check the translation resolvers
     // perform.
-    const [existingPage] = await db.select().from(page).where(eq(page.id, id));
+    const [existingPage] = await db
+      .select(pageColumns)
+      .from(page)
+      .where(eq(page.id, id));
 
     const title = parseLocalizedField(formData, "title");
     const body = parseBodyField(formData);
@@ -192,9 +194,7 @@ export async function updatePageAction(
           .update(page)
           .set({
             title: resolved.title.value,
-            titleSource: resolved.title.source,
             body: resolved.body.value,
-            bodySource: resolved.body.source,
           })
           .where(eq(page.id, id));
       },

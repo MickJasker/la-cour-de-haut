@@ -46,17 +46,14 @@ async function seedPage(opts: {
   published: boolean;
 }) {
   const title = JSON.stringify({ nl: opts.title ?? "Testpagina" });
-  const source = JSON.stringify({ nl: "human" });
   const body = JSON.stringify({ nl: MINIMAL_BODY });
   await sql`
-    INSERT INTO page (id, slug, title, title_source, body, body_source, published, system)
+    INSERT INTO page (id, slug, title, body, published, system)
     VALUES (
       ${opts.id},
       ${opts.slug ?? opts.id},
       ${title}::jsonb,
-      ${source}::jsonb,
       ${body}::jsonb,
-      ${source}::jsonb,
       ${opts.published},
       false
     )

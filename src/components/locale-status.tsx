@@ -12,11 +12,11 @@ const localeDisplayName: Record<Locale, string> = {
 };
 
 export function LocaleStatus(props: {
-  /** The source map stored per field: a present key means that locale is translated. */
-  source: Partial<Record<Locale, "human" | "machine">>;
+  /** Locales to show as translated; every other locale shows as missing. */
+  present: readonly Locale[];
   className?: string;
 }): React.JSX.Element {
-  const { source, className } = props;
+  const { present, className } = props;
 
   return (
     <span
@@ -27,18 +27,18 @@ export function LocaleStatus(props: {
     >
       <Languages className="w-4 h-4" />
       {locales.map((locale) => {
-        const present = locale in source;
+        const isPresent = present.includes(locale);
         return (
           <React.Fragment key={locale}>
             <span
-              aria-label={`${localeDisplayName[locale]}: ${present ? "vertaald" : "ontbreekt"}`}
+              aria-label={`${localeDisplayName[locale]}: ${isPresent ? "vertaald" : "ontbreekt"}`}
               className={cn(
                 "flex items-center gap-1",
-                present ? "text-green-700" : "text-amber-600",
+                isPresent ? "text-green-700" : "text-amber-600",
               )}
             >
               {locale.toUpperCase()}{" "}
-              {present ? (
+              {isPresent ? (
                 <Check className="w-4 h-4 inline" />
               ) : (
                 <TriangleAlert className="w-4 h-4 inline" />

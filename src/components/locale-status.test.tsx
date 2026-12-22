@@ -10,9 +10,7 @@ describe("LocaleStatus", () => {
   describe("all locales present", () => {
     it("shows the translated checkmark icon and aria-label for every locale", () => {
       const html = renderToStaticMarkup(
-        <LocaleStatus
-          source={{ nl: "human", en: "machine", fr: "machine", de: "machine" }}
-        />,
+        <LocaleStatus present={["nl", "en", "fr", "de"]} />,
       );
 
       expect(html).toContain('aria-label="Nederlands: vertaald"');
@@ -33,7 +31,7 @@ describe("LocaleStatus", () => {
   describe("one locale missing", () => {
     it("shows the warning icon and 'ontbreekt' for the missing locale; checkmark and 'vertaald' for the rest", () => {
       const html = renderToStaticMarkup(
-        <LocaleStatus source={{ nl: "human", en: "machine", de: "machine" }} />,
+        <LocaleStatus present={["nl", "en", "de"]} />,
       );
 
       // fr is absent
@@ -56,7 +54,7 @@ describe("LocaleStatus", () => {
 
   describe("rendering order", () => {
     it("renders NL before EN before FR before DE", () => {
-      const html = renderToStaticMarkup(<LocaleStatus source={{}} />);
+      const html = renderToStaticMarkup(<LocaleStatus present={[]} />);
 
       const positions = {
         nl: html.indexOf("NL"),

@@ -32,7 +32,7 @@ const equals = (a: string, b: string) => a === b;
 describe("resolveAuthoredField", () => {
   // 1. Create (no stored): every target is translated.
   it("1. create — translates all target locales", async () => {
-    const { value, source, failures } = await resolveAuthoredField({
+    const { value, failures } = await resolveAuthoredField({
       source: "Hallo",
       stored: undefined,
       isEmpty,
@@ -45,12 +45,6 @@ describe("resolveAuthoredField", () => {
       en: "Hallo [en]",
       fr: "Hallo [fr]",
       de: "Hallo [de]",
-    });
-    expect(source).toEqual({
-      nl: "human",
-      en: "machine",
-      fr: "machine",
-      de: "machine",
     });
     expect(failures).toEqual([]);
   });
@@ -70,7 +64,7 @@ describe("resolveAuthoredField", () => {
       de: "Hallo DE",
     };
 
-    const { value, source, failures } = await resolveAuthoredField({
+    const { value, failures } = await resolveAuthoredField({
       source: "Hallo",
       stored,
       isEmpty,
@@ -84,12 +78,6 @@ describe("resolveAuthoredField", () => {
       fr: "Bonjour",
       de: "Hallo DE",
     });
-    expect(source).toEqual({
-      nl: "human",
-      en: "machine",
-      fr: "machine",
-      de: "machine",
-    });
     expect(failures).toEqual([]);
   });
 
@@ -102,7 +90,7 @@ describe("resolveAuthoredField", () => {
       de: "Alt",
     };
 
-    const { value, source, failures } = await resolveAuthoredField({
+    const { value, failures } = await resolveAuthoredField({
       source: "Nieuw",
       stored,
       isEmpty,
@@ -115,12 +103,6 @@ describe("resolveAuthoredField", () => {
       en: "Nieuw [en]",
       fr: "Nieuw [fr]",
       de: "Nieuw [de]",
-    });
-    expect(source).toEqual({
-      nl: "human",
-      en: "machine",
-      fr: "machine",
-      de: "machine",
     });
     expect(failures).toEqual([]);
   });
@@ -144,7 +126,7 @@ describe("resolveAuthoredField", () => {
       de: "Hallo DE",
     };
 
-    const { value, source, failures } = await resolveAuthoredField({
+    const { value, failures } = await resolveAuthoredField({
       source: "Hallo",
       stored,
       isEmpty,
@@ -158,12 +140,6 @@ describe("resolveAuthoredField", () => {
       en: "Hello",
       fr: "Hallo [fr]",
       de: "Hallo DE",
-    });
-    expect(source).toEqual({
-      nl: "human",
-      en: "machine",
-      fr: "machine",
-      de: "machine",
     });
     expect(failures).toEqual([]);
   });
@@ -179,7 +155,7 @@ describe("resolveAuthoredField", () => {
     };
 
     // Source changed so all three targets are attempted.
-    const { value, source, failures } = await resolveAuthoredField({
+    const { value, failures } = await resolveAuthoredField({
       source: "Nieuw",
       stored,
       isEmpty,
@@ -195,12 +171,6 @@ describe("resolveAuthoredField", () => {
     expect(value.de).toBe("Nieuw [de]");
     // fr failed → falls back to previously stored fr
     expect(value.fr).toBe("Ancien");
-    expect(source).toEqual({
-      nl: "human",
-      en: "machine",
-      fr: "machine",
-      de: "machine",
-    });
   });
 
   it("5b. per-locale failure — fr absent from stored, so fr absent from result", async () => {
@@ -211,7 +181,7 @@ describe("resolveAuthoredField", () => {
       de: "Alt",
     };
 
-    const { value, source, failures } = await resolveAuthoredField({
+    const { value, failures } = await resolveAuthoredField({
       source: "Nieuw",
       stored,
       isEmpty,
@@ -223,10 +193,8 @@ describe("resolveAuthoredField", () => {
     expect(value.nl).toBe("Nieuw");
     expect(value.en).toBe("Nieuw [en]");
     expect(value.de).toBe("Nieuw [de]");
-    // fr has no stored fallback → absent from value and source map
+    // fr has no stored fallback → absent from value
     expect(value.fr).toBeUndefined();
-    expect(source.fr).toBeUndefined();
-    expect(source).toEqual({ nl: "human", en: "machine", de: "machine" });
   });
 
   // 6. Empty source: no targets translated, result is nl-only.
@@ -236,7 +204,7 @@ describe("resolveAuthoredField", () => {
       throw new Error("translate should not be called for empty source");
     };
 
-    const { value, source, failures } = await resolveAuthoredField({
+    const { value, failures } = await resolveAuthoredField({
       source: "",
       stored: undefined,
       isEmpty,
@@ -245,7 +213,6 @@ describe("resolveAuthoredField", () => {
     });
 
     expect(value).toEqual({ nl: "" });
-    expect(source).toEqual({ nl: "human" });
     expect(failures).toEqual([]);
   });
 });
@@ -258,18 +225,12 @@ describe("resolveLocalizedText", () => {
     const prev = process.env.E2E_TESTING;
     process.env.E2E_TESTING = "1";
     try {
-      const { value, source, failures } = await resolveLocalizedText("Hallo");
+      const { value, failures } = await resolveLocalizedText("Hallo");
       expect(value).toEqual({
         nl: "Hallo",
         en: "Hallo [en]",
         fr: "Hallo [fr]",
         de: "Hallo [de]",
-      });
-      expect(source).toEqual({
-        nl: "human",
-        en: "machine",
-        fr: "machine",
-        de: "machine",
       });
       expect(failures).toEqual([]);
     } finally {
@@ -291,17 +252,8 @@ describe("resolveLocalizedText", () => {
         fr: "Bonjour",
         de: "Hallo DE",
       };
-      const { value, source, failures } = await resolveLocalizedText(
-        "Hallo",
-        stored,
-      );
+      const { value, failures } = await resolveLocalizedText("Hallo", stored);
       expect(value).toEqual(stored);
-      expect(source).toEqual({
-        nl: "human",
-        en: "machine",
-        fr: "machine",
-        de: "machine",
-      });
       expect(failures).toEqual([]);
     } finally {
       if (prev === undefined) {

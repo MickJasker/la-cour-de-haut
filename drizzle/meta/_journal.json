@@ -169,6 +169,13 @@
       "when": 1790585002354,
       "tag": "0023_sour_queen_noir",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797937769346,
+      "tag": "0024_clammy_sphinx",
+      "breakpoints": true
     }
   ]
 }

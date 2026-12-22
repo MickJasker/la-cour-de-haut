@@ -3,7 +3,6 @@ import type { SerializedEditorState } from "lexical";
 import {
   resolveAuthoredField,
   type Localized,
-  type LocalizedSource,
   type TargetLocale,
 } from "@/lib/translation/localized-field";
 import {
@@ -60,7 +59,6 @@ export function resolveLocalizedDetail(
   stored?: Localized<SerializedEditorState>,
 ): Promise<{
   value: Localized<SerializedEditorState>;
-  source: LocalizedSource;
   failures: TargetLocale[];
 }> {
   return resolveAuthoredField<SerializedEditorState>({

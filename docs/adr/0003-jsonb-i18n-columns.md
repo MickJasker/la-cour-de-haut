@@ -1,6 +1,6 @@
 # ADR-0003: jsonb columns for translatable content fields
 
-**Status:** Accepted
+**Status:** Accepted — superseded in part by [ADR-0030](./0030-derive-locale-status-retire-source-columns.md): authored content no longer has a parallel `_source` column. One `jsonb` column per translatable field, keyed by locale, stands unchanged.
 
 ## Context
 

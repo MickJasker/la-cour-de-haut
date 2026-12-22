@@ -303,19 +303,13 @@ test.describe("gallery: admin", () => {
     // Assert the DB row has the expected machine translations (E2E stub appends " [locale]").
     const sql = neon(process.env.DATABASE_URL!);
     const rows =
-      await sql`SELECT alt_text, alt_text_source FROM gallery_image WHERE id = 'gal-alt-save'`;
+      await sql`SELECT alt_text FROM gallery_image WHERE id = 'gal-alt-save'`;
     const row = rows[0];
     expect(row.alt_text).toMatchObject({
       nl: "Zonnebloemenveld",
       en: "Zonnebloemenveld [en]",
       fr: "Zonnebloemenveld [fr]",
       de: "Zonnebloemenveld [de]",
-    });
-    expect(row.alt_text_source).toMatchObject({
-      nl: "human",
-      en: "machine",
-      fr: "machine",
-      de: "machine",
     });
 
     // Public page still shows Dutch alt text.
