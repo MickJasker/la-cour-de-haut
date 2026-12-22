@@ -287,7 +287,6 @@ export type LocalizedEditorStateValue = {
 export type ContentBlockValue =
   LocalizedText | ImageUrl | LocalizedEditorStateValue;
 
-// Per-locale provenance map (ADR-0014).
 export type LocalizedSource = {
   nl: "human" | "machine";
   en?: "human" | "machine";
