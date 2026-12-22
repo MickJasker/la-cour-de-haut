@@ -197,6 +197,7 @@ export function BookForm({
                     value={field.state.value?.to}
                   />
                   <Calendar
+                    siteLocale={locale}
                     className="p-0 min-h-100"
                     mode="range"
                     excludeDisabled

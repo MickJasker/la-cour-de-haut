@@ -215,6 +215,38 @@ test.describe("pois: detail view", () => {
     await expect(page).toHaveURL(/\/nl\/poi\/mont-saint-michel$/);
   });
 
+  test("the same POI's dialog shows again when reopened after closing", async ({
+    page,
+  }) => {
+    await seedPoi({
+      id: "poi-detail-reopen",
+      slug: "honfleur",
+      title: "Honfleur",
+      detail: detailFixture(),
+      published: true,
+    });
+    await gotoFresh(page, "/nl");
+
+    const card = page
+      .locator("[data-testid='poi-section']")
+      .getByRole("link", { name: "Honfleur" });
+    const dialog = page.getByRole("dialog");
+
+    await card.click();
+    await expect(
+      dialog.getByRole("heading", { name: "Geschiedenis" }),
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(page).toHaveURL(/\/nl$/);
+
+    await card.click();
+    await expect(
+      dialog.getByRole("heading", { name: "Geschiedenis" }),
+    ).toBeVisible();
+    await expect(page).toHaveURL(/\/nl\/poi\/honfleur$/);
+  });
+
   test("standalone detail page renders on direct visit", async ({ page }) => {
     await seedPoi({
       id: "poi-detail-2",

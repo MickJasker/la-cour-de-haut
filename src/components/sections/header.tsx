@@ -1,11 +1,12 @@
 "use client";
 
-import { useParams, usePathname } from "next/navigation";
-import { ReactNode, useState, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
+import { ReactNode, Suspense, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Button } from "../ui/button";
 import { Globe } from "lucide-react";
+import { useLocale } from "@/i18n/provider";
 
 const LOCALES = ["fr", "en", "nl", "de"] as const;
 
@@ -33,8 +34,7 @@ export function Header({
   telephoneDisplay: string;
   email: string;
 }) {
-  const { locale } = useParams<{ locale: string }>();
-  const pathname = usePathname();
+  const locale = useLocale();
   const mainEl = useSyncExternalStore(
     () => () => {},
     () => document.querySelector<HTMLElement>("main")?.parentElement,
@@ -89,15 +89,7 @@ export function Header({
             >
               <div className="size-full rounded-full bg-positive" />
             </div>
-            {LOCALES.map((loc) => (
-              <LanguageLink
-                key={loc}
-                locale={loc}
-                isActive={loc === locale}
-                currentPathname={pathname}
-                onSwitch={switchLocale}
-              />
-            ))}
+            <LanguageLinks activeLocale={locale} onSwitch={switchLocale} />
           </div>
         </nav>
         <div className="md:contents flex gap-2">
@@ -118,16 +110,11 @@ export function Header({
             </PopoverTrigger>
             <PopoverContent align="start" className="w-30 p-2">
               <div className="flex flex-col">
-                {LOCALES.map((loc) => (
-                  <LanguageLink
-                    key={loc}
-                    locale={loc}
-                    isActive={loc === locale}
-                    currentPathname={pathname}
-                    localeLabel={LOCALE_LABEL[loc]}
-                    onSwitch={switchLocale}
-                  />
-                ))}
+                <LanguageLinks
+                  activeLocale={locale}
+                  showFullNames
+                  onSwitch={switchLocale}
+                />
               </div>
             </PopoverContent>
           </Popover>
@@ -136,6 +123,48 @@ export function Header({
       {mainEl && createPortal(<div className="h-22" />, mainEl)}
     </>
   );
+}
+
+interface LanguageLinksProps {
+  activeLocale: string;
+  showFullNames?: boolean;
+  onSwitch: (locale: string, href: string) => void;
+}
+
+// The pathname is unknown while a page with dynamic params is prerendered, so
+// the static shell links to each locale's home page until the real path arrives.
+function LanguageLinks(props: LanguageLinksProps) {
+  return (
+    <Suspense
+      fallback={
+        <LanguageLinkList {...props} pathname={`/${props.activeLocale}`} />
+      }
+    >
+      <CurrentPageLanguageLinks {...props} />
+    </Suspense>
+  );
+}
+
+function CurrentPageLanguageLinks(props: LanguageLinksProps) {
+  return <LanguageLinkList {...props} pathname={usePathname()} />;
+}
+
+function LanguageLinkList({
+  activeLocale,
+  showFullNames,
+  onSwitch,
+  pathname,
+}: LanguageLinksProps & { pathname: string }) {
+  return LOCALES.map((loc) => (
+    <LanguageLink
+      key={loc}
+      locale={loc}
+      isActive={loc === activeLocale}
+      currentPathname={pathname}
+      localeLabel={showFullNames ? LOCALE_LABEL[loc] : undefined}
+      onSwitch={onSwitch}
+    />
+  ));
 }
 
 function LanguageLink({
@@ -147,15 +176,13 @@ function LanguageLink({
 }: {
   locale: string;
   isActive: boolean;
-  currentPathname: string | null;
+  currentPathname: string;
   localeLabel?: string;
   onSwitch: (locale: string, href: string) => void;
 }) {
   // Strip the leading /<currentLocale> segment so we can swap in the new locale
   // e.g. /fr/book → /book, /fr → ""
-  const withoutLocale = currentPathname
-    ? currentPathname.replace(/^\/[^/]+/, "")
-    : "";
+  const withoutLocale = currentPathname.replace(/^\/[^/]+/, "");
   const href = `/${locale}${withoutLocale}`;
   const className =
     "w-10 p-1 text-center rounded-full font-bold relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-olive-800";

@@ -18,7 +18,6 @@ const localeMap = new Map([
 
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { useParams } from "next/navigation";
 
 function Calendar({
   className,
@@ -28,12 +27,14 @@ function Calendar({
   buttonVariant = "ghost",
   formatters,
   components,
+  siteLocale,
   ...props
 }: React.ComponentProps<typeof DayPicker> & {
+  /** Locale code for month and weekday names. Omit in the admin area. */
+  siteLocale?: string;
   buttonVariant?: React.ComponentProps<typeof Button>["variant"];
 }) {
   const defaultClassNames = getDefaultClassNames();
-  const { locale } = useParams<{ locale: string }>();
 
   return (
     <DayPicker
@@ -44,11 +45,11 @@ function Calendar({
         "rtl:**:[.rdp-button\\_previous>svg]:rotate-180",
         className,
       )}
-      locale={localeMap.get(locale)}
+      locale={siteLocale ? localeMap.get(siteLocale) : undefined}
       captionLayout={captionLayout}
       formatters={{
         formatMonthDropdown: (date) =>
-          date.toLocaleString(locale, { month: "short" }),
+          date.toLocaleString(siteLocale, { month: "short" }),
 
         ...formatters,
       }}
