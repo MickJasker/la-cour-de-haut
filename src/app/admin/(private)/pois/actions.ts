@@ -11,7 +11,6 @@ import {
   deleteBlobBestEffort,
 } from "@/lib/media/blob-delete";
 import { getDb } from "@/db";
-import { poiColumns } from "@/db/live-columns";
 import { poi } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { verifySession } from "@/lib/auth/session";
@@ -174,10 +173,7 @@ export async function updatePoiAction(
     // Load the existing row upfront for the image-swap check; the same row
     // is reused (not re-fetched) as the pipeline's stored row for the
     // dirty-check / gap-fill the translation resolvers perform.
-    const [existingPoi] = await db
-      .select(poiColumns)
-      .from(poi)
-      .where(eq(poi.id, id));
+    const [existingPoi] = await db.select().from(poi).where(eq(poi.id, id));
 
     let imageUrl: string | undefined;
     const newImageUrl = formData.get("imageUrl");

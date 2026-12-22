@@ -15,8 +15,8 @@ For authored content that provenance is now a constant: Dutch is written by the 
 - **Seven authored columns are retired:** `poi.{title,body,detail}_source`, `page.{title,body}_source`, `gallery_image.alt_text_source`, `content_block.value_source`. No code selects them or gives them a value (generated inserts still name them, see Consequences).
 - **`review.body_source` stays.** Which slot is the guest's own words varies per review, and the public "translated from" marker depends on it (ADR-0014).
 - **The badge is derived from content.** `presentLocales` reports a locale as present only when every field with a Dutch source has that locale filled, across all translatable fields of the entity. Blank strings and text-less rich text count as missing. Dutch is the authored slot, so it always shows as present, and an entity with nothing written yet shows only Dutch. The review form reads the filled slots of `review.body` directly.
-- **Expand, then contract, across two deployments.** `pnpm build` runs migrations while the previous deployment still serves traffic. This step relaxes `NOT NULL` on the four mandatory columns, so old and new code can both write. A later deployment drops all seven.
-- **Selects on the affected tables name their columns** (`src/db/live-columns.ts`). Drizzle's bare `.select()` names every column in the schema, so without this the "unused" columns would still be read, and dropping them would break the deployment that is live during the drop.
+- **Expand, then contract, across two deployments.** `pnpm build` runs migrations while the previous deployment still serves traffic. This step relaxes `NOT NULL` on the four mandatory columns, so old and new code can both write. A later deployment (#219) drops all seven.
+- **Until the drop, selects on the affected tables named their columns** (a temporary `src/db/live-columns.ts`, removed with the columns). Drizzle's bare `.select()` names every column in the schema, so without this the "unused" columns would still be read, and dropping them would break the deployment that is live during the drop.
 
 ## Considered alternatives
 
@@ -27,4 +27,4 @@ For authored content that provenance is now a constant: Dutch is written by the 
 
 - Some POIs and pages that showed green may now show amber. That is an existing gap becoming visible; saving the entity again fills it (ADR-0016's gap-fill).
 - Drizzle inserts also name every schema column, passing `DEFAULT` for the omitted ones. While the later drop is rolling out, creating a POI or page, uploading a gallery image, or saving a content block can fail until the new deployment is live. Public reads and other saves are unaffected. Accepted for a single owner and a window of minutes: run the drop when nobody is editing.
-- Once the columns are gone, `src/db/live-columns.ts` has no purpose and is deleted along with them.
+- Rolling back to a deployment from before the drop breaks the same inserts, and one from before this decision breaks reads too.

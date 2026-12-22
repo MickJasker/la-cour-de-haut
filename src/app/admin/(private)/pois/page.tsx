@@ -1,6 +1,5 @@
 import { verifySession } from "@/lib/auth/session";
 import { getDb } from "@/db";
-import { poiColumns } from "@/db/live-columns";
 import { poi } from "@/db/schema";
 import { asc } from "drizzle-orm";
 import { PoiClient } from "./poi-client";
@@ -9,7 +8,7 @@ export default async function PoisAdminPage() {
   await verifySession();
   const db = getDb();
   const pois = await db
-    .select(poiColumns)
+    .select()
     .from(poi)
     .orderBy(asc(poi.sortOrder), asc(poi.createdAt));
 

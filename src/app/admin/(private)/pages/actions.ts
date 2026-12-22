@@ -7,7 +7,6 @@ import {
 } from "@tanstack/react-form-nextjs";
 import { revalidatePath, updateTag } from "next/cache";
 import { getDb } from "@/db";
-import { pageColumns } from "@/db/live-columns";
 import { page } from "@/db/schema";
 import type { LocalizedEditorState } from "@/db/schema";
 import { eq } from "drizzle-orm";
@@ -160,10 +159,7 @@ export async function updatePageAction(
     // Load the existing row upfront; reused (not re-fetched) as the
     // pipeline's stored row for the dirty-check the translation resolvers
     // perform.
-    const [existingPage] = await db
-      .select(pageColumns)
-      .from(page)
-      .where(eq(page.id, id));
+    const [existingPage] = await db.select().from(page).where(eq(page.id, id));
 
     const title = parseLocalizedField(formData, "title");
     const body = parseBodyField(formData);

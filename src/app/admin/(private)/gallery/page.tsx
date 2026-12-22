@@ -1,6 +1,5 @@
 import { verifySession } from "@/lib/auth/session";
 import { getDb } from "@/db";
-import { galleryImageColumns } from "@/db/live-columns";
 import { galleryImage } from "@/db/schema";
 import { asc } from "drizzle-orm";
 import { GalleryList, UploadForm } from "./gallery-client";
@@ -9,7 +8,7 @@ export default async function GalleryAdminPage() {
   await verifySession();
   const db = getDb();
   const images = await db
-    .select(galleryImageColumns)
+    .select()
     .from(galleryImage)
     .orderBy(asc(galleryImage.sortOrder), asc(galleryImage.createdAt));
 
