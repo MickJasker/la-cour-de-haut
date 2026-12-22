@@ -287,13 +287,6 @@ export type LocalizedEditorStateValue = {
 export type ContentBlockValue =
   LocalizedText | ImageUrl | LocalizedEditorStateValue;
 
-export type LocalizedSource = {
-  nl: "human" | "machine";
-  en?: "human" | "machine";
-  fr?: "human" | "machine";
-  de?: "human" | "machine";
-};
-
 export const contentBlock = pgTable("content_block", {
   key: text("key").primaryKey(),
   value: jsonb("value").$type<ContentBlockValue>().notNull(),
