@@ -66,10 +66,10 @@ async function upsertRichText(
 
       await db
         .insert(contentBlock)
-        .values({ key, value, valueSource: detail.source })
+        .values({ key, value })
         .onConflictDoUpdate({
           target: contentBlock.key,
-          set: { value, valueSource: detail.source, updatedAt: new Date() },
+          set: { value, updatedAt: new Date() },
         });
     },
   });
@@ -139,7 +139,7 @@ export async function uploadHeroImageAction(
     .values({ key: "hero_image_url", value: heroValue })
     .onConflictDoUpdate({
       target: contentBlock.key,
-      set: { value: heroValue, valueSource: null, updatedAt: new Date() },
+      set: { value: heroValue, updatedAt: new Date() },
     });
 
   // Best-effort: a failed delete of the OLD image must not block saving

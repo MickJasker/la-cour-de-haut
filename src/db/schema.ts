@@ -250,22 +250,8 @@ export const poi = pgTable("poi", {
   body: jsonb("body")
     .$type<{ nl: string; en?: string; fr?: string; de?: string }>()
     .notNull(),
-  titleSource: jsonb("title_source")
-    .$type<{
-      nl: "human" | "machine";
-      en?: "human" | "machine";
-      fr?: "human" | "machine";
-      de?: "human" | "machine";
-    }>()
-    .notNull(),
-  bodySource: jsonb("body_source")
-    .$type<{
-      nl: "human" | "machine";
-      en?: "human" | "machine";
-      fr?: "human" | "machine";
-      de?: "human" | "machine";
-    }>()
-    .notNull(),
+  titleSource: jsonb("title_source").$type<LocalizedSource>(),
+  bodySource: jsonb("body_source").$type<LocalizedSource>(),
   // Optional rich-text body shown on the POI detail page/modal. Each locale
   // holds a serialized Lexical EditorState; nullable so a POI need not have it.
   detail: jsonb("detail").$type<LocalizedEditorState>(),
@@ -305,6 +291,10 @@ export type LocalizedEditorStateValue = {
 export type ContentBlockValue =
   LocalizedText | ImageUrl | LocalizedEditorStateValue;
 
+// Provenance shape of the authored `*_source` columns on poi, page,
+// gallery_image and content_block. Those columns are retired: nothing reads or
+// writes them, and they stay only until a later deployment can drop them safely
+// (ADR-0030). `review.bodySource` is separate and still live (ADR-0014).
 export type LocalizedSource = {
   nl: "human" | "machine";
   en?: "human" | "machine";
@@ -344,9 +334,9 @@ export const page = pgTable("page", {
   title: jsonb("title")
     .$type<{ nl: string; en?: string; fr?: string; de?: string }>()
     .notNull(),
-  titleSource: jsonb("title_source").$type<LocalizedSource>().notNull(),
+  titleSource: jsonb("title_source").$type<LocalizedSource>(),
   body: jsonb("body").$type<LocalizedEditorState>().notNull(),
-  bodySource: jsonb("body_source").$type<LocalizedSource>().notNull(),
+  bodySource: jsonb("body_source").$type<LocalizedSource>(),
   published: boolean("published").notNull().default(false),
   // System pages (privacy, terms): editable, undeletable, always published,
   // so hardcoded links (booking form, footer) can never 404.

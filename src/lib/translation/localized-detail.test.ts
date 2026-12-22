@@ -44,7 +44,7 @@ describe("resolveLocalizedDetail", () => {
     delete process.env.E2E_TESTING;
   });
 
-  it("translates a non-empty nl EditorState into en/fr/de with correct source map", async () => {
+  it("translates a non-empty nl EditorState into en/fr/de", async () => {
     const source = await htmlToEditorState(
       "<h2>Bayeux</h2><p>Bezoek de kathedraal.</p>",
     );
@@ -55,14 +55,6 @@ describe("resolveLocalizedDetail", () => {
     expect(result.value.en).toBeDefined();
     expect(result.value.fr).toBeDefined();
     expect(result.value.de).toBeDefined();
-
-    // Source map: nl is human, all targets are machine.
-    expect(result.source).toEqual({
-      nl: "human",
-      en: "machine",
-      fr: "machine",
-      de: "machine",
-    });
 
     // No translation failures.
     expect(result.failures).toHaveLength(0);
@@ -85,9 +77,6 @@ describe("resolveLocalizedDetail", () => {
     expect(result.value.fr).toBeUndefined();
     expect(result.value.de).toBeUndefined();
 
-    // Source map: only nl.
-    expect(result.source).toEqual({ nl: "human" });
-
     // No failures (empty source → translate nothing).
     expect(result.failures).toHaveLength(0);
   });
@@ -106,7 +95,6 @@ describe("resolveLocalizedDetail", () => {
     expect(result.value.de).toBeDefined();
     expect(result.value.en).toBe(enState); // unchanged, copied from stored
     expect(result.value.fr).toBe(frState); // unchanged, copied from stored
-    expect(result.source.de).toBe("machine");
     expect(result.failures).toHaveLength(0);
   });
 
@@ -122,7 +110,6 @@ describe("resolveLocalizedDetail", () => {
     expect(result.value.en).toBeDefined();
     // The new translation is different from the old stored en (stub includes "Nieuw").
     expect(result.value.en).not.toBe(oldEn);
-    expect(result.source.en).toBe("machine");
   });
 
   it("regression: treats source as unchanged when stored differs only by jsonb key order", async () => {

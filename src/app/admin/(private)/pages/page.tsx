@@ -1,5 +1,6 @@
 import { verifySession } from "@/lib/auth/session";
 import { getDb } from "@/db";
+import { pageColumns } from "@/db/live-columns";
 import { page } from "@/db/schema";
 import { asc, desc } from "drizzle-orm";
 import { PagesClient } from "./pages-client";
@@ -11,7 +12,7 @@ export default async function PagesAdminPage() {
   // System pages first (they're pinned, undeletable fixtures), then
   // owner-created pages oldest first.
   const pages = await db
-    .select()
+    .select(pageColumns)
     .from(page)
     .orderBy(desc(page.system), asc(page.createdAt));
 

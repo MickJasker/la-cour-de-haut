@@ -1,10 +1,8 @@
 import Image from "next/image";
 import type { Locale } from "@/i18n/routing";
-import type { poi } from "@/db/schema";
+import type { Poi } from "@/db/live-columns";
 import { RichTextRenderer } from "@/components/rich-text-renderer";
 import { pickLocalized } from "@/lib/translation/localized-field";
-
-type Poi = typeof poi.$inferSelect;
 
 /**
  * The shared POI detail content (hero image, title, distance, rich body),

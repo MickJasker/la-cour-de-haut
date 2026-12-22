@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Field, FieldGroup, FieldSet } from "@/components/ui/field";
 import { LocaleStatus } from "@/components/locale-status";
 import { RichTextEditor } from "@/components/rich-text-editor";
+import { presentLocales } from "@/lib/translation/present-locales";
 import { EMPTY_EDITOR_STATE } from "@/lib/content/lexical/empty-state";
 import { ImageDropzone } from "../image-dropzone";
 import { uploadAdminImage } from "../upload-file";
@@ -18,7 +19,7 @@ import {
   type ContentActionState,
   type UploadHeroActionState,
 } from "./actions";
-import type { LocalizedEditorState, LocalizedSource } from "@/db/schema";
+import type { LocalizedEditorState } from "@/db/schema";
 
 /** "Basic prose" (bold/italic/paragraphs/links) editor form for a single
  * content_block row (ADR-0017). No TanStack form — the rich value is opaque
@@ -30,13 +31,11 @@ function RichTextBlockForm({
   id,
   label,
   initialValue,
-  initialValueSource,
   action,
 }: {
   id: string;
   label: string;
   initialValue: LocalizedEditorState | null;
-  initialValueSource: LocalizedSource | null;
   action: (prev: unknown, formData: FormData) => Promise<ContentActionState>;
 }) {
   const [state, formAction, isPending] = useActionState<
@@ -86,31 +85,23 @@ function RichTextBlockForm({
         {isPending ? "Opslaan en vertalen…" : "Opslaan"}
       </Button>
 
-      <LocaleStatus source={initialValueSource ?? { nl: "human" }} />
+      <LocaleStatus present={presentLocales([initialValue])} />
     </form>
   );
 }
 
 export function ContentClient({
   description,
-  descriptionValueSource,
   heroDescription,
-  heroDescriptionValueSource,
   heroImageUrl,
   aboutUsDescription,
-  aboutUsDescriptionValueSource,
   generalInfo,
-  generalInfoValueSource,
 }: {
   description: LocalizedEditorState | null;
-  descriptionValueSource: LocalizedSource | null;
   heroDescription: LocalizedEditorState | null;
-  heroDescriptionValueSource: LocalizedSource | null;
   heroImageUrl: string | null;
   aboutUsDescription: LocalizedEditorState | null;
-  aboutUsDescriptionValueSource: LocalizedSource | null;
   generalInfo: LocalizedEditorState | null;
-  generalInfoValueSource: LocalizedSource | null;
 }) {
   const [heroFile, setHeroFile] = useState<File | null>(null);
   // Tracks the direct-to-Blob upload (browser -> Vercel Blob), which happens
@@ -166,7 +157,6 @@ export function ContentClient({
           id="hero-desc"
           label="Beschrijving (NL)"
           initialValue={heroDescription}
-          initialValueSource={heroDescriptionValueSource}
           action={updateHeroDescriptionAction}
         />
 
@@ -196,7 +186,6 @@ export function ContentClient({
           id="gite-desc"
           label="Beschrijving (NL)"
           initialValue={description}
-          initialValueSource={descriptionValueSource}
           action={updateDescriptionAction}
         />
       </section>
@@ -208,7 +197,6 @@ export function ContentClient({
           id="about-us-desc"
           label="Beschrijving (NL)"
           initialValue={aboutUsDescription}
-          initialValueSource={aboutUsDescriptionValueSource}
           action={updateAboutUsDescriptionAction}
         />
       </section>
@@ -220,7 +208,6 @@ export function ContentClient({
           id="general-info"
           label="Beschrijving (NL)"
           initialValue={generalInfo}
-          initialValueSource={generalInfoValueSource}
           action={updateGeneralInfoAction}
         />
       </section>

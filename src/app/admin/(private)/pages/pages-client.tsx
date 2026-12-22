@@ -30,14 +30,14 @@ import {
 } from "./actions";
 import { pageFormOpts, pageFormClientSchema } from "./shared";
 import { LocaleStatus } from "@/components/locale-status";
+import { presentLocales } from "@/lib/translation/present-locales";
 import { RichTextEditor } from "@/components/rich-text-editor";
 import {
   EMPTY_EDITOR_STATE,
   hasEditorText,
 } from "@/lib/content/lexical/empty-state";
-import type { page as pageTable, LocalizedEditorState } from "@/db/schema";
-
-type Page = typeof pageTable.$inferSelect;
+import type { LocalizedEditorState } from "@/db/schema";
+import type { Page } from "@/db/live-columns";
 
 function PageForm({
   editing,
@@ -115,7 +115,7 @@ function PageForm({
         {editing ? "Pagina bewerken" : "Nieuwe pagina toevoegen"}
       </h2>
       <LocaleStatus
-        source={editing?.titleSource ?? { nl: "human" as const }}
+        present={presentLocales([editing?.title, editing?.body])}
         className="mt-0.5"
       />
 

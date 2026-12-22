@@ -23,6 +23,7 @@ import {
 } from "./actions";
 import { reviewFormOpts, reviewFormClientSchema } from "./shared";
 import { LocaleStatus } from "@/components/locale-status";
+import { locales } from "@/i18n/routing";
 import type { review } from "@/db/schema";
 
 type Review = typeof review.$inferSelect;
@@ -226,7 +227,13 @@ export function ReviewForm({ existing }: { existing?: Review }) {
         </FieldSet>
 
         <FieldSet>
-          <LocaleStatus source={existing?.bodySource ?? { nl: "human" }} />
+          <LocaleStatus
+            present={
+              existing
+                ? locales.filter((locale) => existing.body[locale])
+                : ["nl"]
+            }
+          />
         </FieldSet>
 
         <FieldSet>

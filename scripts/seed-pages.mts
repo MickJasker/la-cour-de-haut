@@ -12,9 +12,9 @@
  * owner later edited in /admin/pages.
  *
  * The privacy copy is the (formerly hardcoded) message-file copy in all four
- * locales; per ADR-0016 the en/fr/de slots are marked `machine` even though
- * hand-written, so the first Dutch edit hands them to auto-translate. The
- * terms copy is a four-locale placeholder the owner replaces in admin.
+ * locales; the en/fr/de slots are hand-written, but the first Dutch edit hands
+ * them to auto-translate like any other target (ADR-0016). The terms copy is a
+ * four-locale placeholder the owner replaces in admin.
  *
  * Only issues INSERT (no DDL), so the pooled `DATABASE_URL` is fine.
  *
@@ -183,13 +183,6 @@ function termsBody(text: string) {
   return editorStateFromBlocks([{ type: "paragraph", children: [text] }]);
 }
 
-const SEEDED_SOURCE = {
-  nl: "human",
-  en: "machine",
-  fr: "machine",
-  de: "machine",
-} as const;
-
 const SEED = [
   {
     id: "page_privacy",
@@ -200,9 +193,7 @@ const SEED = [
       fr: "Politique de confidentialité",
       de: "Datenschutzerklärung",
     },
-    titleSource: SEEDED_SOURCE,
     body: privacy,
-    bodySource: SEEDED_SOURCE,
     published: true,
     system: true,
   },
@@ -215,7 +206,6 @@ const SEED = [
       fr: "Conditions générales",
       de: "Allgemeine Geschäftsbedingungen",
     },
-    titleSource: SEEDED_SOURCE,
     body: {
       nl: termsBody(
         "De algemene voorwaarden worden binnenkort gepubliceerd. Neem bij vragen contact op via info@lacourdehaut.fr.",
@@ -230,7 +220,6 @@ const SEED = [
         "Die Allgemeinen Geschäftsbedingungen werden in Kürze veröffentlicht. Bei Fragen wenden Sie sich bitte an info@lacourdehaut.fr.",
       ),
     },
-    bodySource: SEEDED_SOURCE,
     published: true,
     system: true,
   },

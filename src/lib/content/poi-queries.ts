@@ -1,4 +1,5 @@
 import { getDb } from "@/db";
+import { poiColumns } from "@/db/live-columns";
 import { poi } from "@/db/schema";
 import { and, asc, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
@@ -16,7 +17,7 @@ export async function getPublishedPoiBySlug(slug: string) {
   cacheTag(CACHE_TAGS.poi);
 
   const [row] = await getDb()
-    .select()
+    .select(poiColumns)
     .from(poi)
     .where(and(eq(poi.slug, slug), eq(poi.published, true)));
 

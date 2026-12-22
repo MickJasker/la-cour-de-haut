@@ -1,6 +1,6 @@
 # ADR-0016: Auto-translate on save — no manual translation step
 
-**Status:** Accepted
+**Status:** Accepted — superseded in part by [ADR-0030](./0030-derive-locale-status-retire-source-columns.md): the authored `_source` columns are no longer kept, and the per-locale indicator is derived from the content of all translatable fields. Translating on save, the dirty-check and gap-fill stand unchanged.
 
 Refines [ADR-0003](./0003-jsonb-i18n-columns.md) (jsonb i18n columns) and revises its re-translate-protection clause. Interacts with [ADR-0014](./0014-review-original-language.md) (review original language) and [ADR-0015](./0015-poi-rich-text-detail.md) (POI rich-text detail).
 

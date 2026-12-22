@@ -50,13 +50,11 @@ async function seedRichText(opts: {
     localized[locale] = paragraphState(text);
   }
   const value = JSON.stringify(localized);
-  const valueSource = JSON.stringify({ nl: "human" });
   await sql`
-    INSERT INTO content_block (key, value, value_source, updated_at)
-    VALUES (${opts.key}, ${value}::jsonb, ${valueSource}::jsonb, now())
+    INSERT INTO content_block (key, value, updated_at)
+    VALUES (${opts.key}, ${value}::jsonb, now())
     ON CONFLICT (key) DO UPDATE
       SET value = EXCLUDED.value,
-          value_source = EXCLUDED.value_source,
           updated_at = now()
   `;
 }
@@ -288,7 +286,7 @@ test.describe("content: admin", () => {
     await expect(section.getByText("Opgeslagen beschrijving.")).toBeVisible();
   });
 
-  test("auto-translated description locales are saved with machine source", async ({
+  test("saving a description auto-translates it into en/fr/de", async ({
     page,
   }) => {
     const nl = "Een mooie gîte in de Normandische heuvels.";
@@ -301,15 +299,8 @@ test.describe("content: admin", () => {
 
     const sql = neon(process.env.DATABASE_URL!);
     const [row] = await sql`
-      SELECT value, value_source FROM content_block WHERE key = 'description'
+      SELECT value FROM content_block WHERE key = 'description'
     `;
-
-    // value_source: nl must be human, en/fr/de must be machine
-    const src = row?.value_source as Record<string, string> | undefined;
-    expect(src?.nl).toBe("human");
-    expect(src?.en).toBe("machine");
-    expect(src?.fr).toBe("machine");
-    expect(src?.de).toBe("machine");
 
     // Every target locale got translated content (exact shape of the
     // HTML-bridge round-trip is covered at the unit level by bridge.test.ts).
@@ -317,6 +308,20 @@ test.describe("content: admin", () => {
     expect(val?.en).toBeTruthy();
     expect(val?.fr).toBeTruthy();
     expect(val?.de).toBeTruthy();
+  });
+
+  test("locale status shows which translations of a block are missing", async ({
+    page,
+  }) => {
+    await seedRichText({
+      key: "description",
+      value: { nl: "Beschrijving", en: "Description", de: "Beschreibung" },
+    });
+    await page.goto("/admin/content");
+    const giteSection = page.locator("[data-testid='admin-gite-section']");
+    await expect(giteSection.getByLabel("Engels: vertaald")).toBeVisible();
+    await expect(giteSection.getByLabel("Duits: vertaald")).toBeVisible();
+    await expect(giteSection.getByLabel("Frans: ontbreekt")).toBeVisible();
   });
 
   test("empty description shows a validation error", async ({ page }) => {

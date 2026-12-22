@@ -6,18 +6,12 @@ export type TargetLocale = (typeof TARGET_LOCALES)[number];
 export type Localized<T = string> = { nl: T } & Partial<
   Record<TargetLocale, T>
 >;
-export type LocalizedSource = {
-  nl: "human" | "machine";
-  en?: "human" | "machine";
-  fr?: "human" | "machine";
-  de?: "human" | "machine";
-};
 
 /**
  * Pure seam for auto-translate on save (ADR-0016). Decides which target locales
  * need translation, runs them in parallel via `Promise.allSettled` (so one
- * failure does not lose the others), and returns the merged value + provenance
- * map + failure list.
+ * failure does not lose the others), and returns the merged value + failure
+ * list.
  *
  * The translator is injected so `resolveAuthoredField` is unit-testable with a
  * stub and has no direct dependency on `translate.ts`.
@@ -35,7 +29,6 @@ export async function resolveAuthoredField<T>(input: {
   translate: (source: T, target: TargetLocale) => Promise<T>;
 }): Promise<{
   value: Localized<T>;
-  source: LocalizedSource;
   failures: TargetLocale[];
 }> {
   const { source, stored, isEmpty, equals, translate } = input;
@@ -44,14 +37,12 @@ export async function resolveAuthoredField<T>(input: {
   if (isEmpty(source)) {
     return {
       value: { nl: source },
-      source: { nl: "human" },
       failures: [],
     };
   }
 
   const failures: TargetLocale[] = [];
   const value: Localized<T> = { nl: source };
-  const sourceMap: LocalizedSource = { nl: "human" };
 
   // Determine whether the nl source changed since the last save.
   const sourceChanged = !stored || !equals(source, stored.nl);
@@ -65,18 +56,12 @@ export async function resolveAuthoredField<T>(input: {
     // Source unchanged: only gap-fill locales that are missing or empty.
     targetsToTranslate = TARGET_LOCALES.filter((t) => isEmpty(stored![t]));
 
-    // Copy existing present targets straight through. Stamped "machine"
-    // unconditionally — under ADR-0016 every target locale IS machine, full
-    // stop (human-edit protection was removed), and this seam is handed only
-    // the stored VALUE (`Localized<T>`), never a stored source map, so it has
-    // no provenance to preserve even for a pre-ADR-0016 legacy "human" value
-    // passing through unchanged. This is intentional, not a lost distinction.
+    // Copy existing present targets straight through.
     for (const t of TARGET_LOCALES) {
       if (!targetsToTranslate.includes(t)) {
         const storedVal = stored![t];
         if (storedVal !== undefined) {
           value[t] = storedVal;
-          sourceMap[t] = "machine";
         }
       }
     }
@@ -94,7 +79,6 @@ export async function resolveAuthoredField<T>(input: {
 
       if (result.status === "fulfilled") {
         value[target] = result.value;
-        sourceMap[target] = "machine";
       } else {
         failures.push(target);
         // Degrade gracefully: keep the stored value if one exists so we never
@@ -102,7 +86,6 @@ export async function resolveAuthoredField<T>(input: {
         const storedVal = stored?.[target];
         if (storedVal !== undefined) {
           value[target] = storedVal;
-          sourceMap[target] = "machine";
         }
         // If there is no stored value, the locale is simply absent — the public
         // fallback chain (`field[locale] ?? field.nl`) will serve Dutch.
@@ -110,7 +93,7 @@ export async function resolveAuthoredField<T>(input: {
     }
   }
 
-  return { value, source: sourceMap, failures };
+  return { value, failures };
 }
 
 /**
@@ -123,7 +106,6 @@ export function resolveLocalizedText(
   stored?: Localized<string>,
 ): Promise<{
   value: Localized<string>;
-  source: LocalizedSource;
   failures: TargetLocale[];
 }> {
   return resolveAuthoredField<string>({

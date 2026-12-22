@@ -1,4 +1,5 @@
 import { getDb } from "@/db";
+import { pageColumns } from "@/db/live-columns";
 import { page } from "@/db/schema";
 import { and, asc, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
@@ -16,7 +17,7 @@ export async function getPublishedPageBySlug(slug: string) {
   cacheTag(CACHE_TAGS.pages);
 
   const [row] = await getDb()
-    .select()
+    .select(pageColumns)
     .from(page)
     .where(and(eq(page.slug, slug), eq(page.published, true)));
 
