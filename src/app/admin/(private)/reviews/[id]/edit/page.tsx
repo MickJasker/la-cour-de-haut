@@ -1,3 +1,4 @@
+import { verifySession } from "@/lib/auth/session";
 import { getDb } from "@/db";
 import { review } from "@/db/schema";
 import { eq } from "drizzle-orm";
@@ -9,6 +10,7 @@ export default async function EditReviewPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await verifySession();
   const { id } = await params;
   const db = getDb();
   const [existing] = await db
