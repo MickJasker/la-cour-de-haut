@@ -39,3 +39,23 @@ test.describe("authenticated", () => {
     await expect(page).toHaveURL(/\/admin$/);
   });
 });
+
+// The proxy only checks that a session cookie exists, so each page has to
+// verify the session itself.
+for (const path of ["/admin/reviews", "/admin/reviews/any-id/edit"]) {
+  test(`an invalid session cookie on ${path} redirects to login`, async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([
+      {
+        name: "better-auth.session_token",
+        value: "not-a-session",
+        url: baseURL,
+      },
+    ]);
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/admin\/login/);
+  });
+}

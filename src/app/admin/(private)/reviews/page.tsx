@@ -1,3 +1,4 @@
+import { verifySession } from "@/lib/auth/session";
 import { getDb } from "@/db";
 import { review } from "@/db/schema";
 import { asc } from "drizzle-orm";
@@ -6,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
 export default async function AdminReviewsPage() {
+  await verifySession();
   const db = getDb();
   const reviews = await db
     .select()
