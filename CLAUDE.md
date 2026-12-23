@@ -9,6 +9,12 @@ Gîte vacation-rental site (Normandy) — an **inquiry-and-confirmation funnel**
 - **Code-level conventions (naming, React patterns, comments, caching, i18n nav)** → `CODING_STANDARDS.md`.
 - **Stack:** Next.js 16 (App Router) · React 19 · Drizzle ORM + Neon Postgres · Better Auth · Tailwind · native i18n (no next-intl). Package manager: **pnpm**.
 
+## New worktree
+
+Run `scripts/setup-worktree.sh` inside it: copies `.env.local` from the main checkout, installs, and runs `next typegen`.
+
+Parallel e2e runs from different worktrees each need their own `E2E_PORT` (default 3100), spaced by at least the worker count, e.g. `E2E_PORT=3200 pnpm test:e2e`.
+
 ## Pre-Commit / CI Checklist
 
 Always run typecheck, lint, format, and the relevant tests locally BEFORE committing or pushing. Verify CI will pass — do not push code that fails build/typecheck/format.
@@ -16,7 +22,7 @@ Always run typecheck, lint, format, and the relevant tests locally BEFORE commit
 The lefthook `pre-commit` hook already runs **format, lint, and typecheck** automatically on staged files. Tests and the production build are **not** in the hook — run those yourself:
 
 - `pnpm tsc --noEmit` — TypeScript typecheck (also run by the pre-commit hook; there is no `typecheck` npm script)
-  - In a fresh worktree, run `pnpm exec next typegen` first — `next-env.d.ts` is gitignored, so typecheck fails on image/JSX types without it
+  - `next-env.d.ts` is gitignored, so a worktree without `next typegen` (see New worktree) fails on image/JSX types
 - `pnpm lint` — ESLint (also run by the pre-commit hook)
 - `pnpm format:check` — Prettier (use `pnpm format` to auto-fix; the hook auto-formats staged files)
 - `pnpm test` — Vitest unit tests (not in the hook)
@@ -46,6 +52,14 @@ Preserve existing UI/layout (e.g., masonry, design system) when fixing bugs or t
 ## Planning / Design Workflow
 
 When a feature has design decisions to lock down, run a guided requirements interview (grill), capture decisions in an ADR (`docs/adr/`), and update the GitHub issue ONLY after explicit user approval.
+
+## Reviewing subagent work
+
+Subagent work gets an independent two-axis review (standards + spec) before its PR opens:
+
+1. The implementation subagent stops before opening the PR and hands back to the orchestrating session.
+2. The orchestrating session runs `mattpocock-skills:code-review` on that work. A subagent's review of its own diff does not count.
+3. Fix each finding before the PR opens, or list it in the PR with the reason for leaving it.
 
 ## E2E testing patterns
 
