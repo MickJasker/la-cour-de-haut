@@ -101,13 +101,14 @@ export async function saveAltTextAction(
 export async function reorderGalleryImagesAction(ids: string[]) {
   await verifySession();
   const db = getDb();
-  await Promise.all(
-    ids.map((id, index) =>
-      db
-        .update(galleryImage)
-        .set({ sortOrder: index * 10 })
-        .where(eq(galleryImage.id, id)),
-    ),
+  const [first, ...rest] = ids.map((id, index) =>
+    db
+      .update(galleryImage)
+      .set({ sortOrder: index * 10 })
+      .where(eq(galleryImage.id, id)),
   );
+  if (!first) return;
+  // One transaction, so a failed reorder leaves the saved order intact.
+  await db.batch([first, ...rest]);
   invalidate();
 }

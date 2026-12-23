@@ -17,26 +17,13 @@ import {
   useTransition,
 } from "react";
 import Image from "next/image";
-import {
-  DndContext,
-  closestCenter,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from "@dnd-kit/core";
-import {
-  SortableContext,
-  verticalListSortingStrategy,
-  useSortable,
-  arrayMove,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Field, FieldError, FieldGroup, FieldSet } from "@/components/ui/field";
 import { ImageDropzone } from "../image-dropzone";
+import { useSortableList } from "@/hooks/use-sortable-list";
+import { SortableList, SortableRow } from "../sortable-list";
 import { uploadAdminImage } from "../upload-file";
 import {
   createPoiAction,
@@ -326,39 +313,23 @@ function PoiForm({
 
 function PoiRow({
   item,
+  onSetPublished,
   onDelete,
   onEdit,
 }: {
   item: Poi;
-  onDelete: (id: string) => void;
+  onSetPublished: (id: string, published: boolean) => Promise<unknown>;
+  onDelete: (id: string) => Promise<unknown>;
   onEdit: (item: Poi) => void;
 }) {
   const [isPending, startTransition] = useTransition();
-  const [published, setPublished] = useState(item.published);
-  const { attributes, listeners, setNodeRef, transform, transition } =
-    useSortable({ id: item.id });
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-  };
 
   return (
-    <li
-      ref={setNodeRef}
-      style={style}
-      data-testid={`poi-row-${item.id}`}
-      className="flex flex-wrap items-center gap-4 rounded-md border border-stone-200 bg-white p-3 md:flex-nowrap"
+    <SortableRow
+      id={item.id}
+      testId={`poi-row-${item.id}`}
+      className="flex-wrap bg-white md:flex-nowrap"
     >
-      <button
-        {...attributes}
-        {...listeners}
-        type="button"
-        aria-label="Slepen om te herordenen"
-        className="cursor-grab text-stone-400 hover:text-stone-600 shrink-0"
-      >
-        ⠿
-      </button>
       <div className="relative w-16 h-16 shrink-0">
         <Image
           src={item.imageUrl}
@@ -381,13 +352,11 @@ function PoiRow({
         <div className="flex items-center gap-1.5">
           <Checkbox
             id={`pub-poi-${item.id}`}
-            checked={published}
+            checked={item.published}
             disabled={isPending}
             onCheckedChange={(checked) => {
-              const next = checked === true;
-              setPublished(next);
-              startTransition(() => {
-                void togglePoiPublishedAction(item.id, next);
+              startTransition(async () => {
+                await onSetPublished(item.id, checked === true);
               });
             }}
           />
@@ -408,50 +377,32 @@ function PoiRow({
           size="sm"
           disabled={isPending}
           onClick={() => {
-            onDelete(item.id);
-            startTransition(() => {
-              void deletePoiAction(item.id);
+            startTransition(async () => {
+              await onDelete(item.id);
             });
           }}
         >
           Verwijderen
         </Button>
       </div>
-    </li>
+    </SortableRow>
   );
 }
 
 export function PoiClient({ pois }: { pois: Poi[] }) {
-  const [serverPois, setServerPois] = useState(pois);
-  const [items, setItems] = useState(pois);
+  const list = useSortableList(pois, {
+    setPublished: togglePoiPublishedAction,
+    remove: deletePoiAction,
+    reorder: reorderPoisAction,
+  });
   const [editing, setEditing] = useState<Poi | null>(null);
   const [formKey, setFormKey] = useState(0);
-  const [, startTransition] = useTransition();
 
-  if (serverPois !== pois) {
-    setServerPois(pois);
-    setItems(pois);
-  }
-
-  function handleDelete(id: string) {
-    setItems((prev) => prev.filter((p) => p.id !== id));
-    if (editing?.id === id) setEditing(null);
-  }
-
-  const sensors = useSensors(useSensor(PointerSensor));
-
-  function handleDragEnd(event: DragEndEvent) {
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
-
-    const oldIndex = items.findIndex((p) => p.id === active.id);
-    const newIndex = items.findIndex((p) => p.id === over.id);
-    const reordered = arrayMove(items, oldIndex, newIndex);
-    setItems(reordered);
-
-    startTransition(() => {
-      void reorderPoisAction(reordered.map((p) => p.id));
-    });
+  async function handleDelete(id: string) {
+    const deleted = await list.remove(id);
+    if (deleted) {
+      setEditing((current) => (current?.id === id ? null : current));
+    }
   }
 
   return (
@@ -466,34 +417,21 @@ export function PoiClient({ pois }: { pois: Poi[] }) {
         }}
       />
 
-      {items.length === 0 ? (
-        <p className="text-sm text-stone-500">
-          Nog geen POI&apos;s aangemaakt.
-        </p>
-      ) : (
-        <DndContext
-          id="pois-sortable"
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          onDragEnd={handleDragEnd}
-        >
-          <SortableContext
-            items={items.map((p) => p.id)}
-            strategy={verticalListSortingStrategy}
-          >
-            <ul className="space-y-2">
-              {items.map((item) => (
-                <PoiRow
-                  key={item.id}
-                  item={item}
-                  onDelete={handleDelete}
-                  onEdit={setEditing}
-                />
-              ))}
-            </ul>
-          </SortableContext>
-        </DndContext>
-      )}
+      <SortableList
+        id="pois-sortable"
+        list={list}
+        emptyText="Nog geen POI's aangemaakt."
+      >
+        {(item) => (
+          <PoiRow
+            key={item.id}
+            item={item}
+            onSetPublished={list.setPublished}
+            onDelete={handleDelete}
+            onEdit={setEditing}
+          />
+        )}
+      </SortableList>
     </div>
   );
 }

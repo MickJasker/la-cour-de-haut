@@ -2,21 +2,6 @@
 
 import { useTransition, useState } from "react";
 import Image from "next/image";
-import {
-  DndContext,
-  closestCenter,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from "@dnd-kit/core";
-import {
-  SortableContext,
-  verticalListSortingStrategy,
-  useSortable,
-  arrayMove,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -32,6 +17,8 @@ import {
 import { cn } from "@/lib/utils";
 import { LocaleStatus } from "@/components/locale-status";
 import { presentLocales } from "@/lib/translation/present-locales";
+import { useSortableList } from "@/hooks/use-sortable-list";
+import { SortableList, SortableRow } from "../sortable-list";
 import { uploadAdminImage } from "../upload-file";
 import {
   uploadGalleryImageAction,
@@ -129,37 +116,21 @@ function GalleryAltTextDialog({
 
 function GalleryRow({
   image,
+  onSetPublished,
   onDelete,
 }: {
   image: GalleryImage;
-  onDelete: (id: string) => void;
+  onSetPublished: (id: string, published: boolean) => Promise<unknown>;
+  onDelete: (id: string) => Promise<unknown>;
 }) {
   const [isPending, startTransition] = useTransition();
-  const [published, setPublished] = useState(image.published);
-  const { attributes, listeners, setNodeRef, transform, transition } =
-    useSortable({ id: image.id });
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-  };
 
   return (
-    <li
-      ref={setNodeRef}
-      style={style}
-      data-testid={`gallery-row-${image.id}`}
-      className="flex flex-wrap items-center gap-4 rounded-md border border-stone-200 bg-cream-50 p-3 md:flex-nowrap"
+    <SortableRow
+      id={image.id}
+      testId={`gallery-row-${image.id}`}
+      className="flex-wrap bg-cream-50 md:flex-nowrap"
     >
-      <button
-        {...attributes}
-        {...listeners}
-        type="button"
-        aria-label="Slepen om te herordenen"
-        className="cursor-grab text-stone-400 hover:text-stone-600 shrink-0"
-      >
-        ⠿
-      </button>
       <div className="relative w-16 h-16 shrink-0">
         <Image
           src={image.imageUrl}
@@ -178,13 +149,11 @@ function GalleryRow({
         <div className="flex items-center gap-1.5">
           <Checkbox
             id={`pub-${image.id}`}
-            checked={published}
+            checked={image.published}
             disabled={isPending}
             onCheckedChange={(checked) => {
-              const next = checked === true;
-              setPublished(next);
-              startTransition(() => {
-                void togglePublishedAction(image.id, next);
+              startTransition(async () => {
+                await onSetPublished(image.id, checked === true);
               });
             }}
           />
@@ -201,76 +170,41 @@ function GalleryRow({
           size="sm"
           disabled={isPending}
           onClick={() => {
-            onDelete(image.id);
-            startTransition(() => {
-              void deleteGalleryImageAction(image.id);
+            startTransition(async () => {
+              await onDelete(image.id);
             });
           }}
         >
           Verwijderen
         </Button>
       </div>
-    </li>
+    </SortableRow>
   );
 }
 
 export function GalleryList({ images }: { images: GalleryImage[] }) {
-  const [serverImages, setServerImages] = useState(images);
-  const [items, setItems] = useState(images);
-  const [, startTransition] = useTransition();
-
-  // Sync with updated server props (e.g. after upload revalidates the page).
-  // Updating state during render is React's recommended alternative to
-  // useEffect+setState, which would cause an extra render cycle.
-  if (serverImages !== images) {
-    setServerImages(images);
-    setItems(images);
-  }
-
-  function handleDelete(id: string) {
-    setItems((prev) => prev.filter((img) => img.id !== id));
-  }
-
-  const sensors = useSensors(useSensor(PointerSensor));
-
-  function handleDragEnd(event: DragEndEvent) {
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
-
-    const oldIndex = items.findIndex((img) => img.id === active.id);
-    const newIndex = items.findIndex((img) => img.id === over.id);
-    const reordered = arrayMove(items, oldIndex, newIndex);
-    setItems(reordered);
-
-    startTransition(() => {
-      void reorderGalleryImagesAction(reordered.map((img) => img.id));
-    });
-  }
-
-  if (items.length === 0) {
-    return (
-      <p className="text-sm text-stone-500">Nog geen afbeeldingen geüpload.</p>
-    );
-  }
+  const list = useSortableList(images, {
+    setPublished: togglePublishedAction,
+    remove: deleteGalleryImageAction,
+    reorder: reorderGalleryImagesAction,
+  });
 
   return (
-    <DndContext
+    <SortableList
       id="gallery-sortable"
-      sensors={sensors}
-      collisionDetection={closestCenter}
-      onDragEnd={handleDragEnd}
+      testId="gallery-list"
+      list={list}
+      emptyText="Nog geen afbeeldingen geüpload."
     >
-      <SortableContext
-        items={items.map((img) => img.id)}
-        strategy={verticalListSortingStrategy}
-      >
-        <ul data-testid="gallery-list" className="space-y-2">
-          {items.map((img) => (
-            <GalleryRow key={img.id} image={img} onDelete={handleDelete} />
-          ))}
-        </ul>
-      </SortableContext>
-    </DndContext>
+      {(image) => (
+        <GalleryRow
+          key={image.id}
+          image={image}
+          onSetPublished={list.setPublished}
+          onDelete={list.remove}
+        />
+      )}
+    </SortableList>
   );
 }
 

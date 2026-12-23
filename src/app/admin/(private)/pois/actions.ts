@@ -252,15 +252,15 @@ export async function deletePoiAction(id: string) {
     .from(poi)
     .where(eq(poi.id, id));
 
-  if (!row) return;
-
-  await deleteBlobAndRecord(
-    row.imageUrl,
-    async () => {
-      await db.delete(poi).where(eq(poi.id, id));
-    },
-    { entityLabel: "POI image", id },
-  );
+  if (row) {
+    await deleteBlobAndRecord(
+      row.imageUrl,
+      async () => {
+        await db.delete(poi).where(eq(poi.id, id));
+      },
+      { entityLabel: "POI image", id },
+    );
+  }
 
   invalidate();
 }
@@ -268,13 +268,14 @@ export async function deletePoiAction(id: string) {
 export async function reorderPoisAction(ids: string[]) {
   await verifySession();
   const db = getDb();
-  await Promise.all(
-    ids.map((id, index) =>
-      db
-        .update(poi)
-        .set({ sortOrder: index * 10 })
-        .where(eq(poi.id, id)),
-    ),
+  const [first, ...rest] = ids.map((id, index) =>
+    db
+      .update(poi)
+      .set({ sortOrder: index * 10 })
+      .where(eq(poi.id, id)),
   );
+  if (!first) return;
+  // One transaction, so a failed reorder leaves the saved order intact.
+  await db.batch([first, ...rest]);
   invalidate();
 }
