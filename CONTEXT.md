@@ -4,6 +4,8 @@
 
 A vacation rental property in Normandy (France). The site is an **inquiry-and-confirmation funnel** — not a booking engine. No online payments. Real money never touches the site.
 
+The running-cost budget is effectively €0: services run on free tiers (hosting is Vercel Hobby). Free-tier allowances change over time, so check the current ones before depending on a service.
+
 ## The three surfaces
 
 1. **Public page** — one long anchored landing page per locale (the "single page" only applies here), plus owner-managed [[Page]]s at top-level slugs (e.g. privacy, terms).
@@ -46,7 +48,7 @@ Two-stage payment schedule with a security deposit (borg) — see [ADR-0021](doc
 
 **Echo filter**: platforms re-export what they import — each subscribes to the other and to our export feed, then republishes those dates in its own feed as a _block_, distinguishable from its real bookings by `SUMMARY`: Airbnb marks bookings `Reserved` and blocks `Airbnb (Not available)`; Natuurhuisje marks bookings `Boeking natuurhuisje (id)` and blocks `Blokkade <id> natuurhuisje`. Inbound parsing skips block events (both directions) so every stay appears under its originating source only. Consequence: dates blocked _manually_ inside a platform carry the same block summary and are ignored — manual blocks must be made in this app, never on a platform (the **owner block** feature, [ADR-0022](docs/adr/0022-owner-blocks.md)).
 
-**Outbound** (write-back): the site exposes its own **export feed** at a stable, unguessable URL (`/api/ical/{token}.ics`) listing held and confirmed direct bookings. Platforms subscribe once during setup and block those dates on their end. The feed serves a **cached snapshot**: refreshed immediately when a booking, owner block, or export token changes, with a daily backstop for lazy transitions (hold expiry). Staleness only ever over-blocks — it can never cause a double booking. See [ADR-0024](docs/adr/0024-cached-ical-export-feed.md).
+**Outbound** (write-back): the site exposes its own **export feed** at a stable, unguessable URL (`/api/ical/{token}.ics`) listing held and confirmed direct bookings. Platforms subscribe once during setup and block those dates on their end. Platforms fetch the feed without authentication and the token only obscures the URL, so treat the feed as public: it carries **no guest personal data** (events read `Booked` or `Not available`). The feed serves a **cached snapshot**: refreshed immediately when a booking, owner block, or export token changes, with a daily backstop for lazy transitions (hold expiry). Staleness only ever over-blocks — it can never cause a double booking. See [ADR-0024](docs/adr/0024-cached-ical-export-feed.md).
 
 **Sync is not instant** — platforms poll on their own schedule (typically hours). The human confirm + bank-transfer step is the real double-booking safeguard.
 
@@ -71,6 +73,17 @@ Authored content stores no provenance: Dutch is always the owner's, every other 
 ## Locales
 
 `nl` (Dutch) is the primary authoring language. `en`, `fr`, `de` are hard launch requirements.
+
+## Guest data (GDPR)
+
+The booking form collects personal data in the EU, so a privacy notice is required: the `privacy` [[System page]], linked from the form. Guest data has **no automatic retention limit**; the owner can delete dead bookings by hand ([ADR-0029](docs/adr/0029-delete-dead-bookings-outside-state-machine.md)).
+
+## Stack choices
+
+- **Drizzle** — light cold-start footprint on serverless and a clean fit with Neon.
+- **Better Auth** (email/password) — TypeScript-native, and its Drizzle adapter keeps the auth tables in the same Neon database. There is one owner account; sign-up is disabled.
+- **Cloudflare Turnstile + a honeypot field** — free spam protection for the public booking form.
+- **Logo** — the wordmark ships as an inline SVG (`src/components/ui/logo.tsx`), so its Baltica webfont never had to be licensed.
 
 ## Testing boundaries
 

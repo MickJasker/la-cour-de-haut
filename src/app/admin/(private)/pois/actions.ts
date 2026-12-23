@@ -9,7 +9,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { deleteBlobAndRecord, replaceBlob } from "@/lib/media/blob-delete";
 import { getDb } from "@/db";
 import { poi } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { eq, max } from "drizzle-orm";
 import { verifySession } from "@/lib/auth/session";
 import { slugify } from "@/lib/content/slug";
 import { saveAuthoredContent } from "@/lib/content/authored-save";
@@ -60,10 +60,9 @@ function parseDistanceKm(raw: string | undefined): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-function parseSortOrder(raw: FormDataEntryValue | null): number {
-  if (raw === null || raw === "") return 0;
-  const n = Number(raw);
-  return Number.isFinite(n) ? n : 0;
+async function nextPoiSortOrder(db: ReturnType<typeof getDb>): Promise<number> {
+  const [row] = await db.select({ last: max(poi.sortOrder) }).from(poi);
+  return (row?.last ?? 0) + 10;
 }
 
 function invalidate() {
@@ -138,7 +137,7 @@ export async function createPoiAction(
           detail: resolved.detail?.value ?? null,
           imageUrl,
           distanceKm: parseDistanceKm(data.distanceKm),
-          sortOrder: parseSortOrder(formData.get("sortOrder")),
+          sortOrder: await nextPoiSortOrder(db),
           published: data.published,
         });
       },
@@ -208,7 +207,6 @@ export async function updatePoiAction(
               body: resolved.body.value,
               detail: resolved.detail?.value ?? null,
               distanceKm: parseDistanceKm(data.distanceKm),
-              sortOrder: parseSortOrder(formData.get("sortOrder")),
               published: data.published,
               ...(imageUrl ? { imageUrl } : {}),
             })

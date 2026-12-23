@@ -24,10 +24,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { TriangleAlert } from "lucide-react";
-import {
-  calculatePriceBreakdown,
-  calculateTotalNights,
-} from "@/app/[locale]/book/shared";
+import { priceStay } from "@/lib/booking/pricing";
 import { getCountryName } from "@/lib/countries";
 
 const STATUS_LABELS: Record<DisplayStatus, string> = {
@@ -165,15 +162,12 @@ export default async function BookingsPage({ searchParams }: PageProps) {
         ) : (
           <div className="space-y-4">
             {filtered.map((booking) => {
-              const nights = calculateTotalNights(
-                booking.startDate,
-                booking.endDate,
-              );
-              const { discount, totalPrice } = calculatePriceBreakdown(
-                Number(booking.shownPriceAtBooking),
-                nights,
-                booking.guestCount,
-              );
+              const { discount, totalPrice } = priceStay({
+                startDate: booking.startDate,
+                endDate: booking.endDate,
+                guestCount: booking.guestCount,
+                pricePerNight: Number(booking.shownPriceAtBooking),
+              });
               // Preview shown in the confirm dialog (requested bookings). The
               // action re-derives the schedule at confirm time; this is
               // informational. For already-confirmed bookings the frozen

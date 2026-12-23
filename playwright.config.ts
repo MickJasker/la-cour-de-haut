@@ -20,6 +20,7 @@ export default defineConfig({
   use: {
     baseURL: process.env.E2E_BASE_URL,
     locale: "nl",
+    trace: "retain-on-failure",
   },
   projects: [
     {

@@ -39,7 +39,13 @@ function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content>) {
   return (
     <DialogPortal>
-      <DialogOverlay />
+      {/* Radix attaches its outside-click listener after the dialog is already
+          on screen, so an early overlay click would otherwise be ignored.
+          As a result, `preventDefault()` in `onInteractOutside` no longer keeps
+          the dialog open on an overlay click. */}
+      <DialogPrimitive.Close asChild>
+        <DialogOverlay />
+      </DialogPrimitive.Close>
       <DialogPrimitive.Content
         ref={ref}
         className={cn(

@@ -42,7 +42,7 @@ export async function addSourceAction(
       url: data.url,
       enabled: data.enabled,
     });
-    revalidatePath("/admin/settings");
+    revalidatePath("/admin/ical/import");
     return { ...initialFormState, success: true };
   } catch (e) {
     if (e instanceof ServerValidateError) {
@@ -77,7 +77,7 @@ export async function updateSourceAction(
         ...(urlChanged ? { cachedIntervals: null, lastSyncedAt: null } : {}),
       })
       .where(eq(icalSource.id, id));
-    revalidatePath("/admin/settings");
+    revalidatePath("/admin/ical/import");
     return { ...initialFormState, success: true };
   } catch (e) {
     if (e instanceof ServerValidateError) {
@@ -91,14 +91,14 @@ export async function toggleSourceAction(id: string, enabled: boolean) {
   await verifySession();
   const db = getDb();
   await db.update(icalSource).set({ enabled }).where(eq(icalSource.id, id));
-  revalidatePath("/admin/settings");
+  revalidatePath("/admin/ical/import");
 }
 
 export async function deleteSourceAction(id: string) {
   await verifySession();
   const db = getDb();
   await db.delete(icalSource).where(eq(icalSource.id, id));
-  revalidatePath("/admin/settings");
+  revalidatePath("/admin/ical/import");
 }
 
 export async function forceRefreshSourceAction(id: string) {

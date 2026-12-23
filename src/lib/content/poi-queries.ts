@@ -40,7 +40,7 @@ export async function getPublishedPois() {
     })
     .from(poi)
     .where(eq(poi.published, true))
-    .orderBy(asc(poi.sortOrder));
+    .orderBy(asc(poi.sortOrder), asc(poi.createdAt), asc(poi.id));
 }
 
 /**
@@ -59,7 +59,7 @@ export async function getPublishedPoiSitemapEntries(): Promise<
     .select({ slug: poi.slug, createdAt: poi.createdAt })
     .from(poi)
     .where(eq(poi.published, true))
-    .orderBy(asc(poi.sortOrder));
+    .orderBy(asc(poi.sortOrder), asc(poi.createdAt), asc(poi.id));
 
   return rows.map((r) => ({ slug: r.slug, lastModified: r.createdAt }));
 }

@@ -11,11 +11,7 @@ import {
   paymentScheduleSettings,
   securityDepositAmount,
 } from "@/lib/settings/settings";
-import { sendBankTransferEmail, type BankDetails } from "./bank-transfer-email";
-import { sendDepositReceivedEmail } from "./deposit-received-email";
-import { sendBalanceReceivedEmail } from "./balance-received-email";
-import { sendCancellationEmail } from "./cancellation-email";
-import { sendDeclineEmail } from "./decline-email";
+import { sendGuestEmail, type BankDetails } from "./guest-email";
 import { isRangeAvailable } from "./availability";
 import type { Clock } from "./availability";
 import { toUtcDayString } from "./calendar-day";
@@ -26,10 +22,7 @@ import {
   scheduleTotal,
   type ScheduleSnapshot,
 } from "./payment-schedule";
-import {
-  calculatePriceBreakdown,
-  calculateTotalNights,
-} from "@/app/[locale]/book/shared";
+import { priceStay } from "./pricing";
 
 type Booking = typeof bookingRequest.$inferSelect;
 
@@ -110,11 +103,7 @@ export interface LifecycleDeps {
   clock: Clock;
   getSettings: typeof getSettings;
   isRangeAvailable: (startDate: string, endDate: string) => Promise<boolean>;
-  sendBankTransferEmail: typeof sendBankTransferEmail;
-  sendDepositReceivedEmail: typeof sendDepositReceivedEmail;
-  sendBalanceReceivedEmail: typeof sendBalanceReceivedEmail;
-  sendCancellationEmail: typeof sendCancellationEmail;
-  sendDeclineEmail: typeof sendDeclineEmail;
+  sendGuestEmail: typeof sendGuestEmail;
 }
 
 // Empty snapshot written when a rollback undoes a confirm's frozen schedule.
@@ -163,15 +152,18 @@ export function defaultLifecycleDeps(): LifecycleDeps {
     clock: () => new Date(),
     getSettings,
     isRangeAvailable,
-    sendBankTransferEmail,
-    sendDepositReceivedEmail,
-    sendBalanceReceivedEmail,
-    sendCancellationEmail,
-    sendDeclineEmail,
+    sendGuestEmail,
   };
 }
 
 const guestOf = (b: Booking) => ({ name: b.name, email: b.email });
+const priceOf = (b: Booking) =>
+  priceStay({
+    startDate: b.startDate,
+    endDate: b.endDate,
+    guestCount: b.guestCount,
+    pricePerNight: Number(b.shownPriceAtBooking),
+  });
 const stayOf = (b: Booking) => ({
   guest: guestOf(b),
   startDate: b.startDate,
@@ -216,12 +208,7 @@ async function prepareConfirm(
   // submit time (shownPriceAtBooking), not live settings — so guest and
   // owner never disagree on the total even if the nightly price changed
   // after the request.
-  const nights = calculateTotalNights(booking.startDate, booking.endDate);
-  const { discount, totalPrice } = calculatePriceBreakdown(
-    Number(booking.shownPriceAtBooking),
-    nights,
-    booking.guestCount,
-  );
+  const { nights, discount, totalPrice } = priceOf(booking);
 
   // Freeze the two-stage payment schedule at confirm time (ADR-0021): the
   // deadlines derive from the confirm date + the guest's arrival, and the
@@ -239,7 +226,8 @@ async function prepareConfirm(
   return {
     frozenSchedule: scheduleToSnapshot(schedule, securityDeposit),
     send: () =>
-      deps.sendBankTransferEmail({
+      deps.sendGuestEmail({
+        type: "bank_transfer",
         ...stayOf(booking),
         guestCount: booking.guestCount,
         price: { nights, discount, totalPrice },
@@ -274,7 +262,8 @@ async function prepareDepositPaid(
   if (!hasBankDetails(settings)) return { refused: "bank_details_missing" };
   return {
     send: () =>
-      deps.sendDepositReceivedEmail({
+      deps.sendGuestEmail({
+        type: "deposit_received",
         ...stayOf(booking),
         schedule: {
           balanceAmount: bookingSchedule.balanceAmount,
@@ -297,7 +286,7 @@ async function prepareDepositPaid(
 // backfill. Per the backfill's honor-what-was-emailed rule it is treated
 // as a collapsed single payment, derived exactly as the SQL backfill
 // derives it: the full total the guest was quoted (from the frozen
-// shownPriceAtBooking via calculatePriceBreakdown), borg €0. The receipt
+// shownPriceAtBooking via priceStay), borg €0. The receipt
 // must still go out — a legacy row never bricks the transition, and the
 // email is never silently skipped.
 function prepareBalanceReceived(
@@ -311,17 +300,13 @@ function prepareBalanceReceived(
     totalPaid = scheduleTotal(bookingSchedule);
     securityDeposit = Number(booking.securityDepositAtBooking ?? 0);
   } else {
-    const nights = calculateTotalNights(booking.startDate, booking.endDate);
-    totalPaid = calculatePriceBreakdown(
-      Number(booking.shownPriceAtBooking),
-      nights,
-      booking.guestCount,
-    ).totalPrice;
+    totalPaid = priceOf(booking).totalPrice;
     securityDeposit = 0;
   }
   return {
     send: () =>
-      deps.sendBalanceReceivedEmail({
+      deps.sendGuestEmail({
+        type: "balance_received",
         ...stayOf(booking),
         totalPaid,
         securityDeposit,
@@ -337,14 +322,14 @@ const prepareCancel = async (
   booking: Booking,
   deps: LifecycleDeps,
 ): Promise<Prepared> => ({
-  send: () => deps.sendCancellationEmail(stayOf(booking)),
+  send: () => deps.sendGuestEmail({ type: "cancellation", ...stayOf(booking) }),
 });
 
 const prepareDecline = async (
   booking: Booking,
   deps: LifecycleDeps,
 ): Promise<Prepared> => ({
-  send: () => deps.sendDeclineEmail(stayOf(booking)),
+  send: () => deps.sendGuestEmail({ type: "decline", ...stayOf(booking) }),
 });
 
 // The one place the booking state machine is defined. Private: callers go
@@ -422,7 +407,7 @@ const TRANSITIONS: Record<
  * transactions): a crash between them leaves the new status with no email —
  * accepted, see ADR-0026.
  *
- * `deps` (store, clock, settings, availability, email senders) defaults to
+ * `deps` (store, clock, settings, availability, guest email) defaults to
  * production wiring; tests inject fakes (ADR-0028).
  */
 export async function applyTransition(
