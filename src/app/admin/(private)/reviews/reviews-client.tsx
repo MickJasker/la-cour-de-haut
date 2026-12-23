@@ -1,24 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import {
-  DndContext,
-  closestCenter,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from "@dnd-kit/core";
-import {
-  SortableContext,
-  verticalListSortingStrategy,
-  useSortable,
-  arrayMove,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
+import { useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { SortableList, SortableRow, useSortableList } from "../sortable-list";
 import {
   deleteReviewAction,
   toggleReviewPublishedAction,
@@ -38,37 +24,21 @@ const SOURCE_LABELS: Record<string, string> = {
 
 function ReviewRow({
   r,
+  onSetPublished,
   onDelete,
 }: {
   r: Review;
-  onDelete: (id: string) => void;
+  onSetPublished: (id: string, published: boolean) => Promise<unknown>;
+  onDelete: (id: string) => Promise<unknown>;
 }) {
   const [isPending, startTransition] = useTransition();
-  const [published, setPublished] = useState(r.published);
-  const { attributes, listeners, setNodeRef, transform, transition } =
-    useSortable({ id: r.id });
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-  };
 
   return (
-    <li
-      ref={setNodeRef}
-      style={style}
-      data-testid={`review-row-${r.id}`}
-      className="flex items-center gap-4 rounded-md border border-stone-200 bg-cream-50 p-3"
+    <SortableRow
+      id={r.id}
+      testId={`review-row-${r.id}`}
+      className="bg-cream-50"
     >
-      <button
-        {...attributes}
-        {...listeners}
-        type="button"
-        aria-label="Slepen om te herordenen"
-        className="cursor-grab text-stone-400 hover:text-stone-600 shrink-0"
-      >
-        ⠿
-      </button>
       <div className="flex-1 min-w-0 flex flex-col gap-2 md:grid md:grid-cols-[1fr_auto_auto_auto] md:gap-x-4 md:items-center">
         <div className="min-w-0">
           <p className="font-medium text-sm truncate">{r.authorName}</p>
@@ -82,13 +52,11 @@ function ReviewRow({
           <div className="flex items-center gap-1.5 shrink-0">
             <Checkbox
               id={`pub-${r.id}`}
-              checked={published}
+              checked={r.published}
               disabled={isPending}
               onCheckedChange={(checked) => {
-                const next = checked === true;
-                setPublished(next);
-                startTransition(() => {
-                  void toggleReviewPublishedAction(r.id, next);
+                startTransition(async () => {
+                  await onSetPublished(r.id, checked === true);
                 });
               }}
             />
@@ -104,9 +72,8 @@ function ReviewRow({
             size="sm"
             disabled={isPending}
             onClick={() => {
-              onDelete(r.id);
-              startTransition(() => {
-                void deleteReviewAction(r.id);
+              startTransition(async () => {
+                await onDelete(r.id);
               });
             }}
           >
@@ -114,55 +81,31 @@ function ReviewRow({
           </Button>
         </div>
       </div>
-    </li>
+    </SortableRow>
   );
 }
 
 export function ReviewsList({ reviews }: { reviews: Review[] }) {
-  const [items, setItems] = useState(reviews);
-  const [, startTransition] = useTransition();
-
-  function handleDelete(id: string) {
-    setItems((prev) => prev.filter((r) => r.id !== id));
-  }
-
-  const sensors = useSensors(useSensor(PointerSensor));
-
-  function handleDragEnd(event: DragEndEvent) {
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
-
-    const oldIndex = items.findIndex((r) => r.id === active.id);
-    const newIndex = items.findIndex((r) => r.id === over.id);
-    const reordered = arrayMove(items, oldIndex, newIndex);
-    setItems(reordered);
-
-    startTransition(() => {
-      void reorderReviewsAction(reordered.map((r) => r.id));
-    });
-  }
-
-  if (items.length === 0) {
-    return <p className="text-sm text-stone-500">Nog geen beoordelingen.</p>;
-  }
+  const list = useSortableList(reviews, {
+    setPublished: toggleReviewPublishedAction,
+    remove: deleteReviewAction,
+    reorder: reorderReviewsAction,
+  });
 
   return (
-    <DndContext
+    <SortableList
       id="reviews-sortable"
-      sensors={sensors}
-      collisionDetection={closestCenter}
-      onDragEnd={handleDragEnd}
+      list={list}
+      emptyText="Nog geen beoordelingen."
     >
-      <SortableContext
-        items={items.map((r) => r.id)}
-        strategy={verticalListSortingStrategy}
-      >
-        <ul className="space-y-2">
-          {items.map((r) => (
-            <ReviewRow key={r.id} r={r} onDelete={handleDelete} />
-          ))}
-        </ul>
-      </SortableContext>
-    </DndContext>
+      {(r) => (
+        <ReviewRow
+          key={r.id}
+          r={r}
+          onSetPublished={list.setPublished}
+          onDelete={list.remove}
+        />
+      )}
+    </SortableList>
   );
 }
