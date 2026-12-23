@@ -112,28 +112,6 @@ test.describe("reviews: public section", () => {
     await expect(cards.nth(1)).toContainText("Second");
   });
 
-  test("reviews sharing a position appear in the same order as in the admin", async ({
-    page,
-  }) => {
-    await seedReview({
-      id: "rev-tie-newer",
-      published: true,
-      authorName: "Newer",
-      createdAt: "2024-02-01",
-    });
-    await seedReview({
-      id: "rev-tie-older",
-      published: true,
-      authorName: "Older",
-      createdAt: "2024-01-01",
-    });
-    await gotoFresh(page, "/nl");
-    await expect(page.locator("[data-testid='review-card']")).toContainText([
-      "Older",
-      "Newer",
-    ]);
-  });
-
   test("no reviews section rendered when no published reviews", async ({
     page,
   }) => {
@@ -273,6 +251,34 @@ test.describe("reviews: admin", () => {
     await expect(page.locator("[data-testid^='review-row-']")).toContainText(
       "Johan",
     );
+  });
+
+  test("reviews sharing a position appear oldest first in the admin and on the public site", async ({
+    page,
+  }) => {
+    await seedReview({
+      id: "rev-tie-newer",
+      published: true,
+      authorName: "Newer",
+      createdAt: "2024-02-01",
+    });
+    await seedReview({
+      id: "rev-tie-older",
+      published: true,
+      authorName: "Older",
+      createdAt: "2024-01-01",
+    });
+    await page.goto("/admin/reviews");
+    await expect(page.locator("[data-testid^='review-row-']")).toContainText([
+      "Older",
+      "Newer",
+    ]);
+
+    await gotoFresh(page, "/nl");
+    await expect(page.locator("[data-testid='review-card']")).toContainText([
+      "Older",
+      "Newer",
+    ]);
   });
 
   test("a new review appears last", async ({ page }) => {

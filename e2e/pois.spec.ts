@@ -3,6 +3,16 @@ import { neon } from "@neondatabase/serverless";
 
 const PLACEHOLDER_URL = "https://picsum.photos/seed/poi-test/800/600";
 
+const TINY_JPEG = Buffer.from(
+  "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8U" +
+    "HRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgN" +
+    "DRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIy" +
+    "MjL/wAARCAABAAEDASIAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAA" +
+    "AAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/" +
+    "aAAwDAQACEQMRAD8AJQAB/9k=",
+  "base64",
+);
+
 async function clearPois() {
   const sql = neon(process.env.DATABASE_URL!);
   await sql`TRUNCATE poi`;
@@ -139,30 +149,6 @@ test.describe("pois: public section", () => {
     const cards = section.locator("[data-testid='poi-card']");
     await expect(cards.nth(0)).toContainText("First");
     await expect(cards.nth(1)).toContainText("Second");
-  });
-
-  test("POIs sharing a position appear in the same order as in the admin", async ({
-    page,
-  }) => {
-    await seedPoi({
-      id: "poi-tie-newer",
-      published: true,
-      title: "Newer",
-      sortOrder: 0,
-      createdAt: "2024-02-01",
-    });
-    await seedPoi({
-      id: "poi-tie-older",
-      published: true,
-      title: "Older",
-      sortOrder: 0,
-      createdAt: "2024-01-01",
-    });
-    await gotoFresh(page, "/nl");
-    await expect(page.locator("[data-testid='poi-card']")).toContainText([
-      "Older",
-      "Newer",
-    ]);
   });
 
   test("section is not rendered when no published POIs", async ({ page }) => {
@@ -361,15 +347,7 @@ test.describe("pois: admin", () => {
     await fileInput.setInputFiles({
       name: "poi-test.jpg",
       mimeType: "image/jpeg",
-      buffer: Buffer.from(
-        "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8U" +
-          "HRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgN" +
-          "DRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIy" +
-          "MjL/wAARCAABAAEDASIAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAA" +
-          "AAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/" +
-          "aAAwDAQACEQMRAD8AJQAB/9k=",
-        "base64",
-      ),
+      buffer: TINY_JPEG,
     });
 
     await page.getByRole("button", { name: /opslaan/i }).click();
@@ -456,6 +434,36 @@ test.describe("pois: admin", () => {
     ]);
   });
 
+  test("POIs sharing a position appear oldest first in the admin and on the public site", async ({
+    page,
+  }) => {
+    await seedPoi({
+      id: "poi-tie-newer",
+      published: true,
+      title: "Newer",
+      sortOrder: 0,
+      createdAt: "2024-02-01",
+    });
+    await seedPoi({
+      id: "poi-tie-older",
+      published: true,
+      title: "Older",
+      sortOrder: 0,
+      createdAt: "2024-01-01",
+    });
+    await page.goto("/admin/pois");
+    await expect(page.locator("[data-testid^='poi-row-']")).toContainText([
+      "Older",
+      "Newer",
+    ]);
+
+    await gotoFresh(page, "/nl");
+    await expect(page.locator("[data-testid='poi-card']")).toContainText([
+      "Older",
+      "Newer",
+    ]);
+  });
+
   test("a new POI appears last", async ({ page }) => {
     await seedPoi({
       id: "poi-last-1",
@@ -477,15 +485,7 @@ test.describe("pois: admin", () => {
     await fileInput.setInputFiles({
       name: "poi-test.jpg",
       mimeType: "image/jpeg",
-      buffer: Buffer.from(
-        "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8U" +
-          "HRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgN" +
-          "DRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIy" +
-          "MjL/wAARCAABAAEDASIAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAA" +
-          "AAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/" +
-          "aAAwDAQACEQMRAD8AJQAB/9k=",
-        "base64",
-      ),
+      buffer: TINY_JPEG,
     });
 
     await page.getByRole("button", { name: /opslaan/i }).click();
@@ -545,15 +545,7 @@ test.describe("pois: admin", () => {
     await fileInput.setInputFiles({
       name: "poi-test.jpg",
       mimeType: "image/jpeg",
-      buffer: Buffer.from(
-        "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8U" +
-          "HRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgN" +
-          "DRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIy" +
-          "MjL/wAARCAABAAEDASIAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAA" +
-          "AAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/" +
-          "aAAwDAQACEQMRAD8AJQAB/9k=",
-        "base64",
-      ),
+      buffer: TINY_JPEG,
     });
 
     await page.getByRole("button", { name: /opslaan/i }).click();
