@@ -19,8 +19,9 @@ Scoped cleanup can't fix this: the all-clear tests need an _exclusively empty_
 Each worker owns a private **Neon branch** and a private **`next start` server** bound to it.
 `e2e/global-setup.ts` builds both:
 
-1. Fork a **template** branch from the project's default branch; run `pnpm build` (which
-   migrates) against it; truncate and seed the owner + test iCal source once.
+1. Fork a **template** branch from the project's default branch; migrate it; truncate
+   every table with secrets or guest data (CI publishes traces of failed tests); run `next build`
+   against it; seed the owner + test iCal source once.
 2. Fork `E2E_WORKERS` (default 3) **worker branches** from the template.
 3. Start `next start -p $((E2E_PORT + i))` per worker branch (`E2E_PORT` defaults to 3100).
 4. Sign the owner in once and copy the `session` row into every worker branch; one saved

@@ -1,6 +1,10 @@
 import { test, expect } from "@playwright/test";
 import { authFile } from "./constants";
 
+// These tests type the real owner password, and CI uploads traces as artifacts
+// that anyone can download.
+test.use({ trace: "off" });
+
 test("unauthenticated visit to /admin redirects to /admin/login", async ({
   page,
 }) => {
