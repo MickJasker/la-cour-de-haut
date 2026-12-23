@@ -29,6 +29,10 @@ vi.mock("@/i18n/navigation", () => ({
   ),
 }));
 
+// cacheLife only works inside a Next.js cache scope.
+vi.mock("next/cache", () => ({ cacheLife: vi.fn() }));
+import { cacheLife } from "next/cache";
+
 import { Footer } from "./footer";
 
 function page(slug: string, titleNl: string) {
@@ -50,6 +54,7 @@ let root: Root | null = null;
 
 beforeEach(() => {
   getPublishedPageBySlugMock.mockReset();
+  vi.mocked(cacheLife).mockClear();
   vi.spyOn(console, "error")
     .mockClear()
     .mockImplementation(() => {});
@@ -91,6 +96,7 @@ describe("Footer", () => {
     expect(el.textContent).toContain("Privacy");
     expect(el.textContent).toContain("Voorwaarden");
     expect(console.error).not.toHaveBeenCalled();
+    expect(cacheLife).not.toHaveBeenCalled();
   });
 
   it("degrades to omitting the affected link (not crashing) when one lookup rejects", async () => {
@@ -109,6 +115,18 @@ describe("Footer", () => {
       "Failed to load the privacy page",
       expect.any(Error),
     );
+  });
+
+  it("shortens the page lifetime when a lookup rejects, so the link comes back", async () => {
+    getPublishedPageBySlugMock.mockImplementation((slug: string) =>
+      slug === "terms"
+        ? Promise.reject(new Error("db unavailable"))
+        : Promise.resolve(page(slug, "Privacy")),
+    );
+
+    await mountFooter();
+
+    expect(cacheLife).toHaveBeenCalledExactlyOnceWith("minutes");
   });
 
   it("renders the footer without a legal nav (never throws) when both lookups reject", async () => {

@@ -2,30 +2,16 @@ import { Locale } from "@/i18n/routing";
 import AboutUsImage from "./about-us.jpg";
 import Image from "next/image";
 import { getTranslations } from "@/i18n/server";
-import { cacheLife, cacheTag } from "next/cache";
-import { CACHE_TAGS } from "@/lib/cache-tags";
-import { getDb } from "@/db";
-import { contentBlock } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { getContentBlocks } from "@/lib/content/content-block-queries";
 import { pickLocalized } from "@/lib/translation/localized-field";
 import { hasEditorText } from "@/lib/content/lexical/empty-state";
 import { RichTextRenderer } from "../rich-text-renderer";
 
 export async function AboutUsSection({ locale }: { locale: Locale }) {
-  "use cache";
-  cacheLife("max");
-  cacheTag(CACHE_TAGS.content);
-
-  const db = getDb();
-  const descRow = await db
-    .select({ value: contentBlock.value })
-    .from(contentBlock)
-    .where(eq(contentBlock.key, "about_us_description"))
-    .limit(1)
-    .then((r) => r[0] ?? null);
+  const { about_us_description: block } = await getContentBlocks();
   const descriptionState =
-    descRow?.value?.type === "localizedEditorState"
-      ? pickLocalized(descRow.value, locale)
+    block?.type === "localizedEditorState"
+      ? pickLocalized(block, locale)
       : null;
   const description =
     descriptionState !== null && hasEditorText(descriptionState)

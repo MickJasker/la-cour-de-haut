@@ -5,36 +5,20 @@ import { Link } from "@/i18n/navigation";
 import { Logo } from "../ui/logo";
 import heroImage from "./hero.jpg";
 import Image from "next/image";
-import { getDb } from "@/db";
-import { contentBlock } from "@/db/schema";
-import { inArray } from "drizzle-orm";
-import { cacheLife, cacheTag } from "next/cache";
+import { getContentBlocks } from "@/lib/content/content-block-queries";
 import { RichTextRenderer } from "../rich-text-renderer";
 import { hasEditorText } from "@/lib/content/lexical/empty-state";
 import { pickLocalized } from "@/lib/translation/localized-field";
-import { CACHE_TAGS } from "@/lib/cache-tags";
 
 export async function Hero({ locale }: { locale: Locale }) {
-  "use cache";
-  cacheLife("max");
-  cacheTag(CACHE_TAGS.content);
-
   const t = await getTranslations({ locale, namespace: "sections.hero" });
 
-  const db = getDb();
-  const rows = await db
-    .select({ key: contentBlock.key, value: contentBlock.value })
-    .from(contentBlock)
-    .where(inArray(contentBlock.key, ["hero_image_url", "hero_description"]));
-
-  const imageRow = rows.find((r) => r.key === "hero_image_url");
-  const heroImageUrl =
-    imageRow?.value?.type === "imageUrl" ? imageRow.value.url : null;
-
-  const descRow = rows.find((r) => r.key === "hero_description");
+  const { hero_image_url: image, hero_description: heroDescription } =
+    await getContentBlocks();
+  const heroImageUrl = image?.type === "imageUrl" ? image.url : null;
   const heroDescriptionState =
-    descRow?.value?.type === "localizedEditorState"
-      ? pickLocalized(descRow.value, locale)
+    heroDescription?.type === "localizedEditorState"
+      ? pickLocalized(heroDescription, locale)
       : null;
   const showHeroDescription =
     heroDescriptionState !== null && hasEditorText(heroDescriptionState);

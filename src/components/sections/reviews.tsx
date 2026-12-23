@@ -1,8 +1,6 @@
 import type { Locale } from "@/i18n/routing";
-import { getDb } from "@/db";
-import { review } from "@/db/schema";
-import { eq, asc } from "drizzle-orm";
-import { cacheLife, cacheTag } from "next/cache";
+import { getPublishedReviews } from "@/lib/content/review-queries";
+import { cacheLife } from "next/cache";
 import { getTranslations } from "@/i18n/server";
 import { formatDistance } from "date-fns";
 import { getDateFnsLocale } from "@/i18n/dictionaries";
@@ -10,7 +8,6 @@ import {
   resolveReviewBody,
   reviewTranslatedFrom,
 } from "@/lib/translation/review-i18n";
-import { CACHE_TAGS } from "@/lib/cache-tags";
 import { ReviewQuote } from "./review-quote";
 
 const SOURCE_LABELS: Record<string, string> = {
@@ -42,18 +39,18 @@ function Stars({ rating }: { rating: number }) {
   );
 }
 
-export async function ReviewsSection({ locale }: { locale: Locale }) {
+// A prerender may only read the clock inside a cache scope.
+async function getRenderTime() {
   "use cache";
   cacheLife("max");
-  cacheTag(CACHE_TAGS.reviews);
+  return new Date();
+}
 
-  const [t, published] = await Promise.all([
+export async function ReviewsSection({ locale }: { locale: Locale }) {
+  const [t, published, now] = await Promise.all([
     getTranslations({ locale, namespace: "sections.reviews" }),
-    getDb()
-      .select()
-      .from(review)
-      .where(eq(review.published, true))
-      .orderBy(asc(review.sortOrder)),
+    getPublishedReviews(),
+    getRenderTime(),
   ]);
 
   if (published.length === 0) return null;
@@ -112,13 +109,9 @@ export async function ReviewsSection({ locale }: { locale: Locale }) {
                   <p>— {r.authorName}</p>
                   <p>
                     {t("roughDate", {
-                      distance: formatDistance(
-                        new Date(r.reviewDate),
-                        new Date(),
-                        {
-                          locale: getDateFnsLocale(locale),
-                        },
-                      ),
+                      distance: formatDistance(new Date(r.reviewDate), now, {
+                        locale: getDateFnsLocale(locale),
+                      }),
                     })}
                     {" | "}
                     {t("source", {

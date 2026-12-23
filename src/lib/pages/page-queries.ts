@@ -11,7 +11,7 @@ import { CACHE_TAGS } from "@/lib/cache-tags";
  * (all locales); the caller picks the active locale.
  */
 export async function getPublishedPageBySlug(slug: string) {
-  "use cache";
+  "use cache: remote"; // not plain "use cache", see ADR-0031
   cacheLife("max");
   cacheTag(CACHE_TAGS.pages);
 
@@ -30,7 +30,7 @@ export async function getPublishedPageBySlug(slug: string) {
 export async function getPublishedPageSitemapEntries(): Promise<
   { slug: string; lastModified: Date }[]
 > {
-  "use cache";
+  "use cache: remote"; // not plain "use cache", see ADR-0031
   cacheLife("max");
   cacheTag(CACHE_TAGS.pages);
 
