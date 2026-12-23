@@ -26,10 +26,7 @@ import {
   scheduleTotal,
   type ScheduleSnapshot,
 } from "./payment-schedule";
-import {
-  calculatePriceBreakdown,
-  calculateTotalNights,
-} from "@/app/[locale]/book/shared";
+import { priceStay } from "./pricing";
 
 type Booking = typeof bookingRequest.$inferSelect;
 
@@ -172,6 +169,13 @@ export function defaultLifecycleDeps(): LifecycleDeps {
 }
 
 const guestOf = (b: Booking) => ({ name: b.name, email: b.email });
+const priceOf = (b: Booking) =>
+  priceStay({
+    startDate: b.startDate,
+    endDate: b.endDate,
+    guestCount: b.guestCount,
+    pricePerNight: Number(b.shownPriceAtBooking),
+  });
 const stayOf = (b: Booking) => ({
   guest: guestOf(b),
   startDate: b.startDate,
@@ -216,12 +220,7 @@ async function prepareConfirm(
   // submit time (shownPriceAtBooking), not live settings — so guest and
   // owner never disagree on the total even if the nightly price changed
   // after the request.
-  const nights = calculateTotalNights(booking.startDate, booking.endDate);
-  const { discount, totalPrice } = calculatePriceBreakdown(
-    Number(booking.shownPriceAtBooking),
-    nights,
-    booking.guestCount,
-  );
+  const { nights, discount, totalPrice } = priceOf(booking);
 
   // Freeze the two-stage payment schedule at confirm time (ADR-0021): the
   // deadlines derive from the confirm date + the guest's arrival, and the
@@ -297,7 +296,7 @@ async function prepareDepositPaid(
 // backfill. Per the backfill's honor-what-was-emailed rule it is treated
 // as a collapsed single payment, derived exactly as the SQL backfill
 // derives it: the full total the guest was quoted (from the frozen
-// shownPriceAtBooking via calculatePriceBreakdown), borg €0. The receipt
+// shownPriceAtBooking via priceStay), borg €0. The receipt
 // must still go out — a legacy row never bricks the transition, and the
 // email is never silently skipped.
 function prepareBalanceReceived(
@@ -311,12 +310,7 @@ function prepareBalanceReceived(
     totalPaid = scheduleTotal(bookingSchedule);
     securityDeposit = Number(booking.securityDepositAtBooking ?? 0);
   } else {
-    const nights = calculateTotalNights(booking.startDate, booking.endDate);
-    totalPaid = calculatePriceBreakdown(
-      Number(booking.shownPriceAtBooking),
-      nights,
-      booking.guestCount,
-    ).totalPrice;
+    totalPaid = priceOf(booking).totalPrice;
     securityDeposit = 0;
   }
   return {

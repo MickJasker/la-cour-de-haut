@@ -1,12 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import {
-  calculatePriceBreakdown,
-  calculateTotalNights,
-} from "@/app/[locale]/book/shared";
 import type { bookingRequest } from "@/db/schema";
 import type { Settings } from "@/lib/settings/settings";
 import { toUtcDayString } from "./calendar-day";
 import { computePaymentSchedule, scheduleToSnapshot } from "./payment-schedule";
+import { priceStay } from "./pricing";
 import {
   applyTransition as applyTransitionWith,
   type BookingAction,
@@ -176,17 +173,20 @@ async function applyRejecting(
   return { error, state };
 }
 
+/** baseBooking's price at a given nightly rate. */
+const priceForBase = (
+  pricePerNight = Number(baseBooking.shownPriceAtBooking),
+) =>
+  priceStay({
+    startDate: baseBooking.startDate,
+    endDate: baseBooking.endDate,
+    guestCount: baseBooking.guestCount,
+    pricePerNight,
+  });
+
 /** The schedule + snapshot the lifecycle should freeze for baseBooking. */
-function expectedForBase(shownPrice = baseBooking.shownPriceAtBooking) {
-  const nights = calculateTotalNights(
-    baseBooking.startDate,
-    baseBooking.endDate,
-  );
-  const { totalPrice } = calculatePriceBreakdown(
-    Number(shownPrice),
-    nights,
-    baseBooking.guestCount,
-  );
+function expectedForBase() {
+  const { totalPrice } = priceForBase();
   const schedule = computePaymentSchedule(
     totalPrice,
     BORG,
@@ -246,15 +246,7 @@ const nullSnapshot = {
  * the full quoted price from shownPriceAtBooking — exactly how the ADR-0021
  * SQL backfill derives it. */
 function legacyTotalForBase() {
-  const nights = calculateTotalNights(
-    baseBooking.startDate,
-    baseBooking.endDate,
-  );
-  return calculatePriceBreakdown(
-    Number(baseBooking.shownPriceAtBooking),
-    nights,
-    baseBooking.guestCount,
-  ).totalPrice;
+  return priceForBase().totalPrice;
 }
 
 describe("applyTransition — confirm", () => {
@@ -362,20 +354,12 @@ describe("applyTransition — confirm", () => {
   it("prices the email from the price frozen on the booking request, not live settings", async () => {
     await apply("confirm");
 
-    const nights = calculateTotalNights(
-      baseBooking.startDate,
-      baseBooking.endDate,
-    );
-    const expected = calculatePriceBreakdown(
-      Number(baseBooking.shownPriceAtBooking),
-      nights,
-      baseBooking.guestCount,
-    );
+    const expected = priceForBase();
 
     expect(sendBankTransferEmail).toHaveBeenCalledWith(
       expect.objectContaining({
         price: {
-          nights,
+          nights: expected.nights,
           discount: expected.discount,
           totalPrice: expected.totalPrice,
         },
@@ -383,10 +367,8 @@ describe("applyTransition — confirm", () => {
     );
 
     // Sanity check that the settings price (999) never leaks in.
-    const settingsBasedTotal = calculatePriceBreakdown(
+    const settingsBasedTotal = priceForBase(
       mockSettings.price_per_night!,
-      nights,
-      baseBooking.guestCount,
     ).totalPrice;
     expect(expected.totalPrice).not.toBe(settingsBasedTotal);
   });
@@ -396,8 +378,7 @@ describe("applyTransition — confirm", () => {
 
     await apply("confirm", changed);
 
-    const nights = calculateTotalNights(changed.startDate, changed.endDate);
-    const expected = calculatePriceBreakdown(250, nights, changed.guestCount);
+    const expected = priceForBase(250);
 
     expect(sendBankTransferEmail).toHaveBeenCalledWith(
       expect.objectContaining({
