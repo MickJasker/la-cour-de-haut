@@ -2,7 +2,7 @@
 
 import type { SerializedEditorState } from "lexical";
 import { revalidatePath, updateTag } from "next/cache";
-import { deleteBlobBestEffort } from "@/lib/media/blob-delete";
+import { replaceBlob } from "@/lib/media/blob-delete";
 import { getDb } from "@/db";
 import { contentBlock } from "@/db/schema";
 import { eq } from "drizzle-orm";
@@ -133,23 +133,19 @@ export async function uploadHeroImageAction(
     .limit(1)
     .then((r) => r[0] ?? null);
 
-  const heroValue = { type: "imageUrl" as const, url: imageUrl };
-  await db
-    .insert(contentBlock)
-    .values({ key: "hero_image_url", value: heroValue })
-    .onConflictDoUpdate({
-      target: contentBlock.key,
-      set: { value: heroValue, updatedAt: new Date() },
-    });
-
-  // Best-effort: a failed delete of the OLD image must not block saving
-  // the new one (see deleteBlobBestEffort's doc comment). The new value is
-  // already committed above.
   const existingUrl =
     existing?.value?.type === "imageUrl" ? existing.value.url : null;
-  if (existingUrl) {
-    await deleteBlobBestEffort(existingUrl);
-  }
+  const heroValue = { type: "imageUrl" as const, url: imageUrl };
+
+  await replaceBlob({ oldUrl: existingUrl, newUrl: imageUrl }, async () => {
+    await db
+      .insert(contentBlock)
+      .values({ key: "hero_image_url", value: heroValue })
+      .onConflictDoUpdate({
+        target: contentBlock.key,
+        set: { value: heroValue, updatedAt: new Date() },
+      });
+  });
 
   invalidate();
   return { error: null, success: true };

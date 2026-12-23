@@ -6,20 +6,17 @@ import {
 } from "@tanstack/react-form-nextjs";
 import { getTranslations } from "@/i18n/server";
 import { waitUntil } from "@vercel/functions";
-import { Resend } from "resend";
 import { electronicFormatIBAN } from "ibantools";
-import {
-  calculateTotalNights,
-  calculateTourismTax,
-  createBookingFormSchema,
-} from "./shared";
+import { createBookingFormSchema } from "./shared";
 import { formOpts, type BookingPaymentConfig } from "./shared";
 import { getDb } from "@/db";
 import { bookingRequest } from "@/db/schema";
 import { isRangeAvailable, getBookedDays } from "@/lib/booking/availability";
+import { priceStay } from "@/lib/booking/pricing";
 import { defaultLocale, hasLocale } from "@/i18n/routing";
 import { getCountryName } from "@/lib/countries";
 import { getBaseUrl } from "@/lib/base-url";
+import { escapeHtml, sendEmail } from "@/lib/email";
 
 const serverValidate = createServerValidate({
   ...formOpts,
@@ -75,14 +72,6 @@ async function verifyTurnstile(token: string): Promise<boolean> {
   }
 }
 
-const esc = (s: string) =>
-  s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-
 async function sendOwnerNotification(data: {
   name: string;
   email: string;
@@ -96,26 +85,21 @@ async function sendOwnerNotification(data: {
   endDate: string;
   pricePerNight: number;
 }) {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.RESEND_FROM ?? "noreply@lacourdehaut.fr";
   const to = process.env.OWNER_EMAIL;
 
-  if (!apiKey || !to) return; // skip in dev when not configured
-
-  const resend = new Resend(apiKey);
+  if (!process.env.RESEND_API_KEY || !to) return; // skip in dev when not configured
 
   const currencyFormatter = new Intl.NumberFormat("nl-NL", {
     style: "currency",
     currency: "EUR",
   });
 
-  const totalNights = calculateTotalNights(data.startDate, data.endDate);
-
-  const tourismTax = calculateTourismTax(
-    parseInt(data.guestCount),
-    totalNights,
-    data.pricePerNight,
-  );
+  const { nights, discount, tourismTax, totalPrice } = priceStay({
+    startDate: data.startDate,
+    endDate: data.endDate,
+    guestCount: parseInt(data.guestCount),
+    pricePerNight: data.pricePerNight,
+  });
 
   const dateFormatter = new Intl.DateTimeFormat("nl-NL", {
     year: "numeric",
@@ -123,27 +107,25 @@ async function sendOwnerNotification(data: {
     day: "numeric",
   });
 
-  const totalPrice = data.pricePerNight * totalNights + tourismTax;
-
-  await resend.emails.send({
-    from,
+  await sendEmail({
     to,
     replyTo: data.email,
     subject: `Nieuwe boekingsaanvraag van ${data.name.replace(/[\r\n]/g, " ")}`,
     html: `
       <h2>Nieuwe boekingsaanvraag</h2>
       <table cellpadding="6" style="border-collapse:collapse">
-        <tr><th align="left">Naam</th><td>${esc(data.name)}</td></tr>
-        <tr><th align="left">Email</th><td><a href="mailto:${encodeURIComponent(data.email)}">${esc(data.email)}</a></td></tr>
-        <tr><th align="left">Telefoon</th><td>${esc(data.phone) || "—"}</td></tr>
-        <tr><th align="left">Adres</th><td>${esc(data.address)}</td></tr>
-        <tr><th align="left">Postcode</th><td>${esc(data.postalCode)}</td></tr>
-        <tr><th align="left">Woonplaats</th><td>${esc(data.city)}</td></tr>
-        <tr><th align="left">Land</th><td>${esc(getCountryName(data.country, "nl"))}</td></tr>
-        <tr><th align="left">Gasten</th><td>${esc(data.guestCount)}</td></tr>
+        <tr><th align="left">Naam</th><td>${escapeHtml(data.name)}</td></tr>
+        <tr><th align="left">Email</th><td><a href="mailto:${encodeURIComponent(data.email)}">${escapeHtml(data.email)}</a></td></tr>
+        <tr><th align="left">Telefoon</th><td>${escapeHtml(data.phone) || "—"}</td></tr>
+        <tr><th align="left">Adres</th><td>${escapeHtml(data.address)}</td></tr>
+        <tr><th align="left">Postcode</th><td>${escapeHtml(data.postalCode)}</td></tr>
+        <tr><th align="left">Woonplaats</th><td>${escapeHtml(data.city)}</td></tr>
+        <tr><th align="left">Land</th><td>${escapeHtml(getCountryName(data.country, "nl"))}</td></tr>
+        <tr><th align="left">Gasten</th><td>${escapeHtml(data.guestCount)}</td></tr>
         <tr><th align="left">Inchecken</th><td>${dateFormatter.format(new Date(data.startDate))}</td></tr>
         <tr><th align="left">Uitchecken</th><td>${dateFormatter.format(new Date(data.endDate))}</td></tr>
-        <tr><th align="left">Nachten</th><td>${calculateTotalNights(data.startDate, data.endDate)}</td></tr>
+        <tr><th align="left">Nachten</th><td>${nights}</td></tr>
+        ${discount > 0 ? `<tr><th align="left">10% korting (7+ nachten)</th><td>−${currencyFormatter.format(discount)}</td></tr>` : ""}
         <tr><th align="left">Toeristenbelasting</th><td>${currencyFormatter.format(tourismTax)}</td></tr>
         <tr><th align="left">Totaalprijs</th><td>${currencyFormatter.format(totalPrice)}</td></tr>
       </table>

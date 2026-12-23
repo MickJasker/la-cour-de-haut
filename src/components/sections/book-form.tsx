@@ -38,18 +38,29 @@ import {
   type BookingActionState,
 } from "@/app/[locale]/book/action";
 import {
-  calculatePriceBreakdown,
-  calculateTotalNights,
   formOpts,
   paymentScheduleRows,
   type BookingPaymentConfig,
 } from "@/app/[locale]/book/shared";
 import { createBookingFormSchema } from "@/app/[locale]/book/shared";
 import { computePaymentSchedule } from "@/lib/booking/payment-schedule";
+import { priceStay } from "@/lib/booking/pricing";
 import { CountryCombobox } from "@/components/ui/country-combobox";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { friendlyFormatIBAN } from "ibantools";
 import { LOCALE_DEFAULT_COUNTRY } from "@/lib/countries";
+
+function priceFormValues(
+  values: typeof formOpts.defaultValues,
+  pricePerNight: number,
+) {
+  return priceStay({
+    startDate: values.stayDates?.from ?? "",
+    endDate: values.stayDates?.to ?? "",
+    guestCount: Number(values.guestCount),
+    pricePerNight,
+  });
+}
 
 export function BookForm({
   bookedDates,
@@ -139,12 +150,9 @@ export function BookForm({
 
     if (state.success) {
       const from = form.state.values.stayDates?.from ?? "";
-      const to = form.state.values.stayDates?.to ?? "";
-      const nights = calculateTotalNights(from, to);
-      const { totalPrice } = calculatePriceBreakdown(
+      const { nights, totalPrice } = priceFormValues(
+        form.state.values,
         pricePerNight,
-        nights,
-        Number(form.state.values.guestCount),
       );
       // The honeypot path also returns success (with empty date values, so
       // NaN nights) — the guard keeps bots out of the conversion count.
@@ -247,7 +255,10 @@ export function BookForm({
                       // quote_shown: first moment a complete valid range exists —
                       // when the price breakdown appears (totalNights > 0).
                       if (!quoteShownRef.current && from && to) {
-                        const nights = calculateTotalNights(from, to);
+                        const { nights } = priceFormValues(
+                          { ...form.state.values, stayDates: { from, to } },
+                          pricePerNight,
+                        );
                         if (nights > 0) {
                           quoteShownRef.current = true;
                           track("quote_shown", {
@@ -308,17 +319,13 @@ export function BookForm({
 
                 <form.Subscribe>
                   {(formState) => {
-                    const totalNights = calculateTotalNights(
-                      formState.values.stayDates?.from ?? "",
-                      formState.values.stayDates?.to ?? "",
-                    );
-
-                    const { rentalSubtotal, discount, tourismTax, totalPrice } =
-                      calculatePriceBreakdown(
-                        pricePerNight,
-                        totalNights,
-                        Number(formState.values.guestCount),
-                      );
+                    const {
+                      nights: totalNights,
+                      rentalSubtotal,
+                      discount,
+                      tourismTax,
+                      totalPrice,
+                    } = priceFormValues(formState.values, pricePerNight);
 
                     // "Today" plays the confirm-date role for the preview: the
                     // owner hasn't confirmed yet, so the schedule is computed as if
@@ -723,18 +730,12 @@ export function BookForm({
               {stickyCta && (
                 <form.Subscribe>
                   {(formState) => {
-                    const totalNights = calculateTotalNights(
-                      formState.values.stayDates?.from ?? "",
-                      formState.values.stayDates?.to ?? "",
-                    );
-
-                    if (!totalNights) return null;
-
-                    const { totalPrice } = calculatePriceBreakdown(
+                    const { nights, totalPrice } = priceFormValues(
+                      formState.values,
                       pricePerNight,
-                      totalNights,
-                      Number(formState.values.guestCount),
                     );
+
+                    if (!nights) return null;
 
                     return (
                       <p className="text-md">

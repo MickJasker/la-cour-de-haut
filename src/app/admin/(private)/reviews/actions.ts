@@ -8,7 +8,7 @@ import {
 import { revalidatePath, updateTag } from "next/cache";
 import { getDb } from "@/db";
 import { review } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { eq, max } from "drizzle-orm";
 import { verifySession } from "@/lib/auth/session";
 import { translateReviewBody } from "@/lib/translation/translate";
 import { resolveReviewTranslation } from "@/lib/translation/resolve-review-translation";
@@ -41,6 +41,13 @@ function invalidate() {
   updateTag(CACHE_TAGS.reviews);
 }
 
+async function nextReviewSortOrder(
+  db: ReturnType<typeof getDb>,
+): Promise<number> {
+  const [row] = await db.select({ last: max(review.sortOrder) }).from(review);
+  return (row?.last ?? 0) + 10;
+}
+
 export async function createReviewAction(
   _prev: unknown,
   formData: FormData,
@@ -67,7 +74,7 @@ export async function createReviewAction(
       body,
       bodySource,
       published: data.published,
-      sortOrder: 0,
+      sortOrder: await nextReviewSortOrder(db),
     });
     invalidate();
     return {

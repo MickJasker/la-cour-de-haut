@@ -10,7 +10,7 @@ export default async function PoisAdminPage() {
   const pois = await db
     .select()
     .from(poi)
-    .orderBy(asc(poi.sortOrder), asc(poi.createdAt));
+    .orderBy(asc(poi.sortOrder), asc(poi.createdAt), asc(poi.id));
 
   return (
     <main className="min-h-screen p-8">
