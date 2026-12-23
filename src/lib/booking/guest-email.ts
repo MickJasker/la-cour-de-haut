@@ -98,7 +98,7 @@ type Copy = {
     releaseNote: string;
     balanceNote: string;
   };
-  depositReceived: MessageCopy & { balanceNote: string };
+  depositReceived: MessageCopy & { balanceInstructions: string };
   balanceReceived: MessageCopy & {
     totalPaid: string;
     seeYou: (date: string) => string;
@@ -150,7 +150,7 @@ const COPY: Record<Locale, Copy> = {
       subject: "Aanbetaling ontvangen — uw boeking bij La Cour de Haut",
       intro:
         "Wij hebben uw aanbetaling ontvangen. Uw datums bij <strong>La Cour de Haut</strong> zijn hiermee definitief gereserveerd:",
-      balanceNote:
+      balanceInstructions:
         "Gelieve de restbetaling over te maken naar onderstaande rekening, met het vermelde betalingskenmerk, zodat u dit ook vanuit deze e-mail kunt regelen.",
     },
     balanceReceived: {
@@ -213,7 +213,7 @@ const COPY: Record<Locale, Copy> = {
       subject: "Deposit received — your stay at La Cour de Haut",
       intro:
         "We've received your deposit. Your dates at <strong>La Cour de Haut</strong> are now secured:",
-      balanceNote:
+      balanceInstructions:
         "Please transfer the balance to the account below, quoting the reference shown, so you can settle it straight from this email.",
     },
     balanceReceived: {
@@ -276,7 +276,7 @@ const COPY: Record<Locale, Copy> = {
       subject: "Acompte reçu — votre séjour à La Cour de Haut",
       intro:
         "Nous avons bien reçu votre acompte. Vos dates à <strong>La Cour de Haut</strong> sont désormais confirmées :",
-      balanceNote:
+      balanceInstructions:
         "Veuillez virer le solde sur le compte ci-dessous, en indiquant la référence indiquée, afin de le régler directement depuis cet e-mail.",
     },
     balanceReceived: {
@@ -339,7 +339,7 @@ const COPY: Record<Locale, Copy> = {
       subject: "Anzahlung erhalten — Ihre Reservierung bei La Cour de Haut",
       intro:
         "Wir haben Ihre Anzahlung erhalten. Ihre Daten bei <strong>La Cour de Haut</strong> sind nun gesichert:",
-      balanceNote:
+      balanceInstructions:
         "Bitte überweisen Sie die Restzahlung auf das untenstehende Konto unter Angabe des genannten Verwendungszwecks — Sie können dies direkt anhand dieser E-Mail erledigen.",
     },
     balanceReceived: {
@@ -502,7 +502,7 @@ function renderGuestEmail(email: GuestEmail): {
             borg: email.securityDeposit,
             refSuffix: c.balanceRef,
           }),
-          `<p>${c.depositReceived.balanceNote}</p>`,
+          `<p>${c.depositReceived.balanceInstructions}</p>`,
           terms,
         ],
       });
