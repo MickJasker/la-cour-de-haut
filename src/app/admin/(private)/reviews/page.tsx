@@ -12,7 +12,7 @@ export default async function AdminReviewsPage() {
   const reviews = await db
     .select()
     .from(review)
-    .orderBy(asc(review.sortOrder), asc(review.createdAt));
+    .orderBy(asc(review.sortOrder), asc(review.createdAt), asc(review.id));
 
   return (
     <main className="min-h-screen p-8">
