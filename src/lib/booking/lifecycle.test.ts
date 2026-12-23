@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
   calculatePriceBreakdown,
   calculateTotalNights,
@@ -9,6 +9,7 @@ import { toUtcDayString } from "./calendar-day";
 import { computePaymentSchedule, scheduleToSnapshot } from "./payment-schedule";
 import {
   applyTransition as applyTransitionWith,
+  defaultLifecycleDeps,
   type BookingAction,
   type LifecycleDeps,
   type LifecycleStore,
@@ -19,6 +20,14 @@ import type { DbBookingStatus } from "./machine";
 // not one of the lifecycle's injected deps.
 vi.mock("next/cache", () => ({ updateTag: vi.fn() }));
 import { updateTag } from "next/cache";
+
+// Only reached by the tests that run the real email senders.
+const { resendSend } = vi.hoisted(() => ({ resendSend: vi.fn() }));
+vi.mock("resend", () => ({
+  Resend: class {
+    emails = { send: resendSend };
+  },
+}));
 
 type Booking = typeof bookingRequest.$inferSelect;
 
@@ -136,6 +145,7 @@ function run(
   action: BookingAction,
   initial: Booking | null = baseBooking,
   now: Date = NOW,
+  overrides: Partial<LifecycleDeps> = {},
 ) {
   const { store, state } = makeStore(initial ?? undefined);
   const deps: LifecycleDeps = {
@@ -148,6 +158,7 @@ function run(
     sendBalanceReceivedEmail,
     sendCancellationEmail,
     sendDeclineEmail,
+    ...overrides,
   };
   return { state, result: applyTransitionWith("bk-1", action, deps) };
 }
@@ -167,8 +178,9 @@ async function applyRejecting(
   action: BookingAction,
   initial?: Booking | null,
   now?: Date,
+  overrides?: Partial<LifecycleDeps>,
 ) {
-  const { state, result } = run(action, initial, now);
+  const { state, result } = run(action, initial, now, overrides);
   const error = await result.then(
     () => undefined,
     (e: unknown) => e,
@@ -774,6 +786,61 @@ describe("applyTransition — cancel", () => {
     expect(state.row).toEqual(confirmed);
     expect(state.writes).toBe(2);
   });
+});
+
+describe("applyTransition — Resend rejects the guest email", () => {
+  beforeEach(() => {
+    vi.stubEnv("E2E_TESTING", undefined);
+    vi.stubEnv("RESEND_API_KEY", "re_test_key");
+    // The real client resolves with `error`; it does not throw.
+    resendSend.mockResolvedValue({
+      data: null,
+      error: {
+        name: "validation_error",
+        message: "The domain is not verified",
+        statusCode: 403,
+      },
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  const cases: [BookingAction, Booking][] = [
+    ["confirm", baseBooking],
+    ["decline", baseBooking],
+    ["mark_deposit_paid", row({ status: "on_hold", ...twoStageSnapshot })],
+    ["mark_paid", row({ status: "on_hold", ...collapsedSnapshot })],
+    ["mark_balance_paid", row({ status: "deposit_paid", ...twoStageSnapshot })],
+    ["cancel", row({ status: "confirmed", ...twoStageSnapshot })],
+  ];
+
+  it.each(cases)(
+    "%s throws and leaves the booking exactly as it was",
+    async (action, before) => {
+      const {
+        sendBankTransferEmail,
+        sendDepositReceivedEmail,
+        sendBalanceReceivedEmail,
+        sendCancellationEmail,
+        sendDeclineEmail,
+      } = defaultLifecycleDeps();
+
+      const { error, state } = await applyRejecting(action, before, NOW, {
+        sendBankTransferEmail,
+        sendDepositReceivedEmail,
+        sendBalanceReceivedEmail,
+        sendCancellationEmail,
+        sendDeclineEmail,
+      });
+
+      expect(resendSend).toHaveBeenCalledOnce();
+      expect(String(error)).toContain("The domain is not verified");
+      expect(state.row).toEqual(before);
+      expect(state.writes).toBe(2);
+    },
+  );
 });
 
 describe("applyTransition — transition table", () => {

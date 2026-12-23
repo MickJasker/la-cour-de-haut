@@ -1,5 +1,5 @@
 import "server-only";
-import { Resend } from "resend";
+import { sendEmail } from "@/lib/email";
 
 const esc = (s: string) =>
   s
@@ -112,26 +112,8 @@ function renderTemplate(p: EmailParams, c: Copy) {
 export async function sendCancellationEmail(
   params: EmailParams,
 ): Promise<void> {
-  if (process.env.E2E_TESTING) {
-    return;
-  }
-
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    throw new Error(
-      "RESEND_API_KEY is not configured; cannot send the cancellation email",
-    );
-  }
-  const from = process.env.RESEND_FROM ?? "noreply@lacourdehaut.fr";
-
   const copy = COPY[params.locale] ?? COPY.en!;
   const { subject, html } = renderTemplate(params, copy);
 
-  const resend = new Resend(apiKey);
-  await resend.emails.send({
-    from,
-    to: params.guest.email,
-    subject,
-    html,
-  });
+  await sendEmail({ to: params.guest.email, subject, html });
 }
