@@ -19,7 +19,7 @@ import { isRangeAvailable, getBookedDays } from "@/lib/booking/availability";
 import { defaultLocale, hasLocale } from "@/i18n/routing";
 import { getCountryName } from "@/lib/countries";
 import { getBaseUrl } from "@/lib/base-url";
-import { sendEmail } from "@/lib/email";
+import { escapeHtml, sendEmail } from "@/lib/email";
 
 const serverValidate = createServerValidate({
   ...formOpts,
@@ -75,14 +75,6 @@ async function verifyTurnstile(token: string): Promise<boolean> {
   }
 }
 
-const esc = (s: string) =>
-  s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-
 async function sendOwnerNotification(data: {
   name: string;
   email: string;
@@ -128,14 +120,14 @@ async function sendOwnerNotification(data: {
     html: `
       <h2>Nieuwe boekingsaanvraag</h2>
       <table cellpadding="6" style="border-collapse:collapse">
-        <tr><th align="left">Naam</th><td>${esc(data.name)}</td></tr>
-        <tr><th align="left">Email</th><td><a href="mailto:${encodeURIComponent(data.email)}">${esc(data.email)}</a></td></tr>
-        <tr><th align="left">Telefoon</th><td>${esc(data.phone) || "—"}</td></tr>
-        <tr><th align="left">Adres</th><td>${esc(data.address)}</td></tr>
-        <tr><th align="left">Postcode</th><td>${esc(data.postalCode)}</td></tr>
-        <tr><th align="left">Woonplaats</th><td>${esc(data.city)}</td></tr>
-        <tr><th align="left">Land</th><td>${esc(getCountryName(data.country, "nl"))}</td></tr>
-        <tr><th align="left">Gasten</th><td>${esc(data.guestCount)}</td></tr>
+        <tr><th align="left">Naam</th><td>${escapeHtml(data.name)}</td></tr>
+        <tr><th align="left">Email</th><td><a href="mailto:${encodeURIComponent(data.email)}">${escapeHtml(data.email)}</a></td></tr>
+        <tr><th align="left">Telefoon</th><td>${escapeHtml(data.phone) || "—"}</td></tr>
+        <tr><th align="left">Adres</th><td>${escapeHtml(data.address)}</td></tr>
+        <tr><th align="left">Postcode</th><td>${escapeHtml(data.postalCode)}</td></tr>
+        <tr><th align="left">Woonplaats</th><td>${escapeHtml(data.city)}</td></tr>
+        <tr><th align="left">Land</th><td>${escapeHtml(getCountryName(data.country, "nl"))}</td></tr>
+        <tr><th align="left">Gasten</th><td>${escapeHtml(data.guestCount)}</td></tr>
         <tr><th align="left">Inchecken</th><td>${dateFormatter.format(new Date(data.startDate))}</td></tr>
         <tr><th align="left">Uitchecken</th><td>${dateFormatter.format(new Date(data.endDate))}</td></tr>
         <tr><th align="left">Nachten</th><td>${calculateTotalNights(data.startDate, data.endDate)}</td></tr>

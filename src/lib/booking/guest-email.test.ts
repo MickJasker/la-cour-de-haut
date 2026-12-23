@@ -1,35 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { sendBalanceReceivedEmail } from "./balance-received-email";
-import { sendBankTransferEmail } from "./bank-transfer-email";
-import { sendCancellationEmail } from "./cancellation-email";
-import { sendDeclineEmail } from "./decline-email";
-import { sendDepositReceivedEmail } from "./deposit-received-email";
-
-type GuestEmail =
-  | ({ type: "bank_transfer" } & Parameters<typeof sendBankTransferEmail>[0])
-  | ({ type: "deposit_received" } & Parameters<
-      typeof sendDepositReceivedEmail
-    >[0])
-  | ({ type: "balance_received" } & Parameters<
-      typeof sendBalanceReceivedEmail
-    >[0])
-  | ({ type: "cancellation" } & Parameters<typeof sendCancellationEmail>[0])
-  | ({ type: "decline" } & Parameters<typeof sendDeclineEmail>[0]);
-
-function sendGuestEmail(email: GuestEmail): Promise<void> {
-  switch (email.type) {
-    case "bank_transfer":
-      return sendBankTransferEmail(email);
-    case "deposit_received":
-      return sendDepositReceivedEmail(email);
-    case "balance_received":
-      return sendBalanceReceivedEmail(email);
-    case "cancellation":
-      return sendCancellationEmail(email);
-    case "decline":
-      return sendDeclineEmail(email);
-  }
-}
+import { sendGuestEmail, type GuestEmail } from "./guest-email";
 
 const { resendSend } = vi.hoisted(() => ({ resendSend: vi.fn() }));
 vi.mock("resend", () => ({
