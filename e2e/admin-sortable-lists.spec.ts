@@ -67,8 +67,11 @@ async function moveDownWithKeyboard(page: Page, row: Locator) {
   await expect(handle(row)).toHaveAttribute("aria-pressed", "true");
   const status = page.getByRole("status").filter({ hasText: "sortable-" });
   await expect(status).toContainText(A);
-  await page.keyboard.press("ArrowDown");
-  await expect(status).toContainText(B);
+  // dnd-kit ignores arrow keys for a few milliseconds after pick-up.
+  await expect(async () => {
+    await page.keyboard.press("ArrowDown");
+    await expect(status).toContainText(B, { timeout: 1000 });
+  }).toPass();
   await page.keyboard.press("Space");
 }
 
