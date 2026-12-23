@@ -13,8 +13,6 @@ import { SiteHeader } from "@/components/sections/site-header";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { getTranslations } from "@/i18n/server";
-import { cacheLife, cacheTag } from "next/cache";
-import { CACHE_TAGS } from "@/lib/cache-tags";
 import { getBaseUrl } from "@/lib/base-url";
 
 const BASE_URL = getBaseUrl();
@@ -68,15 +66,6 @@ export default async function OwnerManagedPage({
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }) {
-  // Page-level "use cache" (unlike poi/[slug], which caches only the query
-  // and keeps notFound() in an uncached loader): the whole render — header
-  // included — is param-derived, and throwing notFound() inside a cached
-  // scope is safe because error results are never cached. Both this shell
-  // and the inner query invalidate on updateTag("pages").
-  "use cache";
-  cacheLife("max");
-  cacheTag(CACHE_TAGS.pages);
-
   const { locale, slug } = await params;
 
   const [t, item] = await Promise.all([

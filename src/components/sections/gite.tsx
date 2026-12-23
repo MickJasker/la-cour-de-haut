@@ -5,17 +5,11 @@ import { getContentBlocks } from "@/lib/content/content-block-queries";
 import { getPublishedGalleryImages } from "@/lib/media/gallery-queries";
 import { GiteDialog } from "./gite-dialog";
 import { GeneralInfoDialog } from "./general-info-dialog";
-import { cacheLife, cacheTag } from "next/cache";
 import { RichTextRenderer } from "../rich-text-renderer";
 import { hasEditorText } from "@/lib/content/lexical/empty-state";
 import { pickLocalized } from "@/lib/translation/localized-field";
-import { CACHE_TAGS } from "@/lib/cache-tags";
 
 export async function GiteSection({ locale }: { locale: Locale }) {
-  "use cache";
-  cacheLife("max");
-  cacheTag(CACHE_TAGS.gallery);
-  cacheTag(CACHE_TAGS.content);
   const [t, blocks, allPublished] = await Promise.all([
     getTranslations({ locale, namespace: "sections.gite" }),
     getContentBlocks(),

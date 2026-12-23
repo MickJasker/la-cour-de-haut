@@ -6,17 +6,11 @@ import { Logo } from "../ui/logo";
 import heroImage from "./hero.jpg";
 import Image from "next/image";
 import { getContentBlocks } from "@/lib/content/content-block-queries";
-import { cacheLife, cacheTag } from "next/cache";
 import { RichTextRenderer } from "../rich-text-renderer";
 import { hasEditorText } from "@/lib/content/lexical/empty-state";
 import { pickLocalized } from "@/lib/translation/localized-field";
-import { CACHE_TAGS } from "@/lib/cache-tags";
 
 export async function Hero({ locale }: { locale: Locale }) {
-  "use cache";
-  cacheLife("max");
-  cacheTag(CACHE_TAGS.content);
-
   const t = await getTranslations({ locale, namespace: "sections.hero" });
 
   const { hero_image_url: image, hero_description: heroDescription } =

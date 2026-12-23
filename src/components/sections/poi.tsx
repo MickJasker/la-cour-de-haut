@@ -1,11 +1,9 @@
 import type { Locale } from "@/i18n/routing";
 import { getPublishedPois } from "@/lib/content/poi-queries";
-import { cacheLife, cacheTag } from "next/cache";
 import { getTranslations } from "@/i18n/server";
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { pickLocalized } from "@/lib/translation/localized-field";
-import { CACHE_TAGS } from "@/lib/cache-tags";
 import { cn } from "@/lib/utils";
 
 // Desktop (lg) column count per row, as static strings so Tailwind's JIT emits
@@ -64,10 +62,6 @@ function poiRows<T>(items: T[]): T[][] {
 }
 
 export async function PoiSection({ locale }: { locale: Locale }) {
-  "use cache";
-  cacheLife("max");
-  cacheTag(CACHE_TAGS.poi);
-
   const [t, published] = await Promise.all([
     getTranslations({ locale, namespace: "sections.poi" }),
     getPublishedPois(),

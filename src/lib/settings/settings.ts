@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getDb } from "@/db";
 import { setting } from "@/db/schema";
 import { cacheLife, cacheTag, updateTag } from "next/cache";
+import { CACHE_TAGS } from "@/lib/cache-tags";
 import { settingsRegistry, type ServerShape } from "./registry";
 import type { PaymentScheduleSettings } from "@/lib/booking/payment-schedule";
 
@@ -26,7 +27,7 @@ export async function getSettings(): Promise<Settings> {
   // The shortest lifetime on a page sets how often it re-renders, and every
   // public page reads settings, so this must not be shorter than the content.
   cacheLife("max");
-  cacheTag("settings");
+  cacheTag(CACHE_TAGS.settings);
 
   const db = getDb();
   const rows = await db.select().from(setting);
@@ -48,7 +49,7 @@ export async function saveSettings(data: Record<string, string>) {
       .filter((key) => key in data)
       .map((key) => upsertSetting(key, data[key]!)),
   );
-  updateTag("settings");
+  updateTag(CACHE_TAGS.settings);
 }
 
 export function hasBankDetails(

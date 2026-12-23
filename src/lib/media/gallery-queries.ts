@@ -4,7 +4,6 @@ import { asc, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 
-/** Published gallery images in display order, all locales. */
 export async function getPublishedGalleryImages() {
   "use cache: remote"; // not plain "use cache", see ADR-0031
   cacheLife("max");

@@ -1,4 +1,24 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
+
+async function saveValidSettings(
+  page: Page,
+  { telephone = "+33612345678" }: { telephone?: string } = {},
+) {
+  // Every field is required, and global-setup truncates `setting`, so an
+  // unfilled one would fail validation on submit.
+  await page.getByLabel(/telefoonnummer/i).fill(telephone);
+  await page.getByLabel(/e-mailadres/i).fill("info@example.com");
+  await page.getByLabel(/rekeninghouder/i).fill("La Cour de Haut");
+  await page.getByLabel(/iban/i).fill("NL91ABNA0417164300");
+  await page.getByLabel(/banknaam/i).fill("ABN AMRO");
+  await page.getByLabel(/prijs per nacht/i).fill("120");
+  await page.getByLabel(/aanbetaling \(%\)/i).fill("50");
+  await page.getByLabel(/termijn aanbetaling/i).fill("3");
+  await page.getByLabel(/restbetaling vóór aankomst/i).fill("7");
+  await page.getByLabel(/borg/i).fill("200");
+  await page.getByRole("button", { name: /opslaan/i }).click();
+  await expect(page.getByText(/opgeslagen/i)).toBeVisible();
+}
 
 test.describe("settings: admin", () => {
   test.use({ storageState: "e2e/.auth/owner.json" });
@@ -34,21 +54,7 @@ test.describe("settings: admin", () => {
 
   test("owner can save valid settings", async ({ page }) => {
     await page.goto("/admin/settings");
-    // Contact (required): global-setup truncates `setting`, so these load blank
-    // and must be filled or the whole form fails validation on submit.
-    await page.getByLabel(/telefoonnummer/i).fill("+33612345678");
-    await page.getByLabel(/e-mailadres/i).fill("info@example.com");
-    await page.getByLabel(/rekeninghouder/i).fill("La Cour de Haut");
-    await page.getByLabel(/iban/i).fill("NL91ABNA0417164300");
-    await page.getByLabel(/banknaam/i).fill("ABN AMRO");
-    await page.getByLabel(/prijs per nacht/i).fill("120");
-    // Payment schedule (issue #162) — all four are required fields.
-    await page.getByLabel(/aanbetaling \(%\)/i).fill("50");
-    await page.getByLabel(/termijn aanbetaling/i).fill("3");
-    await page.getByLabel(/restbetaling vóór aankomst/i).fill("7");
-    await page.getByLabel(/borg/i).fill("200");
-    await page.getByRole("button", { name: /opslaan/i }).click();
-    await expect(page.getByText(/opgeslagen/i)).toBeVisible();
+    await saveValidSettings(page);
   });
 
   test("a saved phone number shows on the next home page request", async ({
@@ -58,18 +64,7 @@ test.describe("settings: admin", () => {
     // No manual revalidation: the save action itself must refresh the page.
     await page.goto("/nl");
     await page.goto("/admin/settings");
-    await page.getByLabel(/telefoonnummer/i).fill("+33698765432");
-    await page.getByLabel(/e-mailadres/i).fill("info@example.com");
-    await page.getByLabel(/rekeninghouder/i).fill("La Cour de Haut");
-    await page.getByLabel(/iban/i).fill("NL91ABNA0417164300");
-    await page.getByLabel(/banknaam/i).fill("ABN AMRO");
-    await page.getByLabel(/prijs per nacht/i).fill("120");
-    await page.getByLabel(/aanbetaling \(%\)/i).fill("50");
-    await page.getByLabel(/termijn aanbetaling/i).fill("3");
-    await page.getByLabel(/restbetaling vóór aankomst/i).fill("7");
-    await page.getByLabel(/borg/i).fill("200");
-    await page.getByRole("button", { name: /opslaan/i }).click();
-    await expect(page.getByText(/opgeslagen/i)).toBeVisible();
+    await saveValidSettings(page, { telephone: "+33698765432" });
 
     const html = await (await page.request.get("/nl")).text();
     expect(html).toContain("tel:+33698765432");

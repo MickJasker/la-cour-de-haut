@@ -1,9 +1,17 @@
 import { Logo } from "../ui/logo";
 import { PROPERTY } from "@/lib/property";
 import { Link } from "@/i18n/navigation";
+import { cacheLife } from "next/cache";
 import type { Locale } from "@/i18n/routing";
 import { getPublishedPageBySlug } from "@/lib/pages/page-queries";
 import { pickLocalized } from "@/lib/translation/localized-field";
+
+// A page takes the shortest lifetime of anything it reads. Awaiting this keeps
+// a page that rendered without its legal links from being cached for 30 days.
+async function retryPageSoon() {
+  "use cache";
+  cacheLife("minutes");
+}
 
 export async function Footer({ locale }: { locale: string }) {
   const displayNames = new Intl.DisplayNames(locale, { type: "region" });
@@ -23,6 +31,12 @@ export async function Footer({ locale }: { locale: string }) {
   }
   if (termsResult.status === "rejected") {
     console.error("Failed to load the terms page", termsResult.reason);
+  }
+  if (
+    privacyResult.status === "rejected" ||
+    termsResult.status === "rejected"
+  ) {
+    await retryPageSoon();
   }
   const privacyPage =
     privacyResult.status === "fulfilled" ? privacyResult.value : null;

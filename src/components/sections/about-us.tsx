@@ -2,18 +2,12 @@ import { Locale } from "@/i18n/routing";
 import AboutUsImage from "./about-us.jpg";
 import Image from "next/image";
 import { getTranslations } from "@/i18n/server";
-import { cacheLife, cacheTag } from "next/cache";
-import { CACHE_TAGS } from "@/lib/cache-tags";
 import { getContentBlocks } from "@/lib/content/content-block-queries";
 import { pickLocalized } from "@/lib/translation/localized-field";
 import { hasEditorText } from "@/lib/content/lexical/empty-state";
 import { RichTextRenderer } from "../rich-text-renderer";
 
 export async function AboutUsSection({ locale }: { locale: Locale }) {
-  "use cache";
-  cacheLife("max");
-  cacheTag(CACHE_TAGS.content);
-
   const { about_us_description: block } = await getContentBlocks();
   const descriptionState =
     block?.type === "localizedEditorState"
