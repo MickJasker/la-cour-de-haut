@@ -40,6 +40,7 @@ function pressOverlay() {
 
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  // Holds back the timer in which Radix attaches its outside-click listener.
   vi.useFakeTimers();
   container = document.body.appendChild(document.createElement("div"));
   root = createRoot(container);
