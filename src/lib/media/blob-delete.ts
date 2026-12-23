@@ -32,7 +32,7 @@ export async function deleteBlob(url: string): Promise<void> {
 
 /**
  * Replace-the-file contract, shared by flows that swap the file behind an
- * existing record (POI image, document, hero image).
+ * existing record.
  *
  * `saveNewUrl` runs first; the old file is deleted only once it succeeds. If
  * it throws, the error propagates and the record still points at a file that
