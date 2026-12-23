@@ -4,7 +4,8 @@ import { useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { SortableList, SortableRow, useSortableList } from "../sortable-list";
+import { useSortableList } from "@/hooks/use-sortable-list";
+import { SortableList, SortableRow } from "../sortable-list";
 import {
   deleteReviewAction,
   toggleReviewPublishedAction,

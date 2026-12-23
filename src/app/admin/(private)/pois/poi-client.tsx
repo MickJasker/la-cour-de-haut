@@ -22,7 +22,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Field, FieldError, FieldGroup, FieldSet } from "@/components/ui/field";
 import { ImageDropzone } from "../image-dropzone";
-import { SortableList, SortableRow, useSortableList } from "../sortable-list";
+import { useSortableList } from "@/hooks/use-sortable-list";
+import { SortableList, SortableRow } from "../sortable-list";
 import { uploadAdminImage } from "../upload-file";
 import {
   createPoiAction,

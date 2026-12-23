@@ -17,7 +17,8 @@ import {
 import { cn } from "@/lib/utils";
 import { LocaleStatus } from "@/components/locale-status";
 import { presentLocales } from "@/lib/translation/present-locales";
-import { SortableList, SortableRow, useSortableList } from "../sortable-list";
+import { useSortableList } from "@/hooks/use-sortable-list";
+import { SortableList, SortableRow } from "../sortable-list";
 import { uploadAdminImage } from "../upload-file";
 import {
   uploadGalleryImageAction,

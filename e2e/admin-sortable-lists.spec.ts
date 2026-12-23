@@ -43,7 +43,13 @@ const LISTS = [
 const handle = (row: Locator) =>
   row.getByRole("button", { name: /slepen om te herordenen/i });
 
+// dnd-kit renders its live region only after mounting, so it marks hydration.
+const waitForHydration = (page: Page) =>
+  expect(page.locator("[id^='DndLiveRegion']")).toBeAttached();
+
 async function moveDownWithMouse(page: Page, row: Locator, target: Locator) {
+  await target.scrollIntoViewIfNeeded();
+  await handle(row).scrollIntoViewIfNeeded();
   const from = (await handle(row).boundingBox())!;
   const to = (await target.boundingBox())!;
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
@@ -80,6 +86,7 @@ for (const list of LISTS) {
       for (const [index, id] of IDS.entries())
         await list.seed(id, (index + 1) * 10);
       await page.goto(list.path);
+      await waitForHydration(page);
     });
     test.afterEach(async () => {
       await list.clear();
@@ -113,6 +120,7 @@ for (const list of LISTS) {
 
         await expectOrder(page, [B, A, C]);
         await page.reload();
+        await waitForHydration(page);
         await expectOrder(page, [B, A, C]);
       });
     }
@@ -129,6 +137,7 @@ for (const list of LISTS) {
       const checkbox = row(page, A).getByRole("checkbox");
       const attempt = async (change: () => Promise<void>) => {
         await page.reload();
+        await waitForHydration(page);
         await expectOrder(page, [A, B, C]);
         await expect(failure).toHaveCount(0);
         await change();
