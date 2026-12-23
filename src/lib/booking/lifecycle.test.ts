@@ -173,7 +173,6 @@ async function applyRejecting(
   return { error, state };
 }
 
-/** baseBooking's price at a given nightly rate. */
 const priceForBase = (
   pricePerNight = Number(baseBooking.shownPriceAtBooking),
 ) =>

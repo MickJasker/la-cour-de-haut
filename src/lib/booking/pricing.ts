@@ -4,8 +4,8 @@
  * modules and client components can share it.
  */
 
-// Placeholder cap, in EUR per person per night.
-const MAX_TOURISM_TAX = 4.5;
+// Placeholder cap, in EUR.
+const MAX_TOURISM_TAX_PER_PERSON_PER_NIGHT = 4.5;
 
 export type StayPrice = {
   /** NaN until both dates are chosen; the amounts are then NaN too. */
@@ -31,12 +31,12 @@ function calculateTourismTax(
 ): number {
   const taxPerPersonPerNight = Math.min(
     (pricePerNight / guestCount) * 0.05,
-    MAX_TOURISM_TAX,
+    MAX_TOURISM_TAX_PER_PERSON_PER_NIGHT,
   );
   return taxPerPersonPerNight * guestCount * nights * 1.1;
 }
 
-/** Prices a stay from its dates (YYYY-MM-DD), guest count and nightly price. */
+/** Dates are YYYY-MM-DD. */
 export function priceStay({
   startDate,
   endDate,
