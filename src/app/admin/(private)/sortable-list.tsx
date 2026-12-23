@@ -18,6 +18,7 @@ import {
   arrayMove,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import type { useSortableList, SortableItem } from "@/hooks/use-sortable-list";
 import { cn } from "@/lib/utils";
 
@@ -62,13 +63,15 @@ export function SortableList<T extends SortableItem>({
   return (
     <div>
       {failed && (
-        <p
-          role="alert"
-          className="sticky top-16 z-10 mb-2 md:top-4 rounded-md border border-destructive bg-white p-3 text-sm text-destructive"
+        <Alert
+          variant="destructive"
+          className="sticky top-16 z-10 mb-2 md:top-4"
         >
-          Wijziging niet opgeslagen. De lijst is teruggezet; probeer het
-          opnieuw.
-        </p>
+          <AlertDescription>
+            Wijziging niet opgeslagen. De lijst is teruggezet; probeer het
+            opnieuw.
+          </AlertDescription>
+        </Alert>
       )}
       {items.length === 0 ? (
         <p className="text-sm text-stone-500">{emptyText}</p>
