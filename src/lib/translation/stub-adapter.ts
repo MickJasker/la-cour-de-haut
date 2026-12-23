@@ -1,5 +1,9 @@
 import type { TranslateAdapter } from "./adapter";
-import { DISPLAY_LOCALES, type ReviewTranslationResult } from "./types";
+import {
+  DISPLAY_LOCALES,
+  type DisplayLocale,
+  type ReviewTranslationResult,
+} from "./types";
 
 /**
  * Deterministic stand-in for Google Cloud Translation, used under
@@ -12,10 +16,11 @@ import { DISPLAY_LOCALES, type ReviewTranslationResult } from "./types";
 async function translateReviewBody(
   text: string,
   sourceLocale: string,
+  requested: readonly DisplayLocale[] = DISPLAY_LOCALES,
 ): Promise<ReviewTranslationResult> {
   const detectedSource = sourceLocale === "und" ? "en" : sourceLocale;
   const translations: ReviewTranslationResult["translations"] = {};
-  for (const l of DISPLAY_LOCALES.filter((x) => x !== detectedSource)) {
+  for (const l of requested.filter((x) => x !== detectedSource)) {
     translations[l] = `${text} [${l}]`;
   }
   return { detectedSource, translations };

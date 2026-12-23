@@ -1,6 +1,10 @@
 import { googleTranslateAdapter } from "./google-adapter";
 import { stubTranslateAdapter } from "./stub-adapter";
-import type { ReviewTranslationResult, TranslateTextOptions } from "./types";
+import type {
+  DisplayLocale,
+  ReviewTranslationResult,
+  TranslateTextOptions,
+} from "./types";
 
 /**
  * The seam between "content needs translating" (translateReviewBody /
@@ -13,6 +17,7 @@ export interface TranslateAdapter {
   translateReviewBody(
     text: string,
     sourceLocale: string,
+    targets?: readonly DisplayLocale[],
   ): Promise<ReviewTranslationResult>;
   translateText(
     text: string,

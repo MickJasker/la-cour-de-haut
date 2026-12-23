@@ -1,6 +1,7 @@
 import type { TranslateAdapter } from "./adapter";
 import {
   DISPLAY_LOCALES,
+  type DisplayLocale,
   type ReviewTranslationResult,
   type TranslateTextOptions,
 } from "./types";
@@ -53,11 +54,10 @@ async function getTranslationClient() {
 async function translateReviewBody(
   text: string,
   sourceLocale: string,
+  requested: readonly DisplayLocale[] = DISPLAY_LOCALES,
 ): Promise<ReviewTranslationResult> {
   const isAutoDetect = sourceLocale === "und";
-  const targets = isAutoDetect
-    ? [...DISPLAY_LOCALES]
-    : DISPLAY_LOCALES.filter((l) => l !== sourceLocale);
+  const targets = requested.filter((l) => l !== sourceLocale);
 
   const { client, parent } = await getTranslationClient();
 

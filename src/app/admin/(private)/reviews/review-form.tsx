@@ -34,14 +34,22 @@ const inputClass =
 export function ReviewForm({ existing }: { existing?: Review }) {
   const router = useRouter();
 
-  const boundAction = existing
-    ? updateReviewAction.bind(null, existing.id)
-    : createReviewAction;
+  async function saveReview(
+    prev: ReviewActionState,
+    formData: FormData,
+  ): Promise<ReviewActionState> {
+    // A create with a translation warning keeps this form open, so saving again
+    // must update that review instead of inserting a second one.
+    const id = existing?.id ?? prev.savedId;
+    if (!id) return createReviewAction(prev, formData);
+    const next = await updateReviewAction(id, prev, formData);
+    return { ...next, savedId: id };
+  }
 
   const [state, formAction, isPending] = useActionState<
     ReviewActionState,
     FormData
-  >(boundAction, { ...initialFormState, success: false });
+  >(saveReview, { ...initialFormState, success: false });
 
   const defaults = existing
     ? {
@@ -79,9 +87,12 @@ export function ReviewForm({ existing }: { existing?: Review }) {
     },
   });
 
+  const hasWarning = !!state.failures?.length || !!state.languageUndetected;
+
   useEffect(() => {
-    if (state.success) router.push("/admin/reviews");
-  }, [state.success, router]);
+    // Stay on the form when there is a warning, so the owner can see it.
+    if (state.success && !hasWarning) router.push("/admin/reviews");
+  }, [state.success, hasWarning, router]);
 
   return (
     <form
@@ -235,6 +246,19 @@ export function ReviewForm({ existing }: { existing?: Review }) {
             }
           />
         </FieldSet>
+
+        {state.languageUndetected ? (
+          <p className="text-sm text-amber-700">
+            De taal van de recensie is niet herkend — opnieuw geprobeerd bij
+            volgende opslag.
+          </p>
+        ) : null}
+        {state.failures?.length ? (
+          <p className="text-sm text-amber-700">
+            Vertaling naar {state.failures.join(", ")} is mislukt — opnieuw
+            geprobeerd bij volgende opslag.
+          </p>
+        ) : null}
 
         <FieldSet>
           <div className="flex gap-3">
