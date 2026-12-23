@@ -111,6 +111,17 @@ describe("translateReviewBody", () => {
     }
   });
 
+  it("translates only the requested target locales", async () => {
+    mockTranslateText.mockResolvedValueOnce([
+      { translations: [{ translatedText: "Schön" }] },
+    ]);
+
+    const result = await translateReviewBody("Lovely", "en", ["de"]);
+
+    expect(result.translations).toEqual({ de: "Schön" });
+    expect(mockTranslateText).toHaveBeenCalledTimes(1);
+  });
+
   it("is per-locale resilient: one target rejecting does not lose the others, and does not reject the call", async () => {
     // targets for source "en" are nl, fr, de (in DISPLAY_LOCALES order)
     mockTranslateText

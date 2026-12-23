@@ -1,5 +1,9 @@
 import { getTranslateAdapter } from "./adapter";
-import type { ReviewTranslationResult, TranslateTextOptions } from "./types";
+import type {
+  DisplayLocale,
+  ReviewTranslationResult,
+  TranslateTextOptions,
+} from "./types";
 
 export type { ReviewTranslationResult };
 
@@ -16,8 +20,9 @@ export type { ReviewTranslationResult };
 export async function translateReviewBody(
   text: string,
   sourceLocale: string,
+  targets?: readonly DisplayLocale[],
 ): Promise<ReviewTranslationResult> {
-  return getTranslateAdapter().translateReviewBody(text, sourceLocale);
+  return getTranslateAdapter().translateReviewBody(text, sourceLocale, targets);
 }
 
 /**
