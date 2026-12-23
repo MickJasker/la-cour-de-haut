@@ -28,8 +28,11 @@ The lefthook `pre-commit` hook already runs **format, lint, and typecheck** auto
 - `pnpm lint` — ESLint (also run by the pre-commit hook)
 - `pnpm format:check` — Prettier (use `pnpm format` to auto-fix; the hook auto-formats staged files)
 - `pnpm test` — Vitest unit tests (not in the hook)
-- `pnpm test:e2e` — Playwright, for changes touching affected flows (not in the hook)
-- `pnpm build` — runs `db:migrate` then `next build` (not in the hook)
+- `pnpm test:e2e` — Playwright, and the local build check (not in the hook): it builds and migrates on throwaway Neon branches. Required for migrations, changes that affect the build (rendering, caching, config), and changes touching affected flows
+  - Leave `E2E_SKIP_BUILD` unset when it serves as the build check
+  - Needs `NEON_API_KEY` and `NEON_PROJECT_ID`. Without them, leave build verification to CI and say so in the PR
+
+Do not run `pnpm build` as a check: it runs `db:migrate` against whatever database the environment points to, which locally is the dev database in `.env.local`. A bare `next build` is no substitute either: it skips migrations, but can still read that database during prerender and fail against an old schema.
 
 ## Environment & Config
 
