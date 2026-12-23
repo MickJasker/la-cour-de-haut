@@ -164,6 +164,16 @@ jobs:
           NEXT_PUBLIC_APP_URL: http://localhost:3000
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
 
+      # Not `failure()`: a test that passes on retry leaves the job green, and its
+      # failed attempt is the one worth inspecting. Only traces are uploaded, as
+      # artifacts of this repo are public.
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-traces-${{ github.run_attempt }}
+          path: test-results/**/trace.zip
+          if-no-files-found: ignore
+
       # Safety net: globalSetup's teardown deletes its branches, but a cancelled or
       # killed job never reaches it. Sweep anything this run left behind.
       - name: Sweep leaked Neon E2E branches

@@ -69,7 +69,7 @@ export default async function globalSetup() {
   };
 
   try {
-    // 1. Template branch: build (which also migrates) and seed once.
+    // 1. Template branch: migrate, empty private tables, build and seed once.
     template = await createBranch(`e2e-${run}-template`);
     // The build, seed scripts and servers never call the Neon API; keep its
     // credentials out of their environment (least privilege).
@@ -84,17 +84,21 @@ export default async function globalSetup() {
       NEXT_PUBLIC_E2E_TESTING: "1",
     };
 
+    sh("pnpm", ["db:migrate"], templateEnv);
+
+    // The branch is a copy of real data, and CI publishes traces of failed tests.
+    // Empty every table that holds secrets or guest data, and do it before the
+    // build so nothing from them is prerendered or cached.
+    const sql = neon(template.pooledUrl);
+    await sql`TRUNCATE "user", session, account, verification, ical_source, ical_export_token, booking_request, setting, review, owner_block, document CASCADE`;
+
     // A production build is what we serve (ADR-0009). E2E_SKIP_BUILD=1 reuses
     // an existing `.next` for fast local iteration — but the build bakes in
     // NEXT_PUBLIC_E2E_TESTING, so only reuse one made by this suite.
-    if (process.env.E2E_SKIP_BUILD && existsSync(".next/BUILD_ID")) {
-      sh("pnpm", ["db:migrate"], templateEnv);
-    } else {
-      sh("pnpm", ["build"], templateEnv);
+    if (!process.env.E2E_SKIP_BUILD || !existsSync(".next/BUILD_ID")) {
+      sh("pnpm", ["exec", "next", "build"], templateEnv);
     }
 
-    const sql = neon(template.pooledUrl);
-    await sql`TRUNCATE "user", session, account, verification, ical_source, booking_request, setting, review, owner_block CASCADE`;
     sh("pnpm", ["seed-owner"], templateEnv);
     // Pre-cached intervals so no network fetch is needed during tests. Dates are
     // dynamic to stay within the booking window.

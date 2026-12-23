@@ -4,6 +4,8 @@
 
 A vacation rental property in Normandy (France). The site is an **inquiry-and-confirmation funnel** — not a booking engine. No online payments. Real money never touches the site.
 
+The running-cost budget is effectively €0: services run on free tiers (hosting is Vercel Hobby). Free-tier allowances change over time, so check the current ones before depending on a service.
+
 ## The three surfaces
 
 1. **Public page** — one long anchored landing page per locale (the "single page" only applies here), plus owner-managed [[Page]]s at top-level slugs (e.g. privacy, terms).
@@ -46,7 +48,7 @@ Two-stage payment schedule with a security deposit (borg) — see [ADR-0021](doc
 
 **Echo filter**: platforms re-export what they import — each subscribes to the other and to our export feed, then republishes those dates in its own feed as a _block_, distinguishable from its real bookings by `SUMMARY`: Airbnb marks bookings `Reserved` and blocks `Airbnb (Not available)`; Natuurhuisje marks bookings `Boeking natuurhuisje (id)` and blocks `Blokkade <id> natuurhuisje`. Inbound parsing skips block events (both directions) so every stay appears under its originating source only. Consequence: dates blocked _manually_ inside a platform carry the same block summary and are ignored — manual blocks must be made in this app, never on a platform (the **owner block** feature, [ADR-0022](docs/adr/0022-owner-blocks.md)).
 
-**Outbound** (write-back): the site exposes its own **export feed** at a stable, unguessable URL (`/api/ical/{token}.ics`) listing held and confirmed direct bookings. Platforms subscribe once during setup and block those dates on their end. The feed serves a **cached snapshot**: refreshed immediately when a booking, owner block, or export token changes, with a daily backstop for lazy transitions (hold expiry). Staleness only ever over-blocks — it can never cause a double booking. See [ADR-0024](docs/adr/0024-cached-ical-export-feed.md).
+**Outbound** (write-back): the site exposes its own **export feed** at a stable, unguessable URL (`/api/ical/{token}.ics`) listing held and confirmed direct bookings. Platforms subscribe once during setup and block those dates on their end. Platforms fetch the feed without authentication and the token only obscures the URL, so treat the feed as public: it carries **no guest personal data** (events read `Booked` or `Not available`). The feed serves a **cached snapshot**: refreshed immediately when a booking, owner block, or export token changes, with a daily backstop for lazy transitions (hold expiry). Staleness only ever over-blocks — it can never cause a double booking. See [ADR-0024](docs/adr/0024-cached-ical-export-feed.md).
 
 **Sync is not instant** — platforms poll on their own schedule (typically hours). The human confirm + bank-transfer step is the real double-booking safeguard.
 
@@ -72,6 +74,17 @@ Authored content stores no provenance: Dutch is always the owner's, every other 
 
 `nl` (Dutch) is the primary authoring language. `en`, `fr`, `de` are hard launch requirements.
 
+## Guest data (GDPR)
+
+The booking form collects personal data in the EU, so a privacy notice is required: the `privacy` [[System page]], linked from the form. Guest data has **no automatic retention limit**; the owner can delete dead bookings by hand ([ADR-0029](docs/adr/0029-delete-dead-bookings-outside-state-machine.md)).
+
+## Stack choices
+
+- **Drizzle** — light cold-start footprint on serverless and a clean fit with Neon.
+- **Better Auth** (email/password) — TypeScript-native, and its Drizzle adapter keeps the auth tables in the same Neon database. There is one owner account; sign-up is disabled.
+- **Cloudflare Turnstile + a honeypot field** — free spam protection for the public booking form.
+- **Logo** — the wordmark ships as an inline SVG (`src/components/ui/logo.tsx`), so its Baltica webfont never had to be licensed.
+
 ## Testing boundaries
 
 Two test runners, strictly separated by what they can see:
@@ -91,7 +104,7 @@ Binary assets (photos) are stored in **Vercel Blob**; only the public URL is kep
 
 The same pipeline carries **documents** (PDFs, `documents/` blob folder): the token route's content-type allowlist is folder-scoped — `application/pdf` for `documents/`, `image/*` everywhere else. Documents are served to guests through a first-party streaming route (`/documents/{slug}.pdf`), never by sharing the blob URL — see [ADR-0019](docs/adr/0019-unlisted-proxy-served-documents.md).
 
-Deleting/replacing an image goes through the one shared guard + policy in `src/lib/media/blob-delete.ts` (a parsed-hostname check, not a substring match, so it correctly skips non-Blob URLs like the `picsum.photos` stub). Two contracts, chosen per call site: `deleteBlobAndRecord` for delete-the-record flows (gallery images, POIs) — deletes the blob, then the DB row, re-throwing a descriptive error if the DB step fails after the blob is already gone, since a binary restore is no longer possible; and `deleteBlobBestEffort` for replace flows (POI/hero image swap) — a failed delete of the OLD blob is logged, not thrown, so it never blocks persisting the NEW image.
+Deleting/replacing an image goes through the one shared guard + policy in `src/lib/media/blob-delete.ts` (a parsed-hostname check, not a substring match, so it correctly skips non-Blob URLs like the `picsum.photos` stub). Two contracts, chosen per call site: `deleteBlobAndRecord` for delete-the-record flows (gallery images, POIs) — deletes the blob, then the DB row, re-throwing a descriptive error if the DB step fails after the blob is already gone, since a binary restore is no longer possible; and `replaceBlob` for replace flows (POI image, document, hero image) — saves the new URL first and deletes the old blob only once that succeeds, so a record never points at a deleted file; a failed delete is logged, not thrown.
 
 ## Key domain terms
 
@@ -127,7 +140,7 @@ Deleting/replacing an image goes through the one shared guard + policy in `src/l
 | **Machine**                    | The `body_source` marker on a translated locale of a review; overwritten by auto-translate whenever the original changes.                                                                                                                                                                                                                                                                                                                                                                                                             |
 | **Authored content**           | Owner-written translatable content (POIs, content blocks, pages); Dutch is always the original, translated outward to EN/FR/DE                                                                                                                                                                                                                                                                                                                                                                                                        |
 | **Quoted content**             | Translatable content authored by a third party (currently only **reviews**); its canonical language is the author's **original locale**, not Dutch. See [ADR-0014](docs/adr/0014-review-original-language.md).                                                                                                                                                                                                                                                                                                                        |
-| **Original locale**            | The language a review's guest actually wrote in — the source of truth for translation. Always **auto-detected by Google on save** (no manual selection); may be one of the four display locales or outside them (the verbatim text is kept in `original_body`). The BCP-47 `und` is an internal "please detect" signal, never a stored value. Distinct from a review's **source** (the platform: Airbnb / Google / …). See [ADR-0016](docs/adr/0016-auto-translate-on-save.md).                                                       |
+| **Original locale**            | The language a review's guest actually wrote in — the source of truth for translation. Always **auto-detected by Google on save** (no manual selection); may be one of the four display locales or outside them (the verbatim text is kept in `original_body`). The BCP-47 `und` is stored as a placeholder until detection succeeds; the next save detects again. Distinct from a review's **source** (the platform: Airbnb / Google / …). See [ADR-0016](docs/adr/0016-auto-translate-on-save.md).                                  |
 | **Bank-transfer instructions** | The payment details emailed to the guest (in their locale) on hold confirmation                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | **Gallery image**              | An owner-uploaded photo stored in Vercel Blob; its public URL is persisted in `gallery_image` (`sort_order`, `published`). Only published images appear on the public page. The first 4 (by `sort_order`) show in the inline 2×2 grid; all appear in a Dialog.                                                                                                                                                                                                                                                                        |
 | **Page**                       | An owner-managed simple public page — a title plus one rich-text body ([[Lexical EditorState]]) per locale, served at a top-level `/{locale}/{slug}` URL. [[Authored content]]: Dutch source, auto-translated. Created as a **draft**; only published pages are publicly reachable and sitemap-listed. Owner-created pages are **unlisted** (no automatic navigation — shared by URL, like [[Document]]s). See [ADR-0020](docs/adr/0020-owner-managed-pages.md).                                                                      |

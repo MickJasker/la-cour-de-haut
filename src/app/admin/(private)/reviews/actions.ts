@@ -8,14 +8,10 @@ import {
 import { revalidatePath, updateTag } from "next/cache";
 import { getDb } from "@/db";
 import { review } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { eq, max } from "drizzle-orm";
 import { verifySession } from "@/lib/auth/session";
 import { translateReviewBody } from "@/lib/translation/translate";
-import {
-  buildReviewBody,
-  type ReviewBody,
-  type ReviewBodySource,
-} from "@/lib/translation/review-i18n";
+import { resolveReviewTranslation } from "@/lib/translation/resolve-review-translation";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import { reviewFormOpts, reviewFormServerSchema } from "./shared";
 
@@ -24,6 +20,10 @@ export type ReviewActionState = {
   errorMap: { onServer?: unknown };
   values: unknown;
   errors: unknown[];
+  /** Set after a successful create, so the create form can save again as an update. */
+  savedId?: string;
+  failures?: string[];
+  languageUndetected?: boolean;
 };
 
 const serverValidate = createServerValidate({
@@ -41,68 +41,11 @@ function invalidate() {
   updateTag(CACHE_TAGS.reviews);
 }
 
-const DISPLAY_LOCALES = ["nl", "en", "fr", "de"] as const;
-
-/**
- * Auto-detects the review's source language and translates outward to the other
- * display locales. Includes a dirty-check + gap-fill so unchanged reviews skip
- * the Google call entirely, and degrades gracefully on translation failures so
- * the save never blocks. See ADR-0016.
- */
-async function translateReviewOnSave(
-  originalBody: string,
-  stored?: {
-    originalBody: string;
-    originalLocale: string;
-    body: ReviewBody;
-    bodySource: ReviewBodySource;
-  },
-): Promise<{
-  originalLocale: string;
-  body: ReviewBody;
-  bodySource: ReviewBodySource;
-}> {
-  // Dirty-check + gap-fill: skip translation when body is unchanged and every
-  // target display locale (i.e. every locale that is not the stored source) is
-  // already present in the stored body.
-  if (stored) {
-    const targetLocales = DISPLAY_LOCALES.filter(
-      (l) => l !== stored.originalLocale,
-    );
-    const hasAllTargets = targetLocales.every((l) => !!stored.body[l]);
-    if (stored.originalBody === originalBody && hasAllTargets) {
-      return {
-        originalLocale: stored.originalLocale,
-        body: stored.body,
-        bodySource: stored.bodySource,
-      };
-    }
-  }
-
-  // Translate: always auto-detect source language via the "und" sentinel.
-  try {
-    const { detectedSource, translations } = await translateReviewBody(
-      originalBody,
-      "und",
-    );
-    const { body, bodySource } = buildReviewBody({
-      originalLocale: detectedSource,
-      originalBody,
-      translations,
-    });
-    return { originalLocale: detectedSource, body, bodySource };
-  } catch {
-    // Degrade gracefully: persist the original text; missing locales heal on
-    // the next save (gap-fill will re-translate them). The owner never loses
-    // work and is never blocked by a Google outage.
-    const fallbackLocale = stored?.originalLocale ?? "und";
-    const { body, bodySource } = buildReviewBody({
-      originalLocale: fallbackLocale,
-      originalBody,
-      translations: {},
-    });
-    return { originalLocale: fallbackLocale, body, bodySource };
-  }
+async function nextReviewSortOrder(
+  db: ReturnType<typeof getDb>,
+): Promise<number> {
+  const [row] = await db.select({ last: max(review.sortOrder) }).from(review);
+  return (row?.last ?? 0) + 10;
 }
 
 export async function createReviewAction(
@@ -113,11 +56,15 @@ export async function createReviewAction(
   try {
     const data = await serverValidate(formData);
     const originalBody = data.originalBody.trim();
-    const { originalLocale, body, bodySource } =
-      await translateReviewOnSave(originalBody);
+    const { originalLocale, body, bodySource, failures } =
+      await resolveReviewTranslation({
+        originalBody,
+        translate: translateReviewBody,
+      });
+    const id = crypto.randomUUID();
     const db = getDb();
     await db.insert(review).values({
-      id: crypto.randomUUID(),
+      id,
       authorName: data.authorName,
       rating: data.rating,
       reviewDate: data.reviewDate,
@@ -127,10 +74,16 @@ export async function createReviewAction(
       body,
       bodySource,
       published: data.published,
-      sortOrder: 0,
+      sortOrder: await nextReviewSortOrder(db),
     });
     invalidate();
-    return { ...initialFormState, success: true };
+    return {
+      ...initialFormState,
+      success: true,
+      savedId: id,
+      failures: failures.length ? failures : undefined,
+      languageUndetected: originalLocale === "und",
+    };
   } catch (e) {
     if (e instanceof ServerValidateError) {
       return { ...e.formState, success: false };
@@ -158,17 +111,12 @@ export async function updateReviewAction(
       })
       .from(review)
       .where(eq(review.id, id));
-    const { originalLocale, body, bodySource } = await translateReviewOnSave(
-      originalBody,
-      existing
-        ? {
-            originalBody: existing.originalBody,
-            originalLocale: existing.originalLocale,
-            body: existing.body,
-            bodySource: existing.bodySource,
-          }
-        : undefined,
-    );
+    const { originalLocale, body, bodySource, failures } =
+      await resolveReviewTranslation({
+        originalBody,
+        stored: existing,
+        translate: translateReviewBody,
+      });
     await db
       .update(review)
       .set({
@@ -184,7 +132,12 @@ export async function updateReviewAction(
       })
       .where(eq(review.id, id));
     invalidate();
-    return { ...initialFormState, success: true };
+    return {
+      ...initialFormState,
+      success: true,
+      failures: failures.length ? failures : undefined,
+      languageUndetected: originalLocale === "und",
+    };
   } catch (e) {
     if (e instanceof ServerValidateError) {
       return { ...e.formState, success: false };
