@@ -7,15 +7,12 @@ import {
 import { getTranslations } from "@/i18n/server";
 import { waitUntil } from "@vercel/functions";
 import { electronicFormatIBAN } from "ibantools";
-import {
-  calculateTotalNights,
-  calculateTourismTax,
-  createBookingFormSchema,
-} from "./shared";
+import { createBookingFormSchema } from "./shared";
 import { formOpts, type BookingPaymentConfig } from "./shared";
 import { getDb } from "@/db";
 import { bookingRequest } from "@/db/schema";
 import { isRangeAvailable, getBookedDays } from "@/lib/booking/availability";
+import { priceStay } from "@/lib/booking/pricing";
 import { defaultLocale, hasLocale } from "@/i18n/routing";
 import { getCountryName } from "@/lib/countries";
 import { getBaseUrl } from "@/lib/base-url";
@@ -97,21 +94,18 @@ async function sendOwnerNotification(data: {
     currency: "EUR",
   });
 
-  const totalNights = calculateTotalNights(data.startDate, data.endDate);
-
-  const tourismTax = calculateTourismTax(
-    parseInt(data.guestCount),
-    totalNights,
-    data.pricePerNight,
-  );
+  const { nights, discount, tourismTax, totalPrice } = priceStay({
+    startDate: data.startDate,
+    endDate: data.endDate,
+    guestCount: parseInt(data.guestCount),
+    pricePerNight: data.pricePerNight,
+  });
 
   const dateFormatter = new Intl.DateTimeFormat("nl-NL", {
     year: "numeric",
     month: "long",
     day: "numeric",
   });
-
-  const totalPrice = data.pricePerNight * totalNights + tourismTax;
 
   await sendEmail({
     to,
@@ -130,7 +124,8 @@ async function sendOwnerNotification(data: {
         <tr><th align="left">Gasten</th><td>${escapeHtml(data.guestCount)}</td></tr>
         <tr><th align="left">Inchecken</th><td>${dateFormatter.format(new Date(data.startDate))}</td></tr>
         <tr><th align="left">Uitchecken</th><td>${dateFormatter.format(new Date(data.endDate))}</td></tr>
-        <tr><th align="left">Nachten</th><td>${calculateTotalNights(data.startDate, data.endDate)}</td></tr>
+        <tr><th align="left">Nachten</th><td>${nights}</td></tr>
+        ${discount > 0 ? `<tr><th align="left">10% korting (7+ nachten)</th><td>−${currencyFormatter.format(discount)}</td></tr>` : ""}
         <tr><th align="left">Toeristenbelasting</th><td>${currencyFormatter.format(tourismTax)}</td></tr>
         <tr><th align="left">Totaalprijs</th><td>${currencyFormatter.format(totalPrice)}</td></tr>
       </table>
