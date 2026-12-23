@@ -6,10 +6,7 @@ import {
   initialFormState,
 } from "@tanstack/react-form-nextjs";
 import { revalidatePath, updateTag } from "next/cache";
-import {
-  deleteBlobAndRecord,
-  deleteBlobBestEffort,
-} from "@/lib/media/blob-delete";
+import { deleteBlobAndRecord, replaceBlob } from "@/lib/media/blob-delete";
 import { getDb } from "@/db";
 import { poi } from "@/db/schema";
 import { eq } from "drizzle-orm";
@@ -178,11 +175,6 @@ export async function updatePoiAction(
     let imageUrl: string | undefined;
     const newImageUrl = formData.get("imageUrl");
     if (typeof newImageUrl === "string" && newImageUrl.trim() !== "") {
-      // Best-effort: a failed delete of the OLD image must not block saving
-      // the new one (see deleteBlobBestEffort's doc comment).
-      if (existingPoi?.imageUrl) {
-        await deleteBlobBestEffort(existingPoi.imageUrl);
-      }
       imageUrl = newImageUrl;
     }
 
@@ -208,18 +200,29 @@ export async function updatePoiAction(
         },
       }),
       persist: async (resolved) => {
-        await db
-          .update(poi)
-          .set({
-            title: resolved.title.value,
-            body: resolved.body.value,
-            detail: resolved.detail?.value ?? null,
-            distanceKm: parseDistanceKm(data.distanceKm),
-            sortOrder: parseSortOrder(formData.get("sortOrder")),
-            published: data.published,
-            ...(imageUrl ? { imageUrl } : {}),
-          })
-          .where(eq(poi.id, id));
+        const save = async () => {
+          await db
+            .update(poi)
+            .set({
+              title: resolved.title.value,
+              body: resolved.body.value,
+              detail: resolved.detail?.value ?? null,
+              distanceKm: parseDistanceKm(data.distanceKm),
+              sortOrder: parseSortOrder(formData.get("sortOrder")),
+              published: data.published,
+              ...(imageUrl ? { imageUrl } : {}),
+            })
+            .where(eq(poi.id, id));
+        };
+
+        if (imageUrl) {
+          await replaceBlob(
+            { oldUrl: existingPoi?.imageUrl, newUrl: imageUrl },
+            save,
+          );
+        } else {
+          await save();
+        }
       },
     });
 

@@ -6,8 +6,8 @@ vi.mock("@vercel/blob", () => ({ del: delMock }));
 import {
   isVercelBlobUrl,
   deleteBlob,
-  deleteBlobBestEffort,
   deleteBlobAndRecord,
+  replaceBlob,
 } from "./blob-delete";
 
 const BLOB_URL = "https://abc123.public.blob.vercel-storage.com/foo.jpg";
@@ -54,22 +54,66 @@ describe("deleteBlob", () => {
   });
 });
 
-describe("deleteBlobBestEffort", () => {
-  it("swallows a blob delete failure and does not throw (replace context)", async () => {
-    delMock.mockRejectedValueOnce(new Error("blob storage down"));
-    await expect(deleteBlobBestEffort(BLOB_URL)).resolves.toBeUndefined();
-    expect(console.error).toHaveBeenCalled();
+describe("replaceBlob", () => {
+  const NEW_URL = "https://abc123.public.blob.vercel-storage.com/new.jpg";
+
+  it("deletes the old file only after the new URL is saved", async () => {
+    const steps: string[] = [];
+    delMock.mockImplementationOnce(async (url: string) => {
+      steps.push(`delete ${url}`);
+    });
+
+    await replaceBlob({ oldUrl: BLOB_URL, newUrl: NEW_URL }, async () => {
+      await Promise.resolve();
+      steps.push("saved");
+    });
+
+    expect(steps).toEqual(["saved", `delete ${BLOB_URL}`]);
   });
 
-  it("skips non-Blob URLs without calling del()", async () => {
-    await deleteBlobBestEffort(NON_BLOB_URL);
+  it("keeps the old file and propagates the error when saving fails", async () => {
+    await expect(
+      replaceBlob({ oldUrl: BLOB_URL, newUrl: NEW_URL }, async () => {
+        throw new Error("connection reset");
+      }),
+    ).rejects.toThrow("connection reset");
     expect(delMock).not.toHaveBeenCalled();
   });
 
-  it("succeeds silently when the delete succeeds", async () => {
-    delMock.mockResolvedValueOnce(undefined);
-    await expect(deleteBlobBestEffort(BLOB_URL)).resolves.toBeUndefined();
-    expect(console.error).not.toHaveBeenCalled();
+  it("logs a failed delete of the old file without failing the save", async () => {
+    const deleteError = new Error("blob storage down");
+    delMock.mockRejectedValueOnce(deleteError);
+    const save = vi.fn().mockResolvedValueOnce(undefined);
+
+    await expect(
+      replaceBlob({ oldUrl: BLOB_URL, newUrl: NEW_URL }, save),
+    ).resolves.toBeUndefined();
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(console.error).toHaveBeenCalledWith(
+      expect.stringContaining(BLOB_URL),
+      deleteError,
+    );
+  });
+
+  it("saves but does not delete the file when the URL is unchanged", async () => {
+    const save = vi.fn().mockResolvedValueOnce(undefined);
+    await replaceBlob({ oldUrl: BLOB_URL, newUrl: BLOB_URL }, save);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(delMock).not.toHaveBeenCalled();
+  });
+
+  it("leaves an old file not hosted on Vercel Blob alone", async () => {
+    const save = vi.fn().mockResolvedValueOnce(undefined);
+    await replaceBlob({ oldUrl: NON_BLOB_URL, newUrl: NEW_URL }, save);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(delMock).not.toHaveBeenCalled();
+  });
+
+  it("only saves when there is no old file", async () => {
+    const save = vi.fn().mockResolvedValueOnce(undefined);
+    await replaceBlob({ oldUrl: null, newUrl: NEW_URL }, save);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(delMock).not.toHaveBeenCalled();
   });
 });
 

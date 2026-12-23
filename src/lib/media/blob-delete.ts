@@ -22,9 +22,8 @@ export function isVercelBlobUrl(url: string): boolean {
  * propagate to the caller.
  *
  * This is the strict primitive: use it directly when a failed blob delete
- * should abort the operation (see `deleteBlobAndRecord`). For replace flows
- * where a failed delete of the OLD image must never block saving the NEW
- * one, use `deleteBlobBestEffort` instead.
+ * should abort the operation (see `deleteBlobAndRecord`). To swap the file
+ * behind an existing record, use `replaceBlob` instead.
  */
 export async function deleteBlob(url: string): Promise<void> {
   if (!isVercelBlobUrl(url)) return;
@@ -32,16 +31,26 @@ export async function deleteBlob(url: string): Promise<void> {
 }
 
 /**
- * Best-effort variant of `deleteBlob` for replace flows: swallows (and
- * logs) any failure instead of throwing, so a Blob-storage hiccup while
- * cleaning up the OLD image never blocks persisting the NEW one. The stale
- * blob is simply leaked in that case rather than the whole save failing.
+ * Replace-the-file contract, shared by flows that swap the file behind an
+ * existing record (POI image, document, hero image).
+ *
+ * `saveNewUrl` runs first; the old file is deleted only once it succeeds. If
+ * it throws, the error propagates and the record still points at a file that
+ * exists. A failed delete is logged rather than thrown: the new file is
+ * already saved, so the worst outcome is a leaked old one.
  */
-export async function deleteBlobBestEffort(url: string): Promise<void> {
+export async function replaceBlob(
+  { oldUrl, newUrl }: { oldUrl: string | null | undefined; newUrl: string },
+  saveNewUrl: () => Promise<void>,
+): Promise<void> {
+  await saveNewUrl();
+
+  if (!oldUrl || oldUrl === newUrl) return;
+
   try {
-    await deleteBlob(url);
+    await deleteBlob(oldUrl);
   } catch (error) {
-    console.error(`Failed to delete replaced Blob image at ${url}`, error);
+    console.error(`Failed to delete replaced Blob file at ${oldUrl}`, error);
   }
 }
 
