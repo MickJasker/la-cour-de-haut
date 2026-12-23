@@ -1,0 +1,1009 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`guest email: balance received, with security deposit > renders in de 1`] = `
+"Zahlung erhalten — Ihre Buchung ist vollständig
+
+      <h2>Liebe(r) Anna Schmidt,</h2>
+      <p>Wir haben Ihre vollständige Zahlung erhalten. Ihre Buchung bei <strong>La Cour de Haut</strong> ist nun vollständig abgeschlossen.</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Anreise</th><td>1. September 2027</td></tr>
+        <tr><th align="left">Abreise</th><td>8. September 2027</td></tr>
+        <tr><th align="left">Insgesamt erhalten</th><td><strong>2.310,60 €</strong> <em>— davon 200,00 € Kaution (nach Ihrem Aufenthalt zurückerstattet)</em></td></tr>
+      </table>
+      <p>Wir freuen uns auf Sie am 1. September 2027!</p>
+      <p>Mit freundlichen Grüßen,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: balance received, with security deposit > renders in en 1`] = `
+"Payment received — your booking is all set
+
+      <h2>Dear Anna Schmidt,</h2>
+      <p>We've received your full payment. Your booking at <strong>La Cour de Haut</strong> is now completely settled.</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Check-in</th><td>1 September 2027</td></tr>
+        <tr><th align="left">Check-out</th><td>8 September 2027</td></tr>
+        <tr><th align="left">Total received</th><td><strong>€2,310.60</strong> <em>— of which €200.00 is a refundable security deposit (returned after your stay)</em></td></tr>
+      </table>
+      <p>See you on 1 September 2027!</p>
+      <p>Kind regards,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: balance received, with security deposit > renders in fr 1`] = `
+"Paiement reçu — votre réservation est complète
+
+      <h2>Cher(e) Anna Schmidt,</h2>
+      <p>Nous avons bien reçu votre paiement intégral. Votre réservation à <strong>La Cour de Haut</strong> est désormais complète.</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Arrivée</th><td>1 septembre 2027</td></tr>
+        <tr><th align="left">Départ</th><td>8 septembre 2027</td></tr>
+        <tr><th align="left">Total reçu</th><td><strong>2 310,60 €</strong> <em>— dont 200,00 € de caution (restituée après votre séjour)</em></td></tr>
+      </table>
+      <p>À bientôt, le 1 septembre 2027 !</p>
+      <p>Cordialement,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: balance received, with security deposit > renders in nl 1`] = `
+"Betaling ontvangen — uw boeking is compleet
+
+      <h2>Beste Anna Schmidt,</h2>
+      <p>Wij hebben uw volledige betaling ontvangen. Uw boeking bij <strong>La Cour de Haut</strong> is nu helemaal in orde.</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Aankomst</th><td>1 september 2027</td></tr>
+        <tr><th align="left">Vertrek</th><td>8 september 2027</td></tr>
+        <tr><th align="left">Totaal ontvangen</th><td><strong>€ 2.310,60</strong> <em>— waarvan € 200,00 borg (na het verblijf terugbetaald)</em></td></tr>
+      </table>
+      <p>Tot ziens op 1 september 2027!</p>
+      <p>Met vriendelijke groeten,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: balance received, without security deposit > renders in de 1`] = `
+"Zahlung erhalten — Ihre Buchung ist vollständig
+
+      <h2>Liebe(r) Anna Schmidt,</h2>
+      <p>Wir haben Ihre vollständige Zahlung erhalten. Ihre Buchung bei <strong>La Cour de Haut</strong> ist nun vollständig abgeschlossen.</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Anreise</th><td>1. September 2027</td></tr>
+        <tr><th align="left">Abreise</th><td>8. September 2027</td></tr>
+        <tr><th align="left">Insgesamt erhalten</th><td><strong>2.234,00 €</strong></td></tr>
+      </table>
+      <p>Wir freuen uns auf Sie am 1. September 2027!</p>
+      <p>Mit freundlichen Grüßen,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: balance received, without security deposit > renders in en 1`] = `
+"Payment received — your booking is all set
+
+      <h2>Dear Anna Schmidt,</h2>
+      <p>We've received your full payment. Your booking at <strong>La Cour de Haut</strong> is now completely settled.</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Check-in</th><td>1 September 2027</td></tr>
+        <tr><th align="left">Check-out</th><td>8 September 2027</td></tr>
+        <tr><th align="left">Total received</th><td><strong>€2,234.00</strong></td></tr>
+      </table>
+      <p>See you on 1 September 2027!</p>
+      <p>Kind regards,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: balance received, without security deposit > renders in fr 1`] = `
+"Paiement reçu — votre réservation est complète
+
+      <h2>Cher(e) Anna Schmidt,</h2>
+      <p>Nous avons bien reçu votre paiement intégral. Votre réservation à <strong>La Cour de Haut</strong> est désormais complète.</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Arrivée</th><td>1 septembre 2027</td></tr>
+        <tr><th align="left">Départ</th><td>8 septembre 2027</td></tr>
+        <tr><th align="left">Total reçu</th><td><strong>2 234,00 €</strong></td></tr>
+      </table>
+      <p>À bientôt, le 1 septembre 2027 !</p>
+      <p>Cordialement,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: balance received, without security deposit > renders in nl 1`] = `
+"Betaling ontvangen — uw boeking is compleet
+
+      <h2>Beste Anna Schmidt,</h2>
+      <p>Wij hebben uw volledige betaling ontvangen. Uw boeking bij <strong>La Cour de Haut</strong> is nu helemaal in orde.</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Aankomst</th><td>1 september 2027</td></tr>
+        <tr><th align="left">Vertrek</th><td>8 september 2027</td></tr>
+        <tr><th align="left">Totaal ontvangen</th><td><strong>€ 2.234,00</strong></td></tr>
+      </table>
+      <p>Tot ziens op 1 september 2027!</p>
+      <p>Met vriendelijke groeten,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: bank transfer, collapsed, with security deposit > renders in de 1`] = `
+"Ihre Reservierung bei La Cour de Haut
+
+      <h2>Liebe(r) Anna Schmidt,</h2>
+      <p>Vielen Dank für Ihre Buchung bei <strong>La Cour de Haut</strong>. Wir haben die folgenden Daten für Sie reserviert:</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Anreise</th><td>1. September 2027</td></tr>
+        <tr><th align="left">Abreise</th><td>8. September 2027</td></tr>
+        <tr><th align="left">Gäste</th><td>2</td></tr>
+        <tr><th align="left">Gesamtnächte</th><td>7</td></tr>
+        <tr><th align="left">10% Langzeitrabatt (7+ Nächte)</th><td>−123,40 €</td></tr>
+        <tr><th align="left">Gesamtpreis</th><td>2.110,60 €</td></tr>
+      </table>
+      
+      <p>Bitte überweisen Sie den untenstehenden Betrag auf das untenstehende Konto unter Angabe des genannten Verwendungszwecks:</p>
+      
+      <h3 style="margin-bottom:4px">Vollständige Zahlung (inkl. Kaution)</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Betrag</th><td><strong>2.310,60 €</strong> <em>— davon 200,00 € Kaution (nach Ihrem Aufenthalt zurückerstattet)</em></td></tr>
+        <tr><th align="left">Zu zahlen bis</th><td><strong>28. August 2027</strong></td></tr>
+        <tr><th align="left">Kontoinhaber</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Bank</th><td>Test Bank</td></tr>
+        <tr><th align="left">Verwendungszweck</th><td>Anna Schmidt - 2027-09-01</td></tr>
+      </table>
+      <p>Wenn die Anzahlung nicht vor dem Fälligkeitsdatum eingeht, wird die Reservierung automatisch storniert.</p>
+      <p>Für Ihre Reservierung gelten unsere <a href="https://lacourdehaut.fr/de/terms">Allgemeinen Geschäftsbedingungen</a>.</p>
+      <p>Mit freundlichen Grüßen,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: bank transfer, collapsed, with security deposit > renders in en 1`] = `
+"Your reservation at La Cour de Haut
+
+      <h2>Dear Anna Schmidt,</h2>
+      <p>Thank you for your booking at <strong>La Cour de Haut</strong>. We have reserved the following dates for you:</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Check-in</th><td>1 September 2027</td></tr>
+        <tr><th align="left">Check-out</th><td>8 September 2027</td></tr>
+        <tr><th align="left">Guests</th><td>2</td></tr>
+        <tr><th align="left">Total nights</th><td>7</td></tr>
+        <tr><th align="left">10% long-stay discount (7+ nights)</th><td>−€123.40</td></tr>
+        <tr><th align="left">Total price</th><td>€2,110.60</td></tr>
+      </table>
+      
+      <p>Please transfer the amount below to the account below, quoting the reference shown:</p>
+      
+      <h3 style="margin-bottom:4px">Full payment (incl. security deposit)</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Amount</th><td><strong>€2,310.60</strong> <em>— of which €200.00 is a refundable security deposit (returned after your stay)</em></td></tr>
+        <tr><th align="left">Due by</th><td><strong>28 August 2027</strong></td></tr>
+        <tr><th align="left">Account holder</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Bank</th><td>Test Bank</td></tr>
+        <tr><th align="left">Reference</th><td>Anna Schmidt - 2027-09-01</td></tr>
+      </table>
+      <p>If we do not receive the deposit before the due date, your reservation will be released automatically.</p>
+      <p>Your reservation is subject to our <a href="https://lacourdehaut.fr/en/terms">terms and conditions</a>.</p>
+      <p>Kind regards,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: bank transfer, collapsed, with security deposit > renders in fr 1`] = `
+"Votre réservation à La Cour de Haut
+
+      <h2>Cher(e) Anna Schmidt,</h2>
+      <p>Merci pour votre réservation à <strong>La Cour de Haut</strong>. Nous avons réservé les dates suivantes pour vous :</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Arrivée</th><td>1 septembre 2027</td></tr>
+        <tr><th align="left">Départ</th><td>8 septembre 2027</td></tr>
+        <tr><th align="left">Voyageurs</th><td>2</td></tr>
+        <tr><th align="left">Nombre de nuits</th><td>7</td></tr>
+        <tr><th align="left">Réduction long séjour 10% (7+ nuits)</th><td>−123,40 €</td></tr>
+        <tr><th align="left">Prix total</th><td>2 110,60 €</td></tr>
+      </table>
+      
+      <p>Veuillez virer le montant ci-dessous sur le compte ci-dessous, en indiquant la référence indiquée :</p>
+      
+      <h3 style="margin-bottom:4px">Paiement intégral (caution incluse)</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Montant</th><td><strong>2 310,60 €</strong> <em>— dont 200,00 € de caution (restituée après votre séjour)</em></td></tr>
+        <tr><th align="left">À régler avant le</th><td><strong>28 août 2027</strong></td></tr>
+        <tr><th align="left">Titulaire du compte</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Banque</th><td>Test Bank</td></tr>
+        <tr><th align="left">Référence</th><td>Anna Schmidt - 2027-09-01</td></tr>
+      </table>
+      <p>Si nous ne recevons pas l'acompte avant la date limite, la réservation sera automatiquement annulée.</p>
+      <p>Votre réservation est soumise à nos <a href="https://lacourdehaut.fr/fr/terms">conditions générales</a>.</p>
+      <p>Cordialement,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: bank transfer, collapsed, with security deposit > renders in nl 1`] = `
+"Uw reservering bij La Cour de Haut
+
+      <h2>Beste Anna Schmidt,</h2>
+      <p>Bedankt voor uw boeking bij <strong>La Cour de Haut</strong>. Wij hebben de volgende datums voor u gereserveerd:</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Aankomst</th><td>1 september 2027</td></tr>
+        <tr><th align="left">Vertrek</th><td>8 september 2027</td></tr>
+        <tr><th align="left">Gasten</th><td>2</td></tr>
+        <tr><th align="left">Aantal nachten</th><td>7</td></tr>
+        <tr><th align="left">10% korting (7+ nachten)</th><td>−€ 123,40</td></tr>
+        <tr><th align="left">Totale prijs</th><td>€ 2.110,60</td></tr>
+      </table>
+      
+      <p>Gelieve het onderstaande bedrag over te maken naar onderstaande rekening, met het vermelde betalingskenmerk:</p>
+      
+      <h3 style="margin-bottom:4px">Volledige betaling (incl. borg)</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Bedrag</th><td><strong>€ 2.310,60</strong> <em>— waarvan € 200,00 borg (na het verblijf terugbetaald)</em></td></tr>
+        <tr><th align="left">Te voldoen vóór</th><td><strong>28 augustus 2027</strong></td></tr>
+        <tr><th align="left">Rekeninghouder</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Bank</th><td>Test Bank</td></tr>
+        <tr><th align="left">Betalingskenmerk</th><td>Anna Schmidt - 2027-09-01</td></tr>
+      </table>
+      <p>Als wij de aanbetaling niet vóór de vervaldatum ontvangen, vervalt de reservering automatisch.</p>
+      <p>Op uw reservering zijn onze <a href="https://lacourdehaut.fr/nl/terms">algemene voorwaarden</a> van toepassing.</p>
+      <p>Met vriendelijke groeten,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: bank transfer, collapsed, without security deposit > renders in de 1`] = `
+"Ihre Reservierung bei La Cour de Haut
+
+      <h2>Liebe(r) Anna Schmidt,</h2>
+      <p>Vielen Dank für Ihre Buchung bei <strong>La Cour de Haut</strong>. Wir haben die folgenden Daten für Sie reserviert:</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Anreise</th><td>1. September 2027</td></tr>
+        <tr><th align="left">Abreise</th><td>8. September 2027</td></tr>
+        <tr><th align="left">Gäste</th><td>2</td></tr>
+        <tr><th align="left">Gesamtnächte</th><td>7</td></tr>
+        
+        <tr><th align="left">Gesamtpreis</th><td>2.234,00 €</td></tr>
+      </table>
+      
+      <p>Bitte überweisen Sie den untenstehenden Betrag auf das untenstehende Konto unter Angabe des genannten Verwendungszwecks:</p>
+      
+      <h3 style="margin-bottom:4px">Vollständige Zahlung (inkl. Kaution)</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Betrag</th><td><strong>2.234,00 €</strong></td></tr>
+        <tr><th align="left">Zu zahlen bis</th><td><strong>28. August 2027</strong></td></tr>
+        <tr><th align="left">Kontoinhaber</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Bank</th><td>Test Bank</td></tr>
+        <tr><th align="left">Verwendungszweck</th><td>Anna Schmidt - 2027-09-01</td></tr>
+      </table>
+      <p>Wenn die Anzahlung nicht vor dem Fälligkeitsdatum eingeht, wird die Reservierung automatisch storniert.</p>
+      <p>Für Ihre Reservierung gelten unsere <a href="https://lacourdehaut.fr/de/terms">Allgemeinen Geschäftsbedingungen</a>.</p>
+      <p>Mit freundlichen Grüßen,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: bank transfer, collapsed, without security deposit > renders in en 1`] = `
+"Your reservation at La Cour de Haut
+
+      <h2>Dear Anna Schmidt,</h2>
+      <p>Thank you for your booking at <strong>La Cour de Haut</strong>. We have reserved the following dates for you:</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Check-in</th><td>1 September 2027</td></tr>
+        <tr><th align="left">Check-out</th><td>8 September 2027</td></tr>
+        <tr><th align="left">Guests</th><td>2</td></tr>
+        <tr><th align="left">Total nights</th><td>7</td></tr>
+        
+        <tr><th align="left">Total price</th><td>€2,234.00</td></tr>
+      </table>
+      
+      <p>Please transfer the amount below to the account below, quoting the reference shown:</p>
+      
+      <h3 style="margin-bottom:4px">Full payment (incl. security deposit)</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Amount</th><td><strong>€2,234.00</strong></td></tr>
+        <tr><th align="left">Due by</th><td><strong>28 August 2027</strong></td></tr>
+        <tr><th align="left">Account holder</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Bank</th><td>Test Bank</td></tr>
+        <tr><th align="left">Reference</th><td>Anna Schmidt - 2027-09-01</td></tr>
+      </table>
+      <p>If we do not receive the deposit before the due date, your reservation will be released automatically.</p>
+      <p>Your reservation is subject to our <a href="https://lacourdehaut.fr/en/terms">terms and conditions</a>.</p>
+      <p>Kind regards,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: bank transfer, collapsed, without security deposit > renders in fr 1`] = `
+"Votre réservation à La Cour de Haut
+
+      <h2>Cher(e) Anna Schmidt,</h2>
+      <p>Merci pour votre réservation à <strong>La Cour de Haut</strong>. Nous avons réservé les dates suivantes pour vous :</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Arrivée</th><td>1 septembre 2027</td></tr>
+        <tr><th align="left">Départ</th><td>8 septembre 2027</td></tr>
+        <tr><th align="left">Voyageurs</th><td>2</td></tr>
+        <tr><th align="left">Nombre de nuits</th><td>7</td></tr>
+        
+        <tr><th align="left">Prix total</th><td>2 234,00 €</td></tr>
+      </table>
+      
+      <p>Veuillez virer le montant ci-dessous sur le compte ci-dessous, en indiquant la référence indiquée :</p>
+      
+      <h3 style="margin-bottom:4px">Paiement intégral (caution incluse)</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Montant</th><td><strong>2 234,00 €</strong></td></tr>
+        <tr><th align="left">À régler avant le</th><td><strong>28 août 2027</strong></td></tr>
+        <tr><th align="left">Titulaire du compte</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Banque</th><td>Test Bank</td></tr>
+        <tr><th align="left">Référence</th><td>Anna Schmidt - 2027-09-01</td></tr>
+      </table>
+      <p>Si nous ne recevons pas l'acompte avant la date limite, la réservation sera automatiquement annulée.</p>
+      <p>Votre réservation est soumise à nos <a href="https://lacourdehaut.fr/fr/terms">conditions générales</a>.</p>
+      <p>Cordialement,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: bank transfer, collapsed, without security deposit > renders in nl 1`] = `
+"Uw reservering bij La Cour de Haut
+
+      <h2>Beste Anna Schmidt,</h2>
+      <p>Bedankt voor uw boeking bij <strong>La Cour de Haut</strong>. Wij hebben de volgende datums voor u gereserveerd:</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Aankomst</th><td>1 september 2027</td></tr>
+        <tr><th align="left">Vertrek</th><td>8 september 2027</td></tr>
+        <tr><th align="left">Gasten</th><td>2</td></tr>
+        <tr><th align="left">Aantal nachten</th><td>7</td></tr>
+        
+        <tr><th align="left">Totale prijs</th><td>€ 2.234,00</td></tr>
+      </table>
+      
+      <p>Gelieve het onderstaande bedrag over te maken naar onderstaande rekening, met het vermelde betalingskenmerk:</p>
+      
+      <h3 style="margin-bottom:4px">Volledige betaling (incl. borg)</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Bedrag</th><td><strong>€ 2.234,00</strong></td></tr>
+        <tr><th align="left">Te voldoen vóór</th><td><strong>28 augustus 2027</strong></td></tr>
+        <tr><th align="left">Rekeninghouder</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Bank</th><td>Test Bank</td></tr>
+        <tr><th align="left">Betalingskenmerk</th><td>Anna Schmidt - 2027-09-01</td></tr>
+      </table>
+      <p>Als wij de aanbetaling niet vóór de vervaldatum ontvangen, vervalt de reservering automatisch.</p>
+      <p>Op uw reservering zijn onze <a href="https://lacourdehaut.fr/nl/terms">algemene voorwaarden</a> van toepassing.</p>
+      <p>Met vriendelijke groeten,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: bank transfer, two-stage, with security deposit > renders in de 1`] = `
+"Ihre Reservierung bei La Cour de Haut
+
+      <h2>Liebe(r) Anna Schmidt,</h2>
+      <p>Vielen Dank für Ihre Buchung bei <strong>La Cour de Haut</strong>. Wir haben die folgenden Daten für Sie reserviert:</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Anreise</th><td>1. September 2027</td></tr>
+        <tr><th align="left">Abreise</th><td>8. September 2027</td></tr>
+        <tr><th align="left">Gäste</th><td>2</td></tr>
+        <tr><th align="left">Gesamtnächte</th><td>7</td></tr>
+        <tr><th align="left">10% Langzeitrabatt (7+ Nächte)</th><td>−123,40 €</td></tr>
+        <tr><th align="left">Gesamtpreis</th><td>2.110,60 €</td></tr>
+      </table>
+      
+      <p>Die Zahlung erfolgt in zwei Raten. Bitte überweisen Sie jeden Betrag auf das untenstehende Konto unter Angabe des genannten Verwendungszwecks:</p>
+      
+      <h3 style="margin-bottom:4px">1. Anzahlung</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Betrag</th><td><strong>1.055,30 €</strong></td></tr>
+        <tr><th align="left">Zu zahlen bis</th><td><strong>10. August 2027</strong></td></tr>
+        <tr><th align="left">Kontoinhaber</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Bank</th><td>Test Bank</td></tr>
+        <tr><th align="left">Verwendungszweck</th><td>Anna Schmidt - 2027-09-01 - Anzahlung</td></tr>
+      </table>
+      
+      <h3 style="margin-bottom:4px">2. Restzahlung (inkl. Kaution)</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Betrag</th><td><strong>1.255,30 €</strong> <em>— davon 200,00 € Kaution (nach Ihrem Aufenthalt zurückerstattet)</em></td></tr>
+        <tr><th align="left">Zu zahlen bis</th><td><strong>25. August 2027</strong></td></tr>
+        <tr><th align="left">Kontoinhaber</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Bank</th><td>Test Bank</td></tr>
+        <tr><th align="left">Verwendungszweck</th><td>Anna Schmidt - 2027-09-01 - Restzahlung</td></tr>
+      </table>
+      <p>Wenn die Anzahlung nicht vor dem Fälligkeitsdatum eingeht, wird die Reservierung automatisch storniert.</p>
+      <p>Die Restzahlung bestätigt Ihre Reservierung; die Kaution erhalten Sie nach Ihrem Aufenthalt zurück.</p>
+      <p>Für Ihre Reservierung gelten unsere <a href="https://lacourdehaut.fr/de/terms">Allgemeinen Geschäftsbedingungen</a>.</p>
+      <p>Mit freundlichen Grüßen,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: bank transfer, two-stage, with security deposit > renders in en 1`] = `
+"Your reservation at La Cour de Haut
+
+      <h2>Dear Anna Schmidt,</h2>
+      <p>Thank you for your booking at <strong>La Cour de Haut</strong>. We have reserved the following dates for you:</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Check-in</th><td>1 September 2027</td></tr>
+        <tr><th align="left">Check-out</th><td>8 September 2027</td></tr>
+        <tr><th align="left">Guests</th><td>2</td></tr>
+        <tr><th align="left">Total nights</th><td>7</td></tr>
+        <tr><th align="left">10% long-stay discount (7+ nights)</th><td>−€123.40</td></tr>
+        <tr><th align="left">Total price</th><td>€2,110.60</td></tr>
+      </table>
+      
+      <p>Payment is made in two instalments. Please transfer each amount to the account below, quoting the reference shown:</p>
+      
+      <h3 style="margin-bottom:4px">1. Deposit</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Amount</th><td><strong>€1,055.30</strong></td></tr>
+        <tr><th align="left">Due by</th><td><strong>10 August 2027</strong></td></tr>
+        <tr><th align="left">Account holder</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Bank</th><td>Test Bank</td></tr>
+        <tr><th align="left">Reference</th><td>Anna Schmidt - 2027-09-01 - deposit</td></tr>
+      </table>
+      
+      <h3 style="margin-bottom:4px">2. Balance (incl. security deposit)</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Amount</th><td><strong>€1,255.30</strong> <em>— of which €200.00 is a refundable security deposit (returned after your stay)</em></td></tr>
+        <tr><th align="left">Due by</th><td><strong>25 August 2027</strong></td></tr>
+        <tr><th align="left">Account holder</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Bank</th><td>Test Bank</td></tr>
+        <tr><th align="left">Reference</th><td>Anna Schmidt - 2027-09-01 - balance</td></tr>
+      </table>
+      <p>If we do not receive the deposit before the due date, your reservation will be released automatically.</p>
+      <p>The balance confirms your reservation; the security deposit is returned to you after your stay.</p>
+      <p>Your reservation is subject to our <a href="https://lacourdehaut.fr/en/terms">terms and conditions</a>.</p>
+      <p>Kind regards,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: bank transfer, two-stage, with security deposit > renders in fr 1`] = `
+"Votre réservation à La Cour de Haut
+
+      <h2>Cher(e) Anna Schmidt,</h2>
+      <p>Merci pour votre réservation à <strong>La Cour de Haut</strong>. Nous avons réservé les dates suivantes pour vous :</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Arrivée</th><td>1 septembre 2027</td></tr>
+        <tr><th align="left">Départ</th><td>8 septembre 2027</td></tr>
+        <tr><th align="left">Voyageurs</th><td>2</td></tr>
+        <tr><th align="left">Nombre de nuits</th><td>7</td></tr>
+        <tr><th align="left">Réduction long séjour 10% (7+ nuits)</th><td>−123,40 €</td></tr>
+        <tr><th align="left">Prix total</th><td>2 110,60 €</td></tr>
+      </table>
+      
+      <p>Le paiement s'effectue en deux versements. Veuillez virer chaque montant sur le compte ci-dessous, en indiquant la référence indiquée :</p>
+      
+      <h3 style="margin-bottom:4px">1. Acompte</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Montant</th><td><strong>1 055,30 €</strong></td></tr>
+        <tr><th align="left">À régler avant le</th><td><strong>10 août 2027</strong></td></tr>
+        <tr><th align="left">Titulaire du compte</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Banque</th><td>Test Bank</td></tr>
+        <tr><th align="left">Référence</th><td>Anna Schmidt - 2027-09-01 - acompte</td></tr>
+      </table>
+      
+      <h3 style="margin-bottom:4px">2. Solde (caution incluse)</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Montant</th><td><strong>1 255,30 €</strong> <em>— dont 200,00 € de caution (restituée après votre séjour)</em></td></tr>
+        <tr><th align="left">À régler avant le</th><td><strong>25 août 2027</strong></td></tr>
+        <tr><th align="left">Titulaire du compte</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Banque</th><td>Test Bank</td></tr>
+        <tr><th align="left">Référence</th><td>Anna Schmidt - 2027-09-01 - solde</td></tr>
+      </table>
+      <p>Si nous ne recevons pas l'acompte avant la date limite, la réservation sera automatiquement annulée.</p>
+      <p>Le solde confirme votre réservation ; la caution vous est restituée après votre séjour.</p>
+      <p>Votre réservation est soumise à nos <a href="https://lacourdehaut.fr/fr/terms">conditions générales</a>.</p>
+      <p>Cordialement,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: bank transfer, two-stage, with security deposit > renders in nl 1`] = `
+"Uw reservering bij La Cour de Haut
+
+      <h2>Beste Anna Schmidt,</h2>
+      <p>Bedankt voor uw boeking bij <strong>La Cour de Haut</strong>. Wij hebben de volgende datums voor u gereserveerd:</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Aankomst</th><td>1 september 2027</td></tr>
+        <tr><th align="left">Vertrek</th><td>8 september 2027</td></tr>
+        <tr><th align="left">Gasten</th><td>2</td></tr>
+        <tr><th align="left">Aantal nachten</th><td>7</td></tr>
+        <tr><th align="left">10% korting (7+ nachten)</th><td>−€ 123,40</td></tr>
+        <tr><th align="left">Totale prijs</th><td>€ 2.110,60</td></tr>
+      </table>
+      
+      <p>De betaling verloopt in twee termijnen. Gelieve elk bedrag over te maken naar onderstaande rekening, met het vermelde betalingskenmerk:</p>
+      
+      <h3 style="margin-bottom:4px">1. Aanbetaling</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Bedrag</th><td><strong>€ 1.055,30</strong></td></tr>
+        <tr><th align="left">Te voldoen vóór</th><td><strong>10 augustus 2027</strong></td></tr>
+        <tr><th align="left">Rekeninghouder</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Bank</th><td>Test Bank</td></tr>
+        <tr><th align="left">Betalingskenmerk</th><td>Anna Schmidt - 2027-09-01 - aanbetaling</td></tr>
+      </table>
+      
+      <h3 style="margin-bottom:4px">2. Restbetaling (incl. borg)</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Bedrag</th><td><strong>€ 1.255,30</strong> <em>— waarvan € 200,00 borg (na het verblijf terugbetaald)</em></td></tr>
+        <tr><th align="left">Te voldoen vóór</th><td><strong>25 augustus 2027</strong></td></tr>
+        <tr><th align="left">Rekeninghouder</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Bank</th><td>Test Bank</td></tr>
+        <tr><th align="left">Betalingskenmerk</th><td>Anna Schmidt - 2027-09-01 - restbetaling</td></tr>
+      </table>
+      <p>Als wij de aanbetaling niet vóór de vervaldatum ontvangen, vervalt de reservering automatisch.</p>
+      <p>De restbetaling maakt uw reservering definitief; de borg ontvangt u na afloop van uw verblijf terug.</p>
+      <p>Op uw reservering zijn onze <a href="https://lacourdehaut.fr/nl/terms">algemene voorwaarden</a> van toepassing.</p>
+      <p>Met vriendelijke groeten,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: bank transfer, two-stage, without security deposit > renders in de 1`] = `
+"Ihre Reservierung bei La Cour de Haut
+
+      <h2>Liebe(r) Anna Schmidt,</h2>
+      <p>Vielen Dank für Ihre Buchung bei <strong>La Cour de Haut</strong>. Wir haben die folgenden Daten für Sie reserviert:</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Anreise</th><td>1. September 2027</td></tr>
+        <tr><th align="left">Abreise</th><td>8. September 2027</td></tr>
+        <tr><th align="left">Gäste</th><td>2</td></tr>
+        <tr><th align="left">Gesamtnächte</th><td>7</td></tr>
+        
+        <tr><th align="left">Gesamtpreis</th><td>2.234,00 €</td></tr>
+      </table>
+      
+      <p>Die Zahlung erfolgt in zwei Raten. Bitte überweisen Sie jeden Betrag auf das untenstehende Konto unter Angabe des genannten Verwendungszwecks:</p>
+      
+      <h3 style="margin-bottom:4px">1. Anzahlung</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Betrag</th><td><strong>1.117,00 €</strong></td></tr>
+        <tr><th align="left">Zu zahlen bis</th><td><strong>10. August 2027</strong></td></tr>
+        <tr><th align="left">Kontoinhaber</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Bank</th><td>Test Bank</td></tr>
+        <tr><th align="left">Verwendungszweck</th><td>Anna Schmidt - 2027-09-01 - Anzahlung</td></tr>
+      </table>
+      
+      <h3 style="margin-bottom:4px">2. Restzahlung (inkl. Kaution)</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Betrag</th><td><strong>1.117,00 €</strong></td></tr>
+        <tr><th align="left">Zu zahlen bis</th><td><strong>25. August 2027</strong></td></tr>
+        <tr><th align="left">Kontoinhaber</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Bank</th><td>Test Bank</td></tr>
+        <tr><th align="left">Verwendungszweck</th><td>Anna Schmidt - 2027-09-01 - Restzahlung</td></tr>
+      </table>
+      <p>Wenn die Anzahlung nicht vor dem Fälligkeitsdatum eingeht, wird die Reservierung automatisch storniert.</p>
+      <p>Die Restzahlung bestätigt Ihre Reservierung; die Kaution erhalten Sie nach Ihrem Aufenthalt zurück.</p>
+      <p>Für Ihre Reservierung gelten unsere <a href="https://lacourdehaut.fr/de/terms">Allgemeinen Geschäftsbedingungen</a>.</p>
+      <p>Mit freundlichen Grüßen,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: bank transfer, two-stage, without security deposit > renders in en 1`] = `
+"Your reservation at La Cour de Haut
+
+      <h2>Dear Anna Schmidt,</h2>
+      <p>Thank you for your booking at <strong>La Cour de Haut</strong>. We have reserved the following dates for you:</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Check-in</th><td>1 September 2027</td></tr>
+        <tr><th align="left">Check-out</th><td>8 September 2027</td></tr>
+        <tr><th align="left">Guests</th><td>2</td></tr>
+        <tr><th align="left">Total nights</th><td>7</td></tr>
+        
+        <tr><th align="left">Total price</th><td>€2,234.00</td></tr>
+      </table>
+      
+      <p>Payment is made in two instalments. Please transfer each amount to the account below, quoting the reference shown:</p>
+      
+      <h3 style="margin-bottom:4px">1. Deposit</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Amount</th><td><strong>€1,117.00</strong></td></tr>
+        <tr><th align="left">Due by</th><td><strong>10 August 2027</strong></td></tr>
+        <tr><th align="left">Account holder</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Bank</th><td>Test Bank</td></tr>
+        <tr><th align="left">Reference</th><td>Anna Schmidt - 2027-09-01 - deposit</td></tr>
+      </table>
+      
+      <h3 style="margin-bottom:4px">2. Balance (incl. security deposit)</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Amount</th><td><strong>€1,117.00</strong></td></tr>
+        <tr><th align="left">Due by</th><td><strong>25 August 2027</strong></td></tr>
+        <tr><th align="left">Account holder</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Bank</th><td>Test Bank</td></tr>
+        <tr><th align="left">Reference</th><td>Anna Schmidt - 2027-09-01 - balance</td></tr>
+      </table>
+      <p>If we do not receive the deposit before the due date, your reservation will be released automatically.</p>
+      <p>The balance confirms your reservation; the security deposit is returned to you after your stay.</p>
+      <p>Your reservation is subject to our <a href="https://lacourdehaut.fr/en/terms">terms and conditions</a>.</p>
+      <p>Kind regards,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: bank transfer, two-stage, without security deposit > renders in fr 1`] = `
+"Votre réservation à La Cour de Haut
+
+      <h2>Cher(e) Anna Schmidt,</h2>
+      <p>Merci pour votre réservation à <strong>La Cour de Haut</strong>. Nous avons réservé les dates suivantes pour vous :</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Arrivée</th><td>1 septembre 2027</td></tr>
+        <tr><th align="left">Départ</th><td>8 septembre 2027</td></tr>
+        <tr><th align="left">Voyageurs</th><td>2</td></tr>
+        <tr><th align="left">Nombre de nuits</th><td>7</td></tr>
+        
+        <tr><th align="left">Prix total</th><td>2 234,00 €</td></tr>
+      </table>
+      
+      <p>Le paiement s'effectue en deux versements. Veuillez virer chaque montant sur le compte ci-dessous, en indiquant la référence indiquée :</p>
+      
+      <h3 style="margin-bottom:4px">1. Acompte</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Montant</th><td><strong>1 117,00 €</strong></td></tr>
+        <tr><th align="left">À régler avant le</th><td><strong>10 août 2027</strong></td></tr>
+        <tr><th align="left">Titulaire du compte</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Banque</th><td>Test Bank</td></tr>
+        <tr><th align="left">Référence</th><td>Anna Schmidt - 2027-09-01 - acompte</td></tr>
+      </table>
+      
+      <h3 style="margin-bottom:4px">2. Solde (caution incluse)</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Montant</th><td><strong>1 117,00 €</strong></td></tr>
+        <tr><th align="left">À régler avant le</th><td><strong>25 août 2027</strong></td></tr>
+        <tr><th align="left">Titulaire du compte</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Banque</th><td>Test Bank</td></tr>
+        <tr><th align="left">Référence</th><td>Anna Schmidt - 2027-09-01 - solde</td></tr>
+      </table>
+      <p>Si nous ne recevons pas l'acompte avant la date limite, la réservation sera automatiquement annulée.</p>
+      <p>Le solde confirme votre réservation ; la caution vous est restituée après votre séjour.</p>
+      <p>Votre réservation est soumise à nos <a href="https://lacourdehaut.fr/fr/terms">conditions générales</a>.</p>
+      <p>Cordialement,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: bank transfer, two-stage, without security deposit > renders in nl 1`] = `
+"Uw reservering bij La Cour de Haut
+
+      <h2>Beste Anna Schmidt,</h2>
+      <p>Bedankt voor uw boeking bij <strong>La Cour de Haut</strong>. Wij hebben de volgende datums voor u gereserveerd:</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Aankomst</th><td>1 september 2027</td></tr>
+        <tr><th align="left">Vertrek</th><td>8 september 2027</td></tr>
+        <tr><th align="left">Gasten</th><td>2</td></tr>
+        <tr><th align="left">Aantal nachten</th><td>7</td></tr>
+        
+        <tr><th align="left">Totale prijs</th><td>€ 2.234,00</td></tr>
+      </table>
+      
+      <p>De betaling verloopt in twee termijnen. Gelieve elk bedrag over te maken naar onderstaande rekening, met het vermelde betalingskenmerk:</p>
+      
+      <h3 style="margin-bottom:4px">1. Aanbetaling</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Bedrag</th><td><strong>€ 1.117,00</strong></td></tr>
+        <tr><th align="left">Te voldoen vóór</th><td><strong>10 augustus 2027</strong></td></tr>
+        <tr><th align="left">Rekeninghouder</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Bank</th><td>Test Bank</td></tr>
+        <tr><th align="left">Betalingskenmerk</th><td>Anna Schmidt - 2027-09-01 - aanbetaling</td></tr>
+      </table>
+      
+      <h3 style="margin-bottom:4px">2. Restbetaling (incl. borg)</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Bedrag</th><td><strong>€ 1.117,00</strong></td></tr>
+        <tr><th align="left">Te voldoen vóór</th><td><strong>25 augustus 2027</strong></td></tr>
+        <tr><th align="left">Rekeninghouder</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Bank</th><td>Test Bank</td></tr>
+        <tr><th align="left">Betalingskenmerk</th><td>Anna Schmidt - 2027-09-01 - restbetaling</td></tr>
+      </table>
+      <p>Als wij de aanbetaling niet vóór de vervaldatum ontvangen, vervalt de reservering automatisch.</p>
+      <p>De restbetaling maakt uw reservering definitief; de borg ontvangt u na afloop van uw verblijf terug.</p>
+      <p>Op uw reservering zijn onze <a href="https://lacourdehaut.fr/nl/terms">algemene voorwaarden</a> van toepassing.</p>
+      <p>Met vriendelijke groeten,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: cancellation > renders in de 1`] = `
+"Ihre Buchung bei La Cour de Haut wurde storniert
+
+      <h2>Liebe(r) Anna Schmidt,</h2>
+      <p>Hiermit bestätigen wir, dass Ihre Buchung bei <strong>La Cour de Haut</strong> storniert wurde. Die folgenden Daten wurden wieder freigegeben:</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Anreise</th><td>1. September 2027</td></tr>
+        <tr><th align="left">Abreise</th><td>8. September 2027</td></tr>
+      </table>
+      <p>Mit freundlichen Grüßen,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: cancellation > renders in en 1`] = `
+"Your booking at La Cour de Haut has been cancelled
+
+      <h2>Dear Anna Schmidt,</h2>
+      <p>This confirms that your booking at <strong>La Cour de Haut</strong> has been cancelled. The dates below have been released:</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Check-in</th><td>1 September 2027</td></tr>
+        <tr><th align="left">Check-out</th><td>8 September 2027</td></tr>
+      </table>
+      <p>Kind regards,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: cancellation > renders in fr 1`] = `
+"Votre réservation à La Cour de Haut a été annulée
+
+      <h2>Cher(e) Anna Schmidt,</h2>
+      <p>Nous vous confirmons que votre réservation à <strong>La Cour de Haut</strong> a été annulée. Les dates suivantes ont été libérées :</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Arrivée</th><td>1 septembre 2027</td></tr>
+        <tr><th align="left">Départ</th><td>8 septembre 2027</td></tr>
+      </table>
+      <p>Cordialement,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: cancellation > renders in nl 1`] = `
+"Uw boeking bij La Cour de Haut is geannuleerd
+
+      <h2>Beste Anna Schmidt,</h2>
+      <p>Wij bevestigen dat uw boeking bij <strong>La Cour de Haut</strong> is geannuleerd. Onderstaande datums zijn weer vrijgegeven:</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Aankomst</th><td>1 september 2027</td></tr>
+        <tr><th align="left">Vertrek</th><td>8 september 2027</td></tr>
+      </table>
+      <p>Met vriendelijke groeten,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: decline > renders in de 1`] = `
+"Ihre Anfrage bei La Cour de Haut — Termine nicht verfügbar
+
+      <h2>Liebe(r) Anna Schmidt,</h2>
+      <p>Vielen Dank für Ihre Anfrage bei <strong>La Cour de Haut</strong>. Leider sind wir für die folgenden Daten nicht verfügbar:</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Anreise</th><td>1. September 2027</td></tr>
+        <tr><th align="left">Abreise</th><td>8. September 2027</td></tr>
+      </table>
+      <p>Mit freundlichen Grüßen,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: decline > renders in en 1`] = `
+"Your request at La Cour de Haut — dates not available
+
+      <h2>Dear Anna Schmidt,</h2>
+      <p>Thank you for your request at <strong>La Cour de Haut</strong>. Unfortunately, we are not available for the following dates:</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Check-in</th><td>1 September 2027</td></tr>
+        <tr><th align="left">Check-out</th><td>8 September 2027</td></tr>
+      </table>
+      <p>Kind regards,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: decline > renders in fr 1`] = `
+"Votre demande à La Cour de Haut — dates non disponibles
+
+      <h2>Cher(e) Anna Schmidt,</h2>
+      <p>Merci pour votre demande à <strong>La Cour de Haut</strong>. Malheureusement, nous ne sommes pas disponibles aux dates suivantes :</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Arrivée</th><td>1 septembre 2027</td></tr>
+        <tr><th align="left">Départ</th><td>8 septembre 2027</td></tr>
+      </table>
+      <p>Cordialement,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: decline > renders in nl 1`] = `
+"Uw aanvraag bij La Cour de Haut — datums niet beschikbaar
+
+      <h2>Beste Anna Schmidt,</h2>
+      <p>Bedankt voor uw aanvraag bij <strong>La Cour de Haut</strong>. Helaas zijn onderstaande datums niet beschikbaar:</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Aankomst</th><td>1 september 2027</td></tr>
+        <tr><th align="left">Vertrek</th><td>8 september 2027</td></tr>
+      </table>
+      <p>Met vriendelijke groeten,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: deposit received, with security deposit > renders in de 1`] = `
+"Anzahlung erhalten — Ihre Reservierung bei La Cour de Haut
+
+      <h2>Liebe(r) Anna Schmidt,</h2>
+      <p>Wir haben Ihre Anzahlung erhalten. Ihre Daten bei <strong>La Cour de Haut</strong> sind nun gesichert:</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Anreise</th><td>1. September 2027</td></tr>
+        <tr><th align="left">Abreise</th><td>8. September 2027</td></tr>
+      </table>
+      
+      <h3 style="margin-bottom:4px">Restzahlung (inkl. Kaution)</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Betrag</th><td><strong>1.255,30 €</strong> <em>— davon 200,00 € Kaution (nach Ihrem Aufenthalt zurückerstattet)</em></td></tr>
+        <tr><th align="left">Zu zahlen bis</th><td><strong>25. August 2027</strong></td></tr>
+        <tr><th align="left">Kontoinhaber</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Bank</th><td>Test Bank</td></tr>
+        <tr><th align="left">Verwendungszweck</th><td>Anna Schmidt - 2027-09-01 - Restzahlung</td></tr>
+      </table>
+      <p>Bitte überweisen Sie die Restzahlung auf das untenstehende Konto unter Angabe des genannten Verwendungszwecks — Sie können dies direkt anhand dieser E-Mail erledigen.</p>
+      <p>Für Ihre Reservierung gelten unsere <a href="https://lacourdehaut.fr/de/terms">Allgemeinen Geschäftsbedingungen</a>.</p>
+      <p>Mit freundlichen Grüßen,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: deposit received, with security deposit > renders in en 1`] = `
+"Deposit received — your stay at La Cour de Haut
+
+      <h2>Dear Anna Schmidt,</h2>
+      <p>We've received your deposit. Your dates at <strong>La Cour de Haut</strong> are now secured:</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Check-in</th><td>1 September 2027</td></tr>
+        <tr><th align="left">Check-out</th><td>8 September 2027</td></tr>
+      </table>
+      
+      <h3 style="margin-bottom:4px">Balance (incl. security deposit)</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Amount</th><td><strong>€1,255.30</strong> <em>— of which €200.00 is a refundable security deposit (returned after your stay)</em></td></tr>
+        <tr><th align="left">Due by</th><td><strong>25 August 2027</strong></td></tr>
+        <tr><th align="left">Account holder</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Bank</th><td>Test Bank</td></tr>
+        <tr><th align="left">Reference</th><td>Anna Schmidt - 2027-09-01 - balance</td></tr>
+      </table>
+      <p>Please transfer the balance to the account below, quoting the reference shown, so you can settle it straight from this email.</p>
+      <p>Your reservation is subject to our <a href="https://lacourdehaut.fr/en/terms">terms and conditions</a>.</p>
+      <p>Kind regards,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: deposit received, with security deposit > renders in fr 1`] = `
+"Acompte reçu — votre séjour à La Cour de Haut
+
+      <h2>Cher(e) Anna Schmidt,</h2>
+      <p>Nous avons bien reçu votre acompte. Vos dates à <strong>La Cour de Haut</strong> sont désormais confirmées :</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Arrivée</th><td>1 septembre 2027</td></tr>
+        <tr><th align="left">Départ</th><td>8 septembre 2027</td></tr>
+      </table>
+      
+      <h3 style="margin-bottom:4px">Solde (caution incluse)</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Montant</th><td><strong>1 255,30 €</strong> <em>— dont 200,00 € de caution (restituée après votre séjour)</em></td></tr>
+        <tr><th align="left">À régler avant le</th><td><strong>25 août 2027</strong></td></tr>
+        <tr><th align="left">Titulaire du compte</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Banque</th><td>Test Bank</td></tr>
+        <tr><th align="left">Référence</th><td>Anna Schmidt - 2027-09-01 - solde</td></tr>
+      </table>
+      <p>Veuillez virer le solde sur le compte ci-dessous, en indiquant la référence indiquée, afin de le régler directement depuis cet e-mail.</p>
+      <p>Votre réservation est soumise à nos <a href="https://lacourdehaut.fr/fr/terms">conditions générales</a>.</p>
+      <p>Cordialement,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: deposit received, with security deposit > renders in nl 1`] = `
+"Aanbetaling ontvangen — uw boeking bij La Cour de Haut
+
+      <h2>Beste Anna Schmidt,</h2>
+      <p>Wij hebben uw aanbetaling ontvangen. Uw datums bij <strong>La Cour de Haut</strong> zijn hiermee definitief gereserveerd:</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Aankomst</th><td>1 september 2027</td></tr>
+        <tr><th align="left">Vertrek</th><td>8 september 2027</td></tr>
+      </table>
+      
+      <h3 style="margin-bottom:4px">Restbetaling (incl. borg)</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Bedrag</th><td><strong>€ 1.255,30</strong> <em>— waarvan € 200,00 borg (na het verblijf terugbetaald)</em></td></tr>
+        <tr><th align="left">Te voldoen vóór</th><td><strong>25 augustus 2027</strong></td></tr>
+        <tr><th align="left">Rekeninghouder</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Bank</th><td>Test Bank</td></tr>
+        <tr><th align="left">Betalingskenmerk</th><td>Anna Schmidt - 2027-09-01 - restbetaling</td></tr>
+      </table>
+      <p>Gelieve de restbetaling over te maken naar onderstaande rekening, met het vermelde betalingskenmerk, zodat u dit ook vanuit deze e-mail kunt regelen.</p>
+      <p>Op uw reservering zijn onze <a href="https://lacourdehaut.fr/nl/terms">algemene voorwaarden</a> van toepassing.</p>
+      <p>Met vriendelijke groeten,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: deposit received, without security deposit > renders in de 1`] = `
+"Anzahlung erhalten — Ihre Reservierung bei La Cour de Haut
+
+      <h2>Liebe(r) Anna Schmidt,</h2>
+      <p>Wir haben Ihre Anzahlung erhalten. Ihre Daten bei <strong>La Cour de Haut</strong> sind nun gesichert:</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Anreise</th><td>1. September 2027</td></tr>
+        <tr><th align="left">Abreise</th><td>8. September 2027</td></tr>
+      </table>
+      
+      <h3 style="margin-bottom:4px">Restzahlung (inkl. Kaution)</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Betrag</th><td><strong>1.117,00 €</strong></td></tr>
+        <tr><th align="left">Zu zahlen bis</th><td><strong>25. August 2027</strong></td></tr>
+        <tr><th align="left">Kontoinhaber</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Bank</th><td>Test Bank</td></tr>
+        <tr><th align="left">Verwendungszweck</th><td>Anna Schmidt - 2027-09-01 - Restzahlung</td></tr>
+      </table>
+      <p>Bitte überweisen Sie die Restzahlung auf das untenstehende Konto unter Angabe des genannten Verwendungszwecks — Sie können dies direkt anhand dieser E-Mail erledigen.</p>
+      <p>Für Ihre Reservierung gelten unsere <a href="https://lacourdehaut.fr/de/terms">Allgemeinen Geschäftsbedingungen</a>.</p>
+      <p>Mit freundlichen Grüßen,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: deposit received, without security deposit > renders in en 1`] = `
+"Deposit received — your stay at La Cour de Haut
+
+      <h2>Dear Anna Schmidt,</h2>
+      <p>We've received your deposit. Your dates at <strong>La Cour de Haut</strong> are now secured:</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Check-in</th><td>1 September 2027</td></tr>
+        <tr><th align="left">Check-out</th><td>8 September 2027</td></tr>
+      </table>
+      
+      <h3 style="margin-bottom:4px">Balance (incl. security deposit)</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Amount</th><td><strong>€1,117.00</strong></td></tr>
+        <tr><th align="left">Due by</th><td><strong>25 August 2027</strong></td></tr>
+        <tr><th align="left">Account holder</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Bank</th><td>Test Bank</td></tr>
+        <tr><th align="left">Reference</th><td>Anna Schmidt - 2027-09-01 - balance</td></tr>
+      </table>
+      <p>Please transfer the balance to the account below, quoting the reference shown, so you can settle it straight from this email.</p>
+      <p>Your reservation is subject to our <a href="https://lacourdehaut.fr/en/terms">terms and conditions</a>.</p>
+      <p>Kind regards,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: deposit received, without security deposit > renders in fr 1`] = `
+"Acompte reçu — votre séjour à La Cour de Haut
+
+      <h2>Cher(e) Anna Schmidt,</h2>
+      <p>Nous avons bien reçu votre acompte. Vos dates à <strong>La Cour de Haut</strong> sont désormais confirmées :</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Arrivée</th><td>1 septembre 2027</td></tr>
+        <tr><th align="left">Départ</th><td>8 septembre 2027</td></tr>
+      </table>
+      
+      <h3 style="margin-bottom:4px">Solde (caution incluse)</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Montant</th><td><strong>1 117,00 €</strong></td></tr>
+        <tr><th align="left">À régler avant le</th><td><strong>25 août 2027</strong></td></tr>
+        <tr><th align="left">Titulaire du compte</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Banque</th><td>Test Bank</td></tr>
+        <tr><th align="left">Référence</th><td>Anna Schmidt - 2027-09-01 - solde</td></tr>
+      </table>
+      <p>Veuillez virer le solde sur le compte ci-dessous, en indiquant la référence indiquée, afin de le régler directement depuis cet e-mail.</p>
+      <p>Votre réservation est soumise à nos <a href="https://lacourdehaut.fr/fr/terms">conditions générales</a>.</p>
+      <p>Cordialement,<br/>La Cour de Haut</p>"
+`;
+
+exports[`guest email: deposit received, without security deposit > renders in nl 1`] = `
+"Aanbetaling ontvangen — uw boeking bij La Cour de Haut
+
+      <h2>Beste Anna Schmidt,</h2>
+      <p>Wij hebben uw aanbetaling ontvangen. Uw datums bij <strong>La Cour de Haut</strong> zijn hiermee definitief gereserveerd:</p>
+      
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Aankomst</th><td>1 september 2027</td></tr>
+        <tr><th align="left">Vertrek</th><td>8 september 2027</td></tr>
+      </table>
+      
+      <h3 style="margin-bottom:4px">Restbetaling (incl. borg)</h3>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><th align="left">Bedrag</th><td><strong>€ 1.117,00</strong></td></tr>
+        <tr><th align="left">Te voldoen vóór</th><td><strong>25 augustus 2027</strong></td></tr>
+        <tr><th align="left">Rekeninghouder</th><td>J. Jansen</td></tr>
+        <tr><th align="left">IBAN</th><td>NL91ABNA0417164300</td></tr>
+        <tr><th align="left">Bank</th><td>Test Bank</td></tr>
+        <tr><th align="left">Betalingskenmerk</th><td>Anna Schmidt - 2027-09-01 - restbetaling</td></tr>
+      </table>
+      <p>Gelieve de restbetaling over te maken naar onderstaande rekening, met het vermelde betalingskenmerk, zodat u dit ook vanuit deze e-mail kunt regelen.</p>
+      <p>Op uw reservering zijn onze <a href="https://lacourdehaut.fr/nl/terms">algemene voorwaarden</a> van toepassing.</p>
+      <p>Met vriendelijke groeten,<br/>La Cour de Haut</p>"
+`;
