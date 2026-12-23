@@ -32,6 +32,7 @@ async function seedPoi(opts: {
   imageUrl?: string;
   distanceKm?: number | null;
   sortOrder?: number;
+  createdAt?: string;
   published: boolean;
 }) {
   const sql = neon(process.env.DATABASE_URL!);
@@ -53,7 +54,7 @@ async function seedPoi(opts: {
       ${opts.distanceKm ?? null},
       ${opts.sortOrder ?? 0},
       ${opts.published},
-      now()
+      ${opts.createdAt ?? new Date().toISOString()}
     )
   `;
 }
@@ -138,6 +139,30 @@ test.describe("pois: public section", () => {
     const cards = section.locator("[data-testid='poi-card']");
     await expect(cards.nth(0)).toContainText("First");
     await expect(cards.nth(1)).toContainText("Second");
+  });
+
+  test("POIs sharing a position appear in the same order as in the admin", async ({
+    page,
+  }) => {
+    await seedPoi({
+      id: "poi-tie-newer",
+      published: true,
+      title: "Newer",
+      sortOrder: 0,
+      createdAt: "2024-02-01",
+    });
+    await seedPoi({
+      id: "poi-tie-older",
+      published: true,
+      title: "Older",
+      sortOrder: 0,
+      createdAt: "2024-01-01",
+    });
+    await gotoFresh(page, "/nl");
+    await expect(page.locator("[data-testid='poi-card']")).toContainText([
+      "Older",
+      "Newer",
+    ]);
   });
 
   test("section is not rendered when no published POIs", async ({ page }) => {
@@ -378,6 +403,96 @@ test.describe("pois: admin", () => {
     await expect(
       page.locator("[data-testid='poi-row-poi-edit-1']"),
     ).toContainText("Updated");
+  });
+
+  test("editing a POI keeps the owner's order in the admin and on the public site", async ({
+    page,
+  }) => {
+    for (const [i, title] of ["Alpha", "Bravo", "Charlie"].entries()) {
+      await seedPoi({
+        id: `poi-order-${title.toLowerCase()}`,
+        title,
+        sortOrder: (i + 1) * 10,
+        published: true,
+      });
+    }
+    await page.goto("/admin/pois");
+    const rows = page.locator("[data-testid^='poi-row-']");
+    await expect(rows).toContainText(["Alpha", "Bravo", "Charlie"]);
+
+    // dnd-kit's PointerSensor needs gradual movement to activate, see gallery.spec.ts.
+    const handle = rows
+      .filter({ hasText: "Charlie" })
+      .getByRole("button", { name: /slepen om te herordenen/i });
+    await handle.scrollIntoViewIfNeeded();
+    const from = (await handle.boundingBox())!;
+    const to = (await rows.filter({ hasText: "Alpha" }).boundingBox())!;
+    const reorderSaved = page.waitForResponse(
+      (res) =>
+        res.request().method() === "POST" && res.url().includes("/admin/pois"),
+    );
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(from.x + from.width / 2, to.y + to.height / 2, {
+      steps: 20,
+    });
+    await page.mouse.up();
+    await expect(rows).toContainText(["Charlie", "Alpha", "Bravo"]);
+    await reorderSaved;
+
+    await rows
+      .filter({ hasText: "Bravo" })
+      .getByRole("button", { name: /bewerken/i })
+      .click();
+    await page.getByLabel(/titel/i).fill("Bravo edited");
+    await page.getByRole("button", { name: /opslaan/i }).click();
+    await expect(rows).toContainText(["Charlie", "Alpha", "Bravo edited"]);
+
+    await gotoFresh(page, "/nl");
+    await expect(page.locator("[data-testid='poi-card']")).toContainText([
+      "Charlie",
+      "Alpha",
+      "Bravo edited",
+    ]);
+  });
+
+  test("a new POI appears last", async ({ page }) => {
+    await seedPoi({
+      id: "poi-last-1",
+      title: "First",
+      sortOrder: 10,
+      published: false,
+    });
+    await seedPoi({
+      id: "poi-last-2",
+      title: "Second",
+      sortOrder: 20,
+      published: false,
+    });
+    await page.goto("/admin/pois");
+    await page.getByLabel(/titel/i).fill("Newcomer");
+    await page.getByLabel(/beschrijving/i).fill("Net toegevoegd.");
+
+    const fileInput = page.locator("[data-testid='poi-file-input']");
+    await fileInput.setInputFiles({
+      name: "poi-test.jpg",
+      mimeType: "image/jpeg",
+      buffer: Buffer.from(
+        "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8U" +
+          "HRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgN" +
+          "DRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIy" +
+          "MjL/wAARCAABAAEDASIAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAA" +
+          "AAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/" +
+          "aAAwDAQACEQMRAD8AJQAB/9k=",
+        "base64",
+      ),
+    });
+
+    await page.getByRole("button", { name: /opslaan/i }).click();
+    await expect(page.locator("[data-testid^='poi-row-']")).toContainText(
+      ["First", "Second", "Newcomer"],
+      { timeout: 15000 },
+    );
   });
 
   test("owner can delete a POI", async ({ page }) => {

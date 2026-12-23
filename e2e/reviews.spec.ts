@@ -33,6 +33,7 @@ async function seedReview(opts: {
   originalLocale?: string;
   originalBody?: string;
   sortOrder?: number;
+  createdAt?: string;
   published: boolean;
 }) {
   const sql = neon(process.env.DATABASE_URL!);
@@ -55,7 +56,7 @@ async function seedReview(opts: {
       ${JSON.stringify(bodySource)}::jsonb,
       ${opts.published},
       ${opts.sortOrder ?? 0},
-      now()
+      ${opts.createdAt ?? new Date().toISOString()}
     )
   `;
 }
@@ -109,6 +110,28 @@ test.describe("reviews: public section", () => {
     const cards = section.locator("[data-testid='review-card']");
     await expect(cards.nth(0)).toContainText("First");
     await expect(cards.nth(1)).toContainText("Second");
+  });
+
+  test("reviews sharing a position appear in the same order as in the admin", async ({
+    page,
+  }) => {
+    await seedReview({
+      id: "rev-tie-newer",
+      published: true,
+      authorName: "Newer",
+      createdAt: "2024-02-01",
+    });
+    await seedReview({
+      id: "rev-tie-older",
+      published: true,
+      authorName: "Older",
+      createdAt: "2024-01-01",
+    });
+    await gotoFresh(page, "/nl");
+    await expect(page.locator("[data-testid='review-card']")).toContainText([
+      "Older",
+      "Newer",
+    ]);
   });
 
   test("no reviews section rendered when no published reviews", async ({
@@ -250,6 +273,32 @@ test.describe("reviews: admin", () => {
     await expect(page.locator("[data-testid^='review-row-']")).toContainText(
       "Johan",
     );
+  });
+
+  test("a new review appears last", async ({ page }) => {
+    await seedReview({
+      id: "rev-last-1",
+      authorName: "First",
+      sortOrder: 10,
+      published: false,
+    });
+    await seedReview({
+      id: "rev-last-2",
+      authorName: "Second",
+      sortOrder: 20,
+      published: false,
+    });
+    await page.goto("/admin/reviews/new");
+    await page.getByLabel(/auteur/i).fill("Newcomer");
+    await page.getByRole("button", { name: /pick a date/i }).click();
+    await page.getByRole("gridcell", { name: "15" }).first().click();
+    await page.getByLabel(/recensie/i).fill("Prachtig verblijf!");
+    await page.getByRole("button", { name: /opslaan/i }).click();
+    await expect(page.locator("[data-testid^='review-row-']")).toContainText([
+      "First",
+      "Second",
+      "Newcomer",
+    ]);
   });
 
   test("owner can delete a review", async ({ page }) => {
