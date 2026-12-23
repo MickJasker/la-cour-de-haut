@@ -2,10 +2,7 @@ import { getDb } from "@/db";
 import { document } from "@/db/schema";
 import { eq, asc } from "drizzle-orm";
 import { slugify } from "@/lib/content/slug";
-import {
-  deleteBlobAndRecord,
-  deleteBlobBestEffort,
-} from "@/lib/media/blob-delete";
+import { deleteBlobAndRecord, replaceBlob } from "@/lib/media/blob-delete";
 
 /**
  * Finds a unique slug from `base`, appending `-2`, `-3`, … on collision
@@ -74,22 +71,18 @@ export async function renameDocument(id: string, title: string) {
   await db.update(document).set({ title }).where(eq(document.id, id));
 }
 
-/**
- * Replaces the file behind an existing slug: deletes the OLD blob
- * best-effort (a failed delete of the old file must never block saving the
- * new one), then points the row at `newFileUrl`.
- */
+/** Replaces the file behind an existing slug; the slug is left untouched. */
 export async function replaceDocumentFile(id: string, newFileUrl: string) {
   const db = getDb();
   const [row] = await db.select().from(document).where(eq(document.id, id));
   if (!row) return;
 
-  await deleteBlobBestEffort(row.fileUrl);
-
-  await db
-    .update(document)
-    .set({ fileUrl: newFileUrl })
-    .where(eq(document.id, id));
+  await replaceBlob({ oldUrl: row.fileUrl, newUrl: newFileUrl }, async () => {
+    await db
+      .update(document)
+      .set({ fileUrl: newFileUrl })
+      .where(eq(document.id, id));
+  });
 }
 
 /** Deletes the blob and its DB row (strict delete-the-record contract). */
