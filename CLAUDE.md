@@ -13,6 +13,8 @@ Gîte vacation-rental site (Normandy) — an **inquiry-and-confirmation funnel**
 
 Run `scripts/setup-worktree.sh` inside it: copies `.env.local` from the main checkout, installs, and runs `next typegen`.
 
+The globally installed pnpm must be 12 or newer (`cd ~ && pnpm --version`). An 11.x launcher adds `@pnpm/exe` entries to `pnpm-lock.yaml` when it switches to the pinned version; upgrade it rather than committing them.
+
 Parallel e2e runs from different worktrees each need their own `E2E_PORT` (default 3100), spaced by at least the worker count, e.g. `E2E_PORT=3200 pnpm test:e2e`.
 
 ## Pre-Commit / CI Checklist
