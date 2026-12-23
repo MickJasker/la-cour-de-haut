@@ -13,5 +13,5 @@ export async function getPublishedReviews() {
     .select()
     .from(review)
     .where(eq(review.published, true))
-    .orderBy(asc(review.sortOrder));
+    .orderBy(asc(review.sortOrder), asc(review.createdAt), asc(review.id));
 }

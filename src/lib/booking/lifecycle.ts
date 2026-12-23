@@ -11,11 +11,7 @@ import {
   paymentScheduleSettings,
   securityDepositAmount,
 } from "@/lib/settings/settings";
-import { sendBankTransferEmail, type BankDetails } from "./bank-transfer-email";
-import { sendDepositReceivedEmail } from "./deposit-received-email";
-import { sendBalanceReceivedEmail } from "./balance-received-email";
-import { sendCancellationEmail } from "./cancellation-email";
-import { sendDeclineEmail } from "./decline-email";
+import { sendGuestEmail, type BankDetails } from "./guest-email";
 import { isRangeAvailable } from "./availability";
 import type { Clock } from "./availability";
 import { toUtcDayString } from "./calendar-day";
@@ -107,11 +103,7 @@ export interface LifecycleDeps {
   clock: Clock;
   getSettings: typeof getSettings;
   isRangeAvailable: (startDate: string, endDate: string) => Promise<boolean>;
-  sendBankTransferEmail: typeof sendBankTransferEmail;
-  sendDepositReceivedEmail: typeof sendDepositReceivedEmail;
-  sendBalanceReceivedEmail: typeof sendBalanceReceivedEmail;
-  sendCancellationEmail: typeof sendCancellationEmail;
-  sendDeclineEmail: typeof sendDeclineEmail;
+  sendGuestEmail: typeof sendGuestEmail;
 }
 
 // Empty snapshot written when a rollback undoes a confirm's frozen schedule.
@@ -160,11 +152,7 @@ export function defaultLifecycleDeps(): LifecycleDeps {
     clock: () => new Date(),
     getSettings,
     isRangeAvailable,
-    sendBankTransferEmail,
-    sendDepositReceivedEmail,
-    sendBalanceReceivedEmail,
-    sendCancellationEmail,
-    sendDeclineEmail,
+    sendGuestEmail,
   };
 }
 
@@ -238,7 +226,8 @@ async function prepareConfirm(
   return {
     frozenSchedule: scheduleToSnapshot(schedule, securityDeposit),
     send: () =>
-      deps.sendBankTransferEmail({
+      deps.sendGuestEmail({
+        type: "bank_transfer",
         ...stayOf(booking),
         guestCount: booking.guestCount,
         price: { nights, discount, totalPrice },
@@ -273,7 +262,8 @@ async function prepareDepositPaid(
   if (!hasBankDetails(settings)) return { refused: "bank_details_missing" };
   return {
     send: () =>
-      deps.sendDepositReceivedEmail({
+      deps.sendGuestEmail({
+        type: "deposit_received",
         ...stayOf(booking),
         schedule: {
           balanceAmount: bookingSchedule.balanceAmount,
@@ -315,7 +305,8 @@ function prepareBalanceReceived(
   }
   return {
     send: () =>
-      deps.sendBalanceReceivedEmail({
+      deps.sendGuestEmail({
+        type: "balance_received",
         ...stayOf(booking),
         totalPaid,
         securityDeposit,
@@ -331,14 +322,14 @@ const prepareCancel = async (
   booking: Booking,
   deps: LifecycleDeps,
 ): Promise<Prepared> => ({
-  send: () => deps.sendCancellationEmail(stayOf(booking)),
+  send: () => deps.sendGuestEmail({ type: "cancellation", ...stayOf(booking) }),
 });
 
 const prepareDecline = async (
   booking: Booking,
   deps: LifecycleDeps,
 ): Promise<Prepared> => ({
-  send: () => deps.sendDeclineEmail(stayOf(booking)),
+  send: () => deps.sendGuestEmail({ type: "decline", ...stayOf(booking) }),
 });
 
 // The one place the booking state machine is defined. Private: callers go
@@ -416,7 +407,7 @@ const TRANSITIONS: Record<
  * transactions): a crash between them leaves the new status with no email —
  * accepted, see ADR-0026.
  *
- * `deps` (store, clock, settings, availability, email senders) defaults to
+ * `deps` (store, clock, settings, availability, guest email) defaults to
  * production wiring; tests inject fakes (ADR-0028).
  */
 export async function applyTransition(

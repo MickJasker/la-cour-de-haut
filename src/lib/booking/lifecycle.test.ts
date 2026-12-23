@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import type { bookingRequest } from "@/db/schema";
 import type { Settings } from "@/lib/settings/settings";
 import { toUtcDayString } from "./calendar-day";
@@ -6,6 +6,7 @@ import { computePaymentSchedule, scheduleToSnapshot } from "./payment-schedule";
 import { priceStay } from "./pricing";
 import {
   applyTransition as applyTransitionWith,
+  defaultLifecycleDeps,
   type BookingAction,
   type LifecycleDeps,
   type LifecycleStore,
@@ -16,6 +17,14 @@ import type { DbBookingStatus } from "./machine";
 // not one of the lifecycle's injected deps.
 vi.mock("next/cache", () => ({ updateTag: vi.fn() }));
 import { updateTag } from "next/cache";
+
+// Only reached by the tests that run the real guest email module.
+const { resendSend } = vi.hoisted(() => ({ resendSend: vi.fn() }));
+vi.mock("resend", () => ({
+  Resend: class {
+    emails = { send: resendSend };
+  },
+}));
 
 type Booking = typeof bookingRequest.$inferSelect;
 
@@ -115,11 +124,7 @@ function makeStore(initial: Booking | undefined) {
   return { store, state };
 }
 
-const sendBankTransferEmail = vi.fn();
-const sendDepositReceivedEmail = vi.fn();
-const sendBalanceReceivedEmail = vi.fn();
-const sendCancellationEmail = vi.fn();
-const sendDeclineEmail = vi.fn();
+const sendGuestEmail = vi.fn<LifecycleDeps["sendGuestEmail"]>();
 const isRangeAvailable = vi.fn();
 const getSettings = vi.fn();
 
@@ -133,6 +138,7 @@ function run(
   action: BookingAction,
   initial: Booking | null = baseBooking,
   now: Date = NOW,
+  overrides: Partial<LifecycleDeps> = {},
 ) {
   const { store, state } = makeStore(initial ?? undefined);
   const deps: LifecycleDeps = {
@@ -140,11 +146,8 @@ function run(
     clock: () => now,
     getSettings,
     isRangeAvailable,
-    sendBankTransferEmail,
-    sendDepositReceivedEmail,
-    sendBalanceReceivedEmail,
-    sendCancellationEmail,
-    sendDeclineEmail,
+    sendGuestEmail,
+    ...overrides,
   };
   return { state, result: applyTransitionWith("bk-1", action, deps) };
 }
@@ -164,8 +167,9 @@ async function applyRejecting(
   action: BookingAction,
   initial?: Booking | null,
   now?: Date,
+  overrides?: Partial<LifecycleDeps>,
 ) {
-  const { state, result } = run(action, initial, now);
+  const { state, result } = run(action, initial, now, overrides);
   const error = await result.then(
     () => undefined,
     (e: unknown) => e,
@@ -173,6 +177,7 @@ async function applyRejecting(
   return { error, state };
 }
 
+/** baseBooking's price at a given nightly rate. */
 const priceForBase = (
   pricePerNight = Number(baseBooking.shownPriceAtBooking),
 ) =>
@@ -200,11 +205,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   getSettings.mockResolvedValue(mockSettings);
   isRangeAvailable.mockResolvedValue(true);
-  sendBankTransferEmail.mockResolvedValue(undefined);
-  sendDepositReceivedEmail.mockResolvedValue(undefined);
-  sendBalanceReceivedEmail.mockResolvedValue(undefined);
-  sendCancellationEmail.mockResolvedValue(undefined);
-  sendDeclineEmail.mockResolvedValue(undefined);
+  sendGuestEmail.mockResolvedValue(undefined);
 });
 
 // A booking whose two-stage schedule was frozen at confirm time (ADR-0021):
@@ -254,9 +255,9 @@ describe("applyTransition — confirm", () => {
 
     expect(result).toEqual({ ok: true });
     expect(state.row?.status).toBe("on_hold");
-    expect(sendBankTransferEmail).toHaveBeenCalledOnce();
-    expect(sendBankTransferEmail).toHaveBeenCalledWith(
+    expect(sendGuestEmail).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
+        type: "bank_transfer",
         guest: { name: baseBooking.name, email: baseBooking.email },
       }),
     );
@@ -277,8 +278,9 @@ describe("applyTransition — confirm", () => {
   it("passes the frozen schedule and borg to the bank-transfer email", async () => {
     await apply("confirm");
 
-    expect(sendBankTransferEmail).toHaveBeenCalledWith(
+    expect(sendGuestEmail).toHaveBeenCalledWith(
       expect.objectContaining({
+        type: "bank_transfer",
         schedule: expectedForBase().schedule,
         securityDeposit: BORG,
       }),
@@ -286,7 +288,7 @@ describe("applyTransition — confirm", () => {
   });
 
   it("surfaces bank transfer email errors — not fire-and-forget", async () => {
-    sendBankTransferEmail.mockRejectedValue(new Error("SMTP down"));
+    sendGuestEmail.mockRejectedValue(new Error("SMTP down"));
 
     const { error } = await applyRejecting("confirm");
 
@@ -294,7 +296,7 @@ describe("applyTransition — confirm", () => {
   });
 
   it("rolls back status and clears confirmedAt + the snapshot when the email fails", async () => {
-    sendBankTransferEmail.mockRejectedValue(new Error("SMTP down"));
+    sendGuestEmail.mockRejectedValue(new Error("SMTP down"));
 
     const { state } = await applyRejecting("confirm");
 
@@ -304,7 +306,7 @@ describe("applyTransition — confirm", () => {
   });
 
   it("rolls back when the email transport is unconfigured (same policy as any send failure)", async () => {
-    sendBankTransferEmail.mockRejectedValue(
+    sendGuestEmail.mockRejectedValue(
       new Error("RESEND_API_KEY is not configured"),
     );
 
@@ -321,7 +323,7 @@ describe("applyTransition — confirm", () => {
 
     expect(result).toEqual({ ok: false, reason: "bank_details_missing" });
     expect(state.writes).toBe(0);
-    expect(sendBankTransferEmail).not.toHaveBeenCalled();
+    expect(sendGuestEmail).not.toHaveBeenCalled();
     expect(updateTag).not.toHaveBeenCalled();
   });
 
@@ -332,15 +334,16 @@ describe("applyTransition — confirm", () => {
 
     expect(result).toEqual({ ok: false, reason: "dates_taken" });
     expect(state.writes).toBe(0);
-    expect(sendBankTransferEmail).not.toHaveBeenCalled();
+    expect(sendGuestEmail).not.toHaveBeenCalled();
     expect(updateTag).not.toHaveBeenCalled();
   });
 
   it("sends the bank details straight from settings", async () => {
     await apply("confirm");
 
-    expect(sendBankTransferEmail).toHaveBeenCalledWith(
+    expect(sendGuestEmail).toHaveBeenCalledWith(
       expect.objectContaining({
+        type: "bank_transfer",
         bankDetails: {
           iban: mockSettings.iban,
           bankName: mockSettings.bank_name,
@@ -355,8 +358,9 @@ describe("applyTransition — confirm", () => {
 
     const expected = priceForBase();
 
-    expect(sendBankTransferEmail).toHaveBeenCalledWith(
+    expect(sendGuestEmail).toHaveBeenCalledWith(
       expect.objectContaining({
+        type: "bank_transfer",
         price: {
           nights: expected.nights,
           discount: expected.discount,
@@ -379,8 +383,9 @@ describe("applyTransition — confirm", () => {
 
     const expected = priceForBase(250);
 
-    expect(sendBankTransferEmail).toHaveBeenCalledWith(
+    expect(sendGuestEmail).toHaveBeenCalledWith(
       expect.objectContaining({
+        type: "bank_transfer",
         price: expect.objectContaining({ totalPrice: expected.totalPrice }),
       }),
     );
@@ -436,8 +441,8 @@ describe("applyTransition — decline", () => {
     const { state } = await apply("decline");
 
     expect(state.row?.status).toBe("declined");
-    expect(sendBankTransferEmail).not.toHaveBeenCalled();
-    expect(sendDeclineEmail).toHaveBeenCalledExactlyOnceWith({
+    expect(sendGuestEmail).toHaveBeenCalledExactlyOnceWith({
+      type: "decline",
       guest: { name: baseBooking.name, email: baseBooking.email },
       startDate: baseBooking.startDate,
       endDate: baseBooking.endDate,
@@ -446,7 +451,7 @@ describe("applyTransition — decline", () => {
   });
 
   it("rolls back to requested when the decline email fails to send", async () => {
-    sendDeclineEmail.mockRejectedValue(new Error("SMTP down"));
+    sendGuestEmail.mockRejectedValue(new Error("SMTP down"));
 
     const { error, state } = await applyRejecting("decline");
 
@@ -464,8 +469,8 @@ describe("applyTransition — mark_deposit_paid (two-stage)", () => {
     const { state } = await apply("mark_deposit_paid", onHold());
 
     expect(state.row).toEqual(onHold({ status: "deposit_paid" }));
-    expect(sendBankTransferEmail).not.toHaveBeenCalled();
-    expect(sendDepositReceivedEmail).toHaveBeenCalledExactlyOnceWith({
+    expect(sendGuestEmail).toHaveBeenCalledExactlyOnceWith({
+      type: "deposit_received",
       guest: { name: baseBooking.name, email: baseBooking.email },
       startDate: baseBooking.startDate,
       endDate: baseBooking.endDate,
@@ -481,7 +486,7 @@ describe("applyTransition — mark_deposit_paid (two-stage)", () => {
   });
 
   it("rolls back to on_hold, keeping the frozen schedule, when the email fails to send", async () => {
-    sendDepositReceivedEmail.mockRejectedValue(new Error("SMTP down"));
+    sendGuestEmail.mockRejectedValue(new Error("SMTP down"));
 
     const { error, state } = await applyRejecting(
       "mark_deposit_paid",
@@ -520,7 +525,7 @@ describe("applyTransition — mark_deposit_paid (two-stage)", () => {
 
     expect(String(error)).toContain("lifecycle bug");
     expect(state.writes).toBe(0);
-    expect(sendDepositReceivedEmail).not.toHaveBeenCalled();
+    expect(sendGuestEmail).not.toHaveBeenCalled();
   });
 });
 
@@ -532,7 +537,8 @@ describe("applyTransition — mark_balance_paid (two-stage)", () => {
     const { state } = await apply("mark_balance_paid", depositPaid());
 
     expect(state.row?.status).toBe("confirmed");
-    expect(sendBalanceReceivedEmail).toHaveBeenCalledExactlyOnceWith({
+    expect(sendGuestEmail).toHaveBeenCalledExactlyOnceWith({
+      type: "balance_received",
       guest: { name: baseBooking.name, email: baseBooking.email },
       startDate: baseBooking.startDate,
       endDate: baseBooking.endDate,
@@ -543,7 +549,7 @@ describe("applyTransition — mark_balance_paid (two-stage)", () => {
   });
 
   it("rolls back to deposit_paid when the balance-received email fails to send", async () => {
-    sendBalanceReceivedEmail.mockRejectedValue(new Error("SMTP down"));
+    sendGuestEmail.mockRejectedValue(new Error("SMTP down"));
 
     const { error, state } = await applyRejecting(
       "mark_balance_paid",
@@ -562,8 +568,9 @@ describe("applyTransition — mark_balance_paid (two-stage)", () => {
     );
 
     expect(state.row?.status).toBe("confirmed");
-    expect(sendBalanceReceivedEmail).toHaveBeenCalledWith(
+    expect(sendGuestEmail).toHaveBeenCalledWith(
       expect.objectContaining({
+        type: "balance_received",
         totalPaid: legacyTotalForBase(),
         securityDeposit: 0,
       }),
@@ -579,9 +586,8 @@ describe("applyTransition — mark_paid (collapse path)", () => {
     const { state } = await apply("mark_paid", onHold());
 
     expect(state.row?.status).toBe("confirmed");
-    expect(sendBankTransferEmail).not.toHaveBeenCalled();
-    expect(sendDepositReceivedEmail).not.toHaveBeenCalled();
-    expect(sendBalanceReceivedEmail).toHaveBeenCalledExactlyOnceWith({
+    expect(sendGuestEmail).toHaveBeenCalledExactlyOnceWith({
+      type: "balance_received",
       guest: { name: baseBooking.name, email: baseBooking.email },
       startDate: baseBooking.startDate,
       endDate: baseBooking.endDate,
@@ -592,7 +598,7 @@ describe("applyTransition — mark_paid (collapse path)", () => {
   });
 
   it("rolls back to on_hold when the balance-received email fails to send", async () => {
-    sendBalanceReceivedEmail.mockRejectedValue(new Error("SMTP down"));
+    sendGuestEmail.mockRejectedValue(new Error("SMTP down"));
 
     const { error, state } = await applyRejecting("mark_paid", onHold());
 
@@ -605,7 +611,8 @@ describe("applyTransition — mark_paid (collapse path)", () => {
     const { state } = await apply("mark_paid", onHold(nullSnapshot));
 
     expect(state.row?.status).toBe("confirmed");
-    expect(sendBalanceReceivedEmail).toHaveBeenCalledExactlyOnceWith({
+    expect(sendGuestEmail).toHaveBeenCalledExactlyOnceWith({
+      type: "balance_received",
       guest: { name: baseBooking.name, email: baseBooking.email },
       startDate: baseBooking.startDate,
       endDate: baseBooking.endDate,
@@ -633,7 +640,9 @@ describe("applyTransition — late payment on an expired hold", () => {
       baseBooking.endDate,
     );
     expect(state.row?.status).toBe("confirmed");
-    expect(sendBalanceReceivedEmail).toHaveBeenCalledOnce();
+    expect(sendGuestEmail).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ type: "balance_received" }),
+    );
   });
 
   it("moves an expired two-stage hold to deposit_paid when the dates are still free, leaving the frozen schedule untouched", async () => {
@@ -644,7 +653,9 @@ describe("applyTransition — late payment on an expired hold", () => {
       baseBooking.endDate,
     );
     expect(state.row).toEqual({ ...expiredTwoStage(), status: "deposit_paid" });
-    expect(sendDepositReceivedEmail).toHaveBeenCalledOnce();
+    expect(sendGuestEmail).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ type: "deposit_received" }),
+    );
   });
 
   it.each([
@@ -660,8 +671,7 @@ describe("applyTransition — late payment on an expired hold", () => {
       expect(result).toEqual({ ok: false, reason: "dates_taken" });
       expect(updateTag).not.toHaveBeenCalled();
       expect(state.writes).toBe(0);
-      expect(sendDepositReceivedEmail).not.toHaveBeenCalled();
-      expect(sendBalanceReceivedEmail).not.toHaveBeenCalled();
+      expect(sendGuestEmail).not.toHaveBeenCalled();
     },
   );
 
@@ -725,7 +735,8 @@ describe("applyTransition — cancel", () => {
       const { state } = await apply("cancel", row({ status }));
 
       expect(state.row?.status).toBe("cancelled");
-      expect(sendCancellationEmail).toHaveBeenCalledExactlyOnceWith({
+      expect(sendGuestEmail).toHaveBeenCalledExactlyOnceWith({
+        type: "cancellation",
         guest: { name: baseBooking.name, email: baseBooking.email },
         startDate: baseBooking.startDate,
         endDate: baseBooking.endDate,
@@ -741,11 +752,13 @@ describe("applyTransition — cancel", () => {
     );
 
     expect(state.row?.status).toBe("cancelled");
-    expect(sendCancellationEmail).toHaveBeenCalledOnce();
+    expect(sendGuestEmail).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ type: "cancellation" }),
+    );
   });
 
   it("rolls back to the prior status when the cancellation email fails to send", async () => {
-    sendCancellationEmail.mockRejectedValue(new Error("SMTP down"));
+    sendGuestEmail.mockRejectedValue(new Error("SMTP down"));
     const confirmed = row({ status: "confirmed" });
 
     const { error, state } = await applyRejecting("cancel", confirmed);
@@ -754,6 +767,51 @@ describe("applyTransition — cancel", () => {
     expect(state.row).toEqual(confirmed);
     expect(state.writes).toBe(2);
   });
+});
+
+describe("applyTransition — Resend rejects the guest email", () => {
+  beforeEach(() => {
+    vi.stubEnv("E2E_TESTING", undefined);
+    vi.stubEnv("RESEND_API_KEY", "re_test_key");
+    // The real client resolves with `error`; it does not throw.
+    resendSend.mockResolvedValue({
+      data: null,
+      error: {
+        name: "validation_error",
+        message: "The domain is not verified",
+        statusCode: 403,
+      },
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  const cases: [BookingAction, Booking][] = [
+    ["confirm", baseBooking],
+    ["decline", baseBooking],
+    ["mark_deposit_paid", row({ status: "on_hold", ...twoStageSnapshot })],
+    ["mark_paid", row({ status: "on_hold", ...collapsedSnapshot })],
+    ["mark_balance_paid", row({ status: "deposit_paid", ...twoStageSnapshot })],
+    ["cancel", row({ status: "confirmed", ...twoStageSnapshot })],
+  ];
+
+  it.each(cases)(
+    "%s throws and leaves the booking exactly as it was",
+    async (action, before) => {
+      const { sendGuestEmail } = defaultLifecycleDeps();
+
+      const { error, state } = await applyRejecting(action, before, NOW, {
+        sendGuestEmail,
+      });
+
+      expect(resendSend).toHaveBeenCalledOnce();
+      expect(String(error)).toContain("The domain is not verified");
+      expect(state.row).toEqual(before);
+      expect(state.writes).toBe(2);
+    },
+  );
 });
 
 describe("applyTransition — transition table", () => {
@@ -804,7 +862,7 @@ describe("applyTransition — transition table", () => {
 
       expect(result).toEqual({ ok: false, reason: "invalid_transition" });
       expect(state.writes).toBe(0);
-      expect(sendBankTransferEmail).not.toHaveBeenCalled();
+      expect(sendGuestEmail).not.toHaveBeenCalled();
     });
   }
 });
@@ -818,7 +876,7 @@ describe("applyTransition — iCal export feed invalidation (ADR-0024)", () => {
   });
 
   it("still invalidates after rolling back a failed send", async () => {
-    sendDeclineEmail.mockRejectedValue(new Error("SMTP down"));
+    sendGuestEmail.mockRejectedValue(new Error("SMTP down"));
 
     await applyRejecting("decline");
 
