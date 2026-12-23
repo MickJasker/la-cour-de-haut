@@ -11,7 +11,7 @@ import { CACHE_TAGS } from "@/lib/cache-tags";
  * caller picks the active locale.
  */
 export async function getPublishedPoiBySlug(slug: string) {
-  "use cache";
+  "use cache: remote"; // not plain "use cache", see ADR-0031
   cacheLife("max");
   cacheTag(CACHE_TAGS.poi);
 
@@ -23,6 +23,26 @@ export async function getPublishedPoiBySlug(slug: string) {
   return row ?? null;
 }
 
+/** Published POIs in display order, with only the columns the cards show. */
+export async function getPublishedPois() {
+  "use cache: remote"; // not plain "use cache", see ADR-0031
+  cacheLife("max");
+  cacheTag(CACHE_TAGS.poi);
+
+  return getDb()
+    .select({
+      id: poi.id,
+      slug: poi.slug,
+      title: poi.title,
+      body: poi.body,
+      imageUrl: poi.imageUrl,
+      distanceKm: poi.distanceKm,
+    })
+    .from(poi)
+    .where(eq(poi.published, true))
+    .orderBy(asc(poi.sortOrder));
+}
+
 /**
  * Published POIs as sitemap entries: slug + `lastModified`. POI has no
  * `updatedAt` column, so `createdAt` is the best-available freshness signal —
@@ -31,7 +51,7 @@ export async function getPublishedPoiBySlug(slug: string) {
 export async function getPublishedPoiSitemapEntries(): Promise<
   { slug: string; lastModified: Date }[]
 > {
-  "use cache";
+  "use cache: remote"; // not plain "use cache", see ADR-0031
   cacheLife("max");
   cacheTag(CACHE_TAGS.poi);
 

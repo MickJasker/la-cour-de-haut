@@ -1,9 +1,8 @@
 import { getTranslations } from "@/i18n/server";
 import type { Locale } from "@/i18n/routing";
 import Image from "next/image";
-import { getDb } from "@/db";
-import { galleryImage, contentBlock } from "@/db/schema";
-import { eq, asc } from "drizzle-orm";
+import { getContentBlocks } from "@/lib/content/content-block-queries";
+import { getPublishedGalleryImages } from "@/lib/media/gallery-queries";
 import { GiteDialog } from "./gite-dialog";
 import { GeneralInfoDialog } from "./general-info-dialog";
 import { cacheLife, cacheTag } from "next/cache";
@@ -17,50 +16,31 @@ export async function GiteSection({ locale }: { locale: Locale }) {
   cacheLife("max");
   cacheTag(CACHE_TAGS.gallery);
   cacheTag(CACHE_TAGS.content);
-  const t = await getTranslations({ locale, namespace: "sections.gite" });
+  const [t, blocks, allPublished] = await Promise.all([
+    getTranslations({ locale, namespace: "sections.gite" }),
+    getContentBlocks(),
+    getPublishedGalleryImages(),
+  ]);
 
-  const db = getDb();
-  const descRow = await db
-    .select({ value: contentBlock.value })
-    .from(contentBlock)
-    .where(eq(contentBlock.key, "description"))
-    .limit(1)
-    .then((r) => r[0] ?? null);
+  const { description: descriptionBlock, general_info: generalInfoBlock } =
+    blocks;
   const descriptionState =
-    descRow?.value?.type === "localizedEditorState"
-      ? pickLocalized(descRow.value, locale)
+    descriptionBlock?.type === "localizedEditorState"
+      ? pickLocalized(descriptionBlock, locale)
       : null;
   const description =
     descriptionState !== null && hasEditorText(descriptionState)
       ? descriptionState
       : null;
 
-  const generalInfoRow = await db
-    .select({ value: contentBlock.value })
-    .from(contentBlock)
-    .where(eq(contentBlock.key, "general_info"))
-    .limit(1)
-    .then((r) => r[0] ?? null);
   const generalInfoState =
-    generalInfoRow?.value?.type === "localizedEditorState"
-      ? pickLocalized(generalInfoRow.value, locale)
+    generalInfoBlock?.type === "localizedEditorState"
+      ? pickLocalized(generalInfoBlock, locale)
       : null;
   const generalInfo =
     generalInfoState !== null && hasEditorText(generalInfoState)
       ? generalInfoState
       : null;
-
-  const allPublished = await db
-    .select({
-      id: galleryImage.id,
-      imageUrl: galleryImage.imageUrl,
-      altText: galleryImage.altText,
-      width: galleryImage.width,
-      height: galleryImage.height,
-    })
-    .from(galleryImage)
-    .where(eq(galleryImage.published, true))
-    .orderBy(asc(galleryImage.sortOrder));
 
   if (allPublished.length === 0 && !description && !generalInfo) return null;
 

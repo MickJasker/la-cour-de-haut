@@ -1,7 +1,5 @@
 import type { Locale } from "@/i18n/routing";
-import { getDb } from "@/db";
-import { review } from "@/db/schema";
-import { eq, asc } from "drizzle-orm";
+import { getPublishedReviews } from "@/lib/content/review-queries";
 import { cacheLife, cacheTag } from "next/cache";
 import { getTranslations } from "@/i18n/server";
 import { formatDistance } from "date-fns";
@@ -49,11 +47,7 @@ export async function ReviewsSection({ locale }: { locale: Locale }) {
 
   const [t, published] = await Promise.all([
     getTranslations({ locale, namespace: "sections.reviews" }),
-    getDb()
-      .select()
-      .from(review)
-      .where(eq(review.published, true))
-      .orderBy(asc(review.sortOrder)),
+    getPublishedReviews(),
   ]);
 
   if (published.length === 0) return null;

@@ -38,7 +38,7 @@ export interface ReviewAggregate {
  * invalidates it in lockstep with the on-page reviews section (ADR-0016).
  */
 export async function getReviewAggregate(): Promise<ReviewAggregate | null> {
-  "use cache";
+  "use cache: remote"; // not plain "use cache", see ADR-0031
   cacheLife("max");
   cacheTag(CACHE_TAGS.reviews);
 

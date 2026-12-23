@@ -22,8 +22,10 @@ const knownSettings = z
 export type Settings = z.infer<typeof knownSettings>;
 
 export async function getSettings(): Promise<Settings> {
-  "use cache";
-  cacheLife("minutes");
+  "use cache: remote"; // not plain "use cache", see ADR-0031
+  // The shortest lifetime on a page sets how often it re-renders, and every
+  // public page reads settings, so this must not be shorter than the content.
+  cacheLife("max");
   cacheTag("settings");
 
   const db = getDb();

@@ -18,6 +18,7 @@ This file is the **Standards** source for `/code-review`: it cites the rule + fi
 ## Caching
 
 - **Default to `"use cache"` (+ `generateStaticParams` where applicable) over `<Suspense>`** for reads. Reach for `Suspense` only when the read is genuinely request-time and can't be cached — e.g. `getBusyIntervals` for booking availability.
+- **Database reads for public content use `"use cache: remote"` with `cacheLife("max")` and a tag.** Plain `"use cache"` is per instance on Vercel, and a shorter lifetime makes every page that uses the read re-render that often. See [ADR-0031](docs/adr/0031-shared-remote-cache-for-content-reads.md).
 - Under Cache Components, a widget that reads `useSearchParams` (or similar client-only state) needs a `useSyncExternalStore` mounted-gate before it hydrates — `Suspense` alone still logs build noise.
 
 ## Data / Postgres
