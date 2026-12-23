@@ -55,7 +55,7 @@ When the balance deadline would fall on or before the deposit deadline, `compute
 
 ### Bank-transfer email
 
-The email (`bank-transfer-email.ts`) presents the schedule in all four locales: two instalments (deposit amount + deadline; balance + borg amount + deadline) or the single collapsed amount. The two transfers carry **distinct payment references** so the owner can reconcile them. A send failure still rolls the confirm back (status restored, snapshot cleared) — a confirm never reports success without the instructions actually going out.
+The email (`guest-email.ts`) presents the schedule in all four locales: two instalments (deposit amount + deadline; balance + borg amount + deadline) or the single collapsed amount. The two transfers carry **distinct payment references** so the owner can reconcile them. A send failure still rolls the confirm back (status restored, snapshot cleared) — a confirm never reports success without the instructions actually going out.
 
 ### Migration honors what was emailed
 
