@@ -1,6 +1,6 @@
 import "server-only";
-import { Resend } from "resend";
 import { getBaseUrl } from "@/lib/base-url";
+import { sendEmail } from "@/lib/email";
 import type { PaymentSchedule } from "./payment-schedule";
 
 const esc = (s: string) =>
@@ -357,37 +357,13 @@ function renderTemplate(p: EmailParams, c: Copy) {
 /**
  * Sends the bank-transfer instructions email. `applyTransition` is the only
  * caller and treats any rejection as a compensating-rollback trigger, so
- * this function must never resolve successfully without actually sending —
- * an unconfigured transport is a loud failure, not a silent no-op.
- *
- * `E2E_TESTING` selects a deterministic stub explicitly (same switch as
- * `translate.ts`), so the Playwright suite — which runs without a real
- * Resend key — gets predictable "email sent" behavior on purpose, not by
- * falling through an unconfigured-transport branch.
+ * this function must never resolve successfully without actually sending.
  */
 export async function sendBankTransferEmail(
   params: EmailParams,
 ): Promise<void> {
-  if (process.env.E2E_TESTING) {
-    return;
-  }
-
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    throw new Error(
-      "RESEND_API_KEY is not configured; cannot send the bank-transfer email",
-    );
-  }
-  const from = process.env.RESEND_FROM ?? "noreply@lacourdehaut.fr";
-
   const copy = COPY[params.locale] ?? COPY.en!;
   const { subject, html } = renderTemplate(params, copy);
 
-  const resend = new Resend(apiKey);
-  await resend.emails.send({
-    from,
-    to: params.guest.email,
-    subject,
-    html,
-  });
+  await sendEmail({ to: params.guest.email, subject, html });
 }

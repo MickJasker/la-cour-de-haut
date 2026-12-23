@@ -6,7 +6,6 @@ import {
 } from "@tanstack/react-form-nextjs";
 import { getTranslations } from "@/i18n/server";
 import { waitUntil } from "@vercel/functions";
-import { Resend } from "resend";
 import { electronicFormatIBAN } from "ibantools";
 import {
   calculateTotalNights,
@@ -20,6 +19,7 @@ import { isRangeAvailable, getBookedDays } from "@/lib/booking/availability";
 import { defaultLocale, hasLocale } from "@/i18n/routing";
 import { getCountryName } from "@/lib/countries";
 import { getBaseUrl } from "@/lib/base-url";
+import { sendEmail } from "@/lib/email";
 
 const serverValidate = createServerValidate({
   ...formOpts,
@@ -96,13 +96,9 @@ async function sendOwnerNotification(data: {
   endDate: string;
   pricePerNight: number;
 }) {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.RESEND_FROM ?? "noreply@lacourdehaut.fr";
   const to = process.env.OWNER_EMAIL;
 
-  if (!apiKey || !to) return; // skip in dev when not configured
-
-  const resend = new Resend(apiKey);
+  if (!process.env.RESEND_API_KEY || !to) return; // skip in dev when not configured
 
   const currencyFormatter = new Intl.NumberFormat("nl-NL", {
     style: "currency",
@@ -125,8 +121,7 @@ async function sendOwnerNotification(data: {
 
   const totalPrice = data.pricePerNight * totalNights + tourismTax;
 
-  await resend.emails.send({
-    from,
+  await sendEmail({
     to,
     replyTo: data.email,
     subject: `Nieuwe boekingsaanvraag van ${data.name.replace(/[\r\n]/g, " ")}`,
