@@ -56,6 +56,7 @@ export async function createOwnerBlockAction(input: {
   revalidatePath("/admin");
   // A new block adds busy-ness to the exported feed (ADR-0024).
   updateTag(CACHE_TAGS.icalExport);
+  updateTag(CACHE_TAGS.availability);
   return { success: true, error: null };
 }
 
@@ -82,5 +83,6 @@ export async function deleteOwnerBlockAction(
   revalidatePath("/admin");
   // Removing a block frees dates in the exported feed (ADR-0024).
   updateTag(CACHE_TAGS.icalExport);
+  updateTag(CACHE_TAGS.availability);
   return { success: true, error: null };
 }

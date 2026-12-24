@@ -23,6 +23,12 @@ export const CACHE_TAGS = {
   // (revocation). One tag for all token URLs, since every data change affects
   // every subscriber (ADR-0024).
   icalExport: "ical-export",
+  // The booking calendar's cached disabled days (`getBookedDays`). Separate
+  // from `icalExport` on purpose: sharing it would make every iCal source
+  // edit refill the export feeds and wake Neon. Written by every mutation
+  // that changes busy-ness: booking transitions, owner blocks, and inbound
+  // iCal source edits.
+  availability: "availability",
 } as const;
 
 export type CacheTag = (typeof CACHE_TAGS)[keyof typeof CACHE_TAGS];

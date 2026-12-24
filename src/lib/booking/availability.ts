@@ -1,6 +1,8 @@
 import "server-only";
 import { z } from "zod";
 import { connection } from "next/server";
+import { cacheLife, cacheTag } from "next/cache";
+import { CACHE_TAGS } from "@/lib/cache-tags";
 import type { BusyInterval } from "@/db/schema";
 import { fetchIcalFeed, type IcalFetchResult } from "./ical-fetch";
 import {
@@ -18,11 +20,9 @@ import {
 export type { BusyInterval };
 
 // Matches the lazy-refresh threshold documented in CONTEXT.md and ADR-0005
-// (DB-materialized lazy refresh) — a source is re-fetched on read once its
-// last attempt is older than 30 minutes. Each refresh is a DB write that
-// wakes Neon, so this bounds both the wake-ups and the staleness of imported
-// busy dates.
-const REFRESH_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
+// (DB-materialized lazy refresh) — a source is re-fetched once its last
+// attempt is older than 5 minutes.
+const REFRESH_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
 
 const busyIntervalSchema = z.array(
   z.object({ start: z.string(), end: z.string() }),
@@ -56,7 +56,7 @@ const defaultDeps: AvailabilityDeps = {
 };
 
 /**
- * Checks whether the source's cache is stale (older than 30 minutes, or never
+ * Checks whether the source's cache is stale (older than 5 minutes, or never
  * synced). If stale, fetches fresh data and writes it back through the store.
  * Returns the current intervals: fresh on success, last-known-good on
  * failure, and empty for a never-synced source that fails (fail-open,
@@ -178,7 +178,7 @@ export async function readOwnerBlocks(
  * (`isRangeAvailable` in book/action.ts), and the admin confirm guard
  * (lifecycle.ts) — with no caller changes.
  *
- * Stale sources (>30 minutes) are lazily re-fetched; failures retain
+ * Stale sources (>5 minutes) are lazily re-fetched; failures retain
  * last-known-good intervals (ADR-0005). A never-synced source that fails
  * contributes no intervals (fail-open).
  *
@@ -193,10 +193,22 @@ export async function readOwnerBlocks(
 export async function getBusyIntervals(
   deps: AvailabilityDeps = defaultDeps,
 ): Promise<BusyInterval[]> {
+  await connection();
+  return readBusyIntervals(deps);
+}
+
+/**
+ * The `connection()`-free body of `getBusyIntervals`, so the `"use cache"`
+ * calendar read below can call it (`connection()` is illegal in a cache
+ * scope). Same merge, same lazy refresh.
+ */
+async function readBusyIntervals(
+  deps: AvailabilityDeps,
+): Promise<BusyInterval[]> {
   const [sources, holds, blocks] = await Promise.all([
     deps.store.listEnabledIcalSources(),
-    getDirectBookings(deps),
-    getOwnerBlocks(deps),
+    readDirectBookings(deps),
+    readOwnerBlocks(deps),
   ]);
 
   const intervals: BusyInterval[] = [...holds, ...blocks].map((i) => ({
@@ -216,7 +228,7 @@ export async function getBusyIntervals(
 }
 
 /**
- * Ensures every enabled iCal source's cache is fresh (≤30 minutes), re-fetching
+ * Ensures every enabled iCal source's cache is fresh (≤5 minutes), re-fetching
  * stale ones and writing the result back through the store — the same lazy
  * refresh `getBusyIntervals` performs, exposed as a bare side effect.
  *
@@ -252,11 +264,43 @@ export async function isRangeAvailable(
 /**
  * The other half of the availability seam: "which days are booked?" —
  * expands the merged busy intervals into a deduplicated list of date strings
- * for the booking calendar's disabled-dates.
+ * for the booking calendar's disabled-dates. Uncached, `connection()`-free:
+ * the body shared by the cached calendar read and the unit tests.
  */
-export async function getBookedDays(
+export async function readBookedDays(
   deps: AvailabilityDeps = defaultDeps,
 ): Promise<string[]> {
-  const busyIntervals = await getBusyIntervals(deps);
+  const busyIntervals = await readBusyIntervals(deps);
   return [...new Set(busyIntervals.flatMap(expandInterval))];
+}
+
+/**
+ * The `"use cache: remote"` seam for the booking calendar's disabled days
+ * (ADR-0005 amendment). A render used to run three DB reads (sources,
+ * bookings, blocks), and every query resets Neon's autosuspend timer. Here a
+ * cache hit touches the DB zero times; only a fill does: it refreshes stale
+ * iCal feeds (fetch + write-back) and reads the rest. `: remote` because
+ * plain `"use cache"` is per Lambda instance (ADR-0024, ADR-0031).
+ *
+ * Display only. The submit-time re-check and the admin confirm guard use the
+ * uncached `isRangeAvailable`, so a stale calendar can never double-book.
+ * Mutations that change busy-ness call `updateTag(CACHE_TAGS.availability)`.
+ */
+async function cachedBookedDays(): Promise<string[]> {
+  "use cache: remote";
+  // `expire` must exceed `revalidate`. Display staleness is therefore up to
+  // ~60 minutes plus source age; an expired hold only over-blocks.
+  cacheLife({ revalidate: 30 * 60, expire: 60 * 60 });
+  cacheTag(CACHE_TAGS.availability);
+  return readBookedDays();
+}
+
+/**
+ * The calendar's disabled days for the booking page. `connection()` stays
+ * outside the cache so builds never prerender (and so never query the DB or
+ * fetch feeds); only a cache miss touches the DB.
+ */
+export async function getBookedDays(): Promise<string[]> {
+  await connection();
+  return cachedBookedDays();
 }

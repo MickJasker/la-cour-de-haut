@@ -4,10 +4,11 @@ import {
   ServerValidateError,
   initialFormState,
 } from "@tanstack/react-form-nextjs";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { getDb } from "@/db";
 import { icalSource } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { CACHE_TAGS } from "@/lib/cache-tags";
 import { verifySession } from "@/lib/auth/session";
 import { sourceFormOpts, sourceFormServerSchema } from "./shared";
 
@@ -43,6 +44,7 @@ export async function addSourceAction(
       enabled: data.enabled,
     });
     revalidatePath("/admin/ical/import");
+    updateTag(CACHE_TAGS.availability);
     return { ...initialFormState, success: true };
   } catch (e) {
     if (e instanceof ServerValidateError) {
@@ -85,6 +87,7 @@ export async function updateSourceAction(
       })
       .where(eq(icalSource.id, id));
     revalidatePath("/admin/ical/import");
+    updateTag(CACHE_TAGS.availability);
     return { ...initialFormState, success: true };
   } catch (e) {
     if (e instanceof ServerValidateError) {
@@ -99,6 +102,7 @@ export async function toggleSourceAction(id: string, enabled: boolean) {
   const db = getDb();
   await db.update(icalSource).set({ enabled }).where(eq(icalSource.id, id));
   revalidatePath("/admin/ical/import");
+  updateTag(CACHE_TAGS.availability);
 }
 
 export async function deleteSourceAction(id: string) {
@@ -106,6 +110,7 @@ export async function deleteSourceAction(id: string) {
   const db = getDb();
   await db.delete(icalSource).where(eq(icalSource.id, id));
   revalidatePath("/admin/ical/import");
+  updateTag(CACHE_TAGS.availability);
 }
 
 export async function forceRefreshSourceAction(id: string) {
@@ -121,4 +126,5 @@ export async function forceRefreshSourceAction(id: string) {
     })
     .where(eq(icalSource.id, id));
   revalidatePath("/admin/ical/import");
+  updateTag(CACHE_TAGS.availability);
 }

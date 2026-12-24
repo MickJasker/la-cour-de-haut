@@ -20,6 +20,7 @@ const KNOWN_TAGS = new Set([
   "content",
   "pages",
   "ical-export",
+  "availability",
 ]);
 
 export async function POST(
