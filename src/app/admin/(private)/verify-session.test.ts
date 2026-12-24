@@ -1,41 +1,45 @@
 // @vitest-environment node
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import ts from "typescript";
+import type { Expression, Statement } from "oxc-parser";
+import { parseSync } from "oxc-parser";
 import { describe, expect, it } from "vitest";
 
-// Only statements the default export runs itself count: a call inside a nested
-// function may never execute.
+function isAwaitedVerifySession(node: Expression | null | undefined) {
+  return (
+    node?.type === "AwaitExpression" &&
+    node.argument.type === "CallExpression" &&
+    node.argument.callee.type === "Identifier" &&
+    node.argument.callee.name === "verifySession"
+  );
+}
+
+function runsAwaitedVerifySession(statement: Statement) {
+  if (statement.type === "ExpressionStatement") {
+    return isAwaitedVerifySession(statement.expression);
+  }
+  if (statement.type === "VariableDeclaration") {
+    return statement.declarations.some((d) => isAwaitedVerifySession(d.init));
+  }
+  return false;
+}
+
+// Only top-level statements of the default export count: a call inside a nested
+// function or a conditional branch may never execute.
 function awaitsVerifySession(source: string) {
-  const file = ts.createSourceFile(
-    "page.tsx",
-    source,
-    ts.ScriptTarget.Latest,
-    false,
-    ts.ScriptKind.TSX,
-  );
-  const page = file.statements.find(
-    (statement): statement is ts.FunctionDeclaration =>
-      ts.isFunctionDeclaration(statement) &&
-      !!(
-        ts.getCombinedModifierFlags(statement) & ts.ModifierFlags.ExportDefault
-      ),
-  );
+  const { program, errors } = parseSync("page.tsx", source);
+  if (errors.length > 0) {
+    throw new Error(errors.map((error) => error.message).join("\n"));
+  }
 
-  const visit = (node: ts.Node): boolean => {
-    if (ts.isFunctionLike(node)) return false;
-    if (
-      ts.isAwaitExpression(node) &&
-      ts.isCallExpression(node.expression) &&
-      ts.isIdentifier(node.expression.expression) &&
-      node.expression.expression.text === "verifySession"
-    ) {
-      return true;
-    }
-    return ts.forEachChild(node, visit) ?? false;
-  };
+  const exported = program.body.find(
+    (statement) => statement.type === "ExportDefaultDeclaration",
+  );
+  if (exported?.declaration.type !== "FunctionDeclaration") return false;
 
-  return page?.body?.statements.some(visit) ?? false;
+  return (
+    exported.declaration.body?.body.some(runsAwaitedVerifySession) ?? false
+  );
 }
 
 describe("awaitsVerifySession", () => {
@@ -63,6 +67,7 @@ describe("awaitsVerifySession", () => {
       "a call in a nested function",
       "const f = async () => await verifySession();",
     ],
+    ["a conditional call", "if (cond) await verifySession();"],
   ])("rejects %s", (_, body) => {
     expect(awaitsVerifySession(page(body))).toBe(false);
   });
