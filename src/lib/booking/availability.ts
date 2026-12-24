@@ -20,8 +20,8 @@ export type { BusyInterval };
 // Matches the lazy-refresh threshold documented in CONTEXT.md and ADR-0005
 // (DB-materialized lazy refresh) — a source is re-fetched on read once its
 // last attempt is older than 30 minutes. Each refresh is a DB write that
-// wakes Neon, so this is the documented maximum staleness of imported busy
-// dates (ADR-0005 amendment); the human confirm step backs it up.
+// wakes Neon, so this bounds both the wake-ups and the staleness of imported
+// busy dates.
 const REFRESH_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
 
 const busyIntervalSchema = z.array(
@@ -70,13 +70,17 @@ async function refreshSourceIfStale(
 
   // A failed attempt counts as an attempt: without this a broken feed would
   // be re-fetched (and its error re-written) on every render.
-  const lastAttemptAt = [source.lastSyncedAt, source.lastErrorAt]
-    .filter((d): d is Date => d !== null)
-    .reduce<Date | null>((a, b) => (a && a > b ? a : b), null);
+  const lastAttemptMs = Math.max(
+    source.lastSyncedAt?.getTime() ?? 0,
+    source.lastErrorAt?.getTime() ?? 0,
+  );
 
+  // No cache to fall back on (cleared by a URL change or force-sync): always
+  // re-fetch, even if an earlier attempt failed recently.
   const isStale =
-    !lastAttemptAt ||
-    now.getTime() - lastAttemptAt.getTime() > REFRESH_INTERVAL_MS;
+    lastAttemptMs === 0 ||
+    source.cachedIntervals === null ||
+    now.getTime() - lastAttemptMs > REFRESH_INTERVAL_MS;
 
   if (!isStale) {
     const parsed = busyIntervalSchema.safeParse(source.cachedIntervals);

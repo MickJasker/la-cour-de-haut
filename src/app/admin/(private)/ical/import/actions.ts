@@ -74,7 +74,14 @@ export async function updateSourceAction(
         url: data.url,
         enabled: data.enabled,
         // Only clear the cache when the URL changes to force an immediate re-fetch
-        ...(urlChanged ? { cachedIntervals: null, lastSyncedAt: null } : {}),
+        ...(urlChanged
+          ? {
+              cachedIntervals: null,
+              lastSyncedAt: null,
+              lastError: null,
+              lastErrorAt: null,
+            }
+          : {}),
       })
       .where(eq(icalSource.id, id));
     revalidatePath("/admin/ical/import");
@@ -106,7 +113,12 @@ export async function forceRefreshSourceAction(id: string) {
   const db = getDb();
   await db
     .update(icalSource)
-    .set({ cachedIntervals: null, lastSyncedAt: null })
+    .set({
+      cachedIntervals: null,
+      lastSyncedAt: null,
+      lastError: null,
+      lastErrorAt: null,
+    })
     .where(eq(icalSource.id, id));
   revalidatePath("/admin/ical/import");
 }

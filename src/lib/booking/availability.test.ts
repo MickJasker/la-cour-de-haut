@@ -578,6 +578,26 @@ describe("lazy iCal source refresh (ADR-0005), exercised through getBusyInterval
     expect(intervals).toEqual([{ start: "2027-07-01", end: "2027-07-03" }]);
   });
 
+  it("a source with no cached intervals is re-fetched even after a recent failed attempt", async () => {
+    const deps = makeDeps({
+      now: NOW,
+      sources: [
+        {
+          id: "s1",
+          url: "https://example.com/s1.ics",
+          cachedIntervals: null,
+          lastSyncedAt: null,
+          lastErrorAt: new Date(NOW.getTime() - 60 * 1000),
+        },
+      ],
+      fetchFeed: async () => ({ ok: true, intervals: [] }),
+    });
+
+    await getBusyIntervals(deps);
+
+    expect(deps.fetchFeed).toHaveBeenCalledTimes(1);
+  });
+
   it("a successful refresh writes cachedIntervals + lastSyncedAt back through the store", async () => {
     const staleSince = new Date(NOW.getTime() - 40 * 60 * 1000);
     const deps = makeDeps({
