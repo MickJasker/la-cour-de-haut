@@ -79,6 +79,11 @@
       matchPackageNames: ["oxlint", "oxlint-tsgolint"],
       enabled: false,
     },
+    {
+      description: "Hold: oxfmt is pre-1.0 and a bump can reformat the repo and fail the Format job. Upgrade by hand, run `pnpm format`, and put any reformat in its own commit (add it to .git-blame-ignore-revs). Lift once oxfmt is 1.x",
+      matchPackageNames: ["oxfmt"],
+      enabled: false,
+    },
 
     // Node is a deliberate decision, not a bot's: keep .nvmrc, engines.node,
     // CI node-version and @types/node (tracks the runtime major) unmanaged.
