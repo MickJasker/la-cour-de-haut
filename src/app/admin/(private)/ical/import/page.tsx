@@ -21,7 +21,7 @@ export default async function SettingsPage() {
         <section className="space-y-4">
           <h2 className="text-lg font-medium">iCal-bronnen</h2>
           <p className="text-sm text-gray-500">
-            Feeds worden lui vernieuwd — een bron ouder dan 5 minuten wordt
+            Feeds worden lui vernieuwd — een bron ouder dan 30 minuten wordt
             opnieuw opgehaald bij het laden van het boekingsformulier. Gebruik
             &ldquo;Geforceerd synchroniseren&rdquo; om de cache onmiddellijk te
             wissen.

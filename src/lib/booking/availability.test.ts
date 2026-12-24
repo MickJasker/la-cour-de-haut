@@ -249,6 +249,8 @@ function createFakeStore(opts: {
     },
     async recordIcalSyncError(id, error, erroredAt) {
       syncErrorCalls.push({ id, error, erroredAt });
+      const source = sources.find((s) => s.id === id);
+      if (source) source.lastErrorAt = erroredAt;
     },
     async listDirectBookings() {
       return bookings;
@@ -323,6 +325,7 @@ describe("isRangeAvailable / getBookedDays / getBusyIntervals — the public ava
           url: "https://example.com/s1.ics",
           cachedIntervals: null,
           lastSyncedAt: null,
+          lastErrorAt: null,
         },
       ],
       fetchFeed: async () => ({
@@ -369,6 +372,7 @@ describe("isRangeAvailable / getBookedDays / getBusyIntervals — the public ava
           url: "https://example.com/s1.ics",
           cachedIntervals: null,
           lastSyncedAt: null,
+          lastErrorAt: null,
         },
       ],
       fetchFeed: async () => ({
@@ -437,6 +441,7 @@ describe("isRangeAvailable / getBookedDays / getBusyIntervals — the public ava
           url: "https://example.com/s1.ics",
           cachedIntervals: null,
           lastSyncedAt: null,
+          lastErrorAt: null,
         },
       ],
       fetchFeed: async () => ({
@@ -481,7 +486,7 @@ describe("lazy iCal source refresh (ADR-0005), exercised through getBusyInterval
     vi.clearAllMocks();
   });
 
-  it("a source synced under 5 minutes ago is not re-fetched; cached intervals are used as-is", async () => {
+  it("a source synced under 30 minutes ago is not re-fetched; cached intervals are used as-is", async () => {
     const twoMinutesAgo = new Date(NOW.getTime() - 2 * 60 * 1000);
     const deps = makeDeps({
       now: NOW,
@@ -491,6 +496,7 @@ describe("lazy iCal source refresh (ADR-0005), exercised through getBusyInterval
           url: "https://example.com/s1.ics",
           cachedIntervals: [{ start: "2027-07-01", end: "2027-07-03" }],
           lastSyncedAt: twoMinutesAgo,
+          lastErrorAt: null,
         },
       ],
     });
@@ -501,8 +507,8 @@ describe("lazy iCal source refresh (ADR-0005), exercised through getBusyInterval
     expect(intervals).toEqual([{ start: "2027-07-01", end: "2027-07-03" }]);
   });
 
-  it("a source synced exactly 5 minutes ago is still fresh (boundary is exclusive)", async () => {
-    const exactlyFiveMinutesAgo = new Date(NOW.getTime() - 5 * 60 * 1000);
+  it("a source synced exactly 30 minutes ago is still fresh (boundary is exclusive)", async () => {
+    const exactlyThirtyMinutesAgo = new Date(NOW.getTime() - 30 * 60 * 1000);
     const deps = makeDeps({
       now: NOW,
       sources: [
@@ -510,7 +516,8 @@ describe("lazy iCal source refresh (ADR-0005), exercised through getBusyInterval
           id: "s1",
           url: "https://example.com/s1.ics",
           cachedIntervals: [{ start: "2027-07-01", end: "2027-07-03" }],
-          lastSyncedAt: exactlyFiveMinutesAgo,
+          lastSyncedAt: exactlyThirtyMinutesAgo,
+          lastErrorAt: null,
         },
       ],
     });
@@ -520,8 +527,8 @@ describe("lazy iCal source refresh (ADR-0005), exercised through getBusyInterval
     expect(deps.fetchFeed).not.toHaveBeenCalled();
   });
 
-  it("a source synced more than 5 minutes ago is re-fetched", async () => {
-    const sixMinutesAgo = new Date(NOW.getTime() - 6 * 60 * 1000);
+  it("a source synced more than 30 minutes ago is re-fetched", async () => {
+    const thirtyOneMinutesAgo = new Date(NOW.getTime() - 31 * 60 * 1000);
     const deps = makeDeps({
       now: NOW,
       sources: [
@@ -529,7 +536,8 @@ describe("lazy iCal source refresh (ADR-0005), exercised through getBusyInterval
           id: "s1",
           url: "https://example.com/s1.ics",
           cachedIntervals: [{ start: "2027-07-01", end: "2027-07-03" }],
-          lastSyncedAt: sixMinutesAgo,
+          lastSyncedAt: thirtyOneMinutesAgo,
+          lastErrorAt: null,
         },
       ],
       fetchFeed: async () => ({
@@ -548,8 +556,30 @@ describe("lazy iCal source refresh (ADR-0005), exercised through getBusyInterval
     expect(intervals).toEqual([{ start: "2027-08-01", end: "2027-08-03" }]);
   });
 
+  it("a source whose last attempt failed under 30 minutes ago is not re-fetched, so a broken feed does not write on every render", async () => {
+    const fiveMinutesAgo = new Date(NOW.getTime() - 5 * 60 * 1000);
+    const deps = makeDeps({
+      now: NOW,
+      sources: [
+        {
+          id: "s1",
+          url: "https://example.com/s1.ics",
+          cachedIntervals: [{ start: "2027-07-01", end: "2027-07-03" }],
+          lastSyncedAt: new Date(NOW.getTime() - 3 * 60 * 60 * 1000),
+          lastErrorAt: fiveMinutesAgo,
+        },
+      ],
+    });
+
+    const intervals = await getBusyIntervals(deps);
+
+    expect(deps.fetchFeed).not.toHaveBeenCalled();
+    expect(deps.store.syncErrorCalls).toHaveLength(0);
+    expect(intervals).toEqual([{ start: "2027-07-01", end: "2027-07-03" }]);
+  });
+
   it("a successful refresh writes cachedIntervals + lastSyncedAt back through the store", async () => {
-    const staleSince = new Date(NOW.getTime() - 10 * 60 * 1000);
+    const staleSince = new Date(NOW.getTime() - 40 * 60 * 1000);
     const deps = makeDeps({
       now: NOW,
       sources: [
@@ -558,6 +588,7 @@ describe("lazy iCal source refresh (ADR-0005), exercised through getBusyInterval
           url: "https://example.com/s1.ics",
           cachedIntervals: [{ start: "2000-01-01", end: "2000-01-02" }],
           lastSyncedAt: staleSince,
+          lastErrorAt: null,
         },
       ],
       fetchFeed: async () => ({
@@ -579,7 +610,7 @@ describe("lazy iCal source refresh (ADR-0005), exercised through getBusyInterval
   });
 
   it("a failed refresh writes the error back through the store and retains last-known-good intervals", async () => {
-    const staleSince = new Date(NOW.getTime() - 10 * 60 * 1000);
+    const staleSince = new Date(NOW.getTime() - 40 * 60 * 1000);
     const deps = makeDeps({
       now: NOW,
       sources: [
@@ -588,6 +619,7 @@ describe("lazy iCal source refresh (ADR-0005), exercised through getBusyInterval
           url: "https://example.com/s1.ics",
           cachedIntervals: [{ start: "2027-05-01", end: "2027-05-03" }],
           lastSyncedAt: staleSince,
+          lastErrorAt: null,
         },
       ],
       fetchFeed: async () => ({ ok: false, error: "HTTP 500" }),
@@ -612,6 +644,7 @@ describe("lazy iCal source refresh (ADR-0005), exercised through getBusyInterval
           url: "https://example.com/s1.ics",
           cachedIntervals: null,
           lastSyncedAt: null,
+          lastErrorAt: null,
         },
       ],
       fetchFeed: async () => ({ ok: false, error: "ENOTFOUND" }),
@@ -638,6 +671,7 @@ describe("lazy iCal source refresh (ADR-0005), exercised through getBusyInterval
           url: "https://example.com/s1.ics",
           cachedIntervals: null,
           lastSyncedAt: null,
+          lastErrorAt: null,
         },
       ],
       fetchFeed: async () => ({
@@ -661,6 +695,7 @@ describe("lazy iCal source refresh (ADR-0005), exercised through getBusyInterval
           url: "https://example.com/s1.ics",
           cachedIntervals: [{ start: "2027-07-01", end: "2027-07-03" }],
           lastSyncedAt: twoMinutesAgo,
+          lastErrorAt: null,
         },
       ],
     });
@@ -750,7 +785,7 @@ describe("refreshIcalSourcesIfStale — the bare refresh side effect for direct 
   });
 
   it("re-fetches a stale source and writes the result back through the store", async () => {
-    const staleSince = new Date(NOW.getTime() - 10 * 60 * 1000);
+    const staleSince = new Date(NOW.getTime() - 40 * 60 * 1000);
     const deps = makeDeps({
       now: NOW,
       sources: [
@@ -759,6 +794,7 @@ describe("refreshIcalSourcesIfStale — the bare refresh side effect for direct 
           url: "https://example.com/s1.ics",
           cachedIntervals: [{ start: "2000-01-01", end: "2000-01-02" }],
           lastSyncedAt: staleSince,
+          lastErrorAt: null,
         },
       ],
       fetchFeed: async () => ({
@@ -788,6 +824,7 @@ describe("refreshIcalSourcesIfStale — the bare refresh side effect for direct 
           url: "https://example.com/s1.ics",
           cachedIntervals: [{ start: "2027-07-01", end: "2027-07-03" }],
           lastSyncedAt: twoMinutesAgo,
+          lastErrorAt: null,
         },
       ],
     });
@@ -800,7 +837,7 @@ describe("refreshIcalSourcesIfStale — the bare refresh side effect for direct 
   });
 
   it("a failed refresh records the error without throwing", async () => {
-    const staleSince = new Date(NOW.getTime() - 10 * 60 * 1000);
+    const staleSince = new Date(NOW.getTime() - 40 * 60 * 1000);
     const deps = makeDeps({
       now: NOW,
       sources: [
@@ -809,6 +846,7 @@ describe("refreshIcalSourcesIfStale — the bare refresh side effect for direct 
           url: "https://example.com/s1.ics",
           cachedIntervals: [{ start: "2027-05-01", end: "2027-05-03" }],
           lastSyncedAt: staleSince,
+          lastErrorAt: null,
         },
       ],
       fetchFeed: async () => ({ ok: false, error: "HTTP 500" }),

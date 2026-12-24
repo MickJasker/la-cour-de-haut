@@ -19,3 +19,10 @@ Model each feed as a first-class `ical_source` row that materializes its own las
 - Two concurrent stale reads can both fetch and upsert. Idempotent and harmless at this traffic; not guarded.
 - **Recurring events (`RRULE`) are not expanded.** Airbnb and Natuurhuisje publish concrete one-off blocks; a future source that uses recurrence rules would silently miss busy dates until expansion is added. _(Addressed in issue #32: `fetchIcalFeed` now expands `RRULE` occurrences — including `EXDATE`/`RECURRENCE-ID` overrides — bounded to a forward window matching the booking calendar's 12-month horizon; see `src/lib/ical-fetch.ts`.)_
 - Diverges from the issue's literal "ISR" wording, but keeps the public surface off the network on most requests without a cron.
+
+## Amendment (2026-12-24): 30-minute refresh, failed attempts throttled
+
+Every stale refresh is a read plus a write on `ical_source`, and each one resets Neon's 5-minute autosuspend timer. At 5 minutes, booking-page renders (and bots) woke prod compute often (#279). The threshold is now **30 minutes**, measured from the latest attempt — `max(lastSyncedAt, lastErrorAt)` — so a failing feed is retried at the same cadence instead of on every render. A render with a fresh source makes no write. `lastSyncedAt` and `lastError` keep their meaning, so `/admin/settings` stays truthful.
+
+- **Documented maximum staleness of imported busy dates: 30 minutes.** Acceptable because the human confirm + bank-transfer step remains the real double-booking safeguard.
+- Rejected: a scheduled refresh (a cron every few minutes would itself keep Neon awake around the clock, worse than lazy), and skipping the write when intervals are unchanged (the sync timestamp still has to be recorded, or every render would re-fetch).

@@ -18,9 +18,11 @@ import {
 export type { BusyInterval };
 
 // Matches the lazy-refresh threshold documented in CONTEXT.md and ADR-0005
-// (DB-materialized lazy refresh) — a source is re-fetched on read once it's
-// older than 5 minutes.
-const REFRESH_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
+// (DB-materialized lazy refresh) — a source is re-fetched on read once its
+// last attempt is older than 30 minutes. Each refresh is a DB write that
+// wakes Neon, so this is the documented maximum staleness of imported busy
+// dates (ADR-0005 amendment); the human confirm step backs it up.
+const REFRESH_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
 
 const busyIntervalSchema = z.array(
   z.object({ start: z.string(), end: z.string() }),
@@ -54,7 +56,7 @@ const defaultDeps: AvailabilityDeps = {
 };
 
 /**
- * Checks whether the source's cache is stale (older than 5 minutes, or never
+ * Checks whether the source's cache is stale (older than 30 minutes, or never
  * synced). If stale, fetches fresh data and writes it back through the store.
  * Returns the current intervals: fresh on success, last-known-good on
  * failure, and empty for a never-synced source that fails (fail-open,
@@ -66,9 +68,15 @@ async function refreshSourceIfStale(
 ): Promise<BusyInterval[]> {
   const now = clock();
 
+  // A failed attempt counts as an attempt: without this a broken feed would
+  // be re-fetched (and its error re-written) on every render.
+  const lastAttemptAt = [source.lastSyncedAt, source.lastErrorAt]
+    .filter((d): d is Date => d !== null)
+    .reduce<Date | null>((a, b) => (a && a > b ? a : b), null);
+
   const isStale =
-    !source.lastSyncedAt ||
-    now.getTime() - source.lastSyncedAt.getTime() > REFRESH_INTERVAL_MS;
+    !lastAttemptAt ||
+    now.getTime() - lastAttemptAt.getTime() > REFRESH_INTERVAL_MS;
 
   if (!isStale) {
     const parsed = busyIntervalSchema.safeParse(source.cachedIntervals);
@@ -166,7 +174,7 @@ export async function readOwnerBlocks(
  * (`isRangeAvailable` in book/action.ts), and the admin confirm guard
  * (lifecycle.ts) — with no caller changes.
  *
- * Stale sources (>5 minutes) are lazily re-fetched; failures retain
+ * Stale sources (>30 minutes) are lazily re-fetched; failures retain
  * last-known-good intervals (ADR-0005). A never-synced source that fails
  * contributes no intervals (fail-open).
  *
@@ -204,7 +212,7 @@ export async function getBusyIntervals(
 }
 
 /**
- * Ensures every enabled iCal source's cache is fresh (≤5 minutes), re-fetching
+ * Ensures every enabled iCal source's cache is fresh (≤30 minutes), re-fetching
  * stale ones and writing the result back through the store — the same lazy
  * refresh `getBusyIntervals` performs, exposed as a bare side effect.
  *
