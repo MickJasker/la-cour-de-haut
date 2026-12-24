@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { locales, type Locale } from "@/i18n/routing";
-import { getTranslations } from "@/i18n/server";
+import { getTranslations, requireLocale } from "@/i18n/server";
 import { Link } from "@/i18n/navigation";
 import { SiteHeader } from "@/components/sections/site-header";
 import { Button } from "@/components/ui/button";
@@ -12,6 +11,7 @@ import {
 import { pickLocalized } from "@/lib/translation/localized-field";
 import { truncateForMeta } from "@/lib/seo/meta-text";
 import { buildPoiJsonLd } from "@/lib/seo/poi-jsonld";
+import { languageAlternates } from "@/lib/seo/language-alternates";
 import { getBaseUrl } from "@/lib/base-url";
 import { PoiSection } from "@/components/sections/poi";
 
@@ -35,7 +35,7 @@ export async function generateMetadata({
   const item = await getPublishedPoiBySlug(slug);
   if (!item) return {};
 
-  const loc = locale as Locale;
+  const loc = requireLocale(locale);
   const title = pickLocalized(item.title, loc);
   const description = truncateForMeta(pickLocalized(item.body, loc));
 
@@ -44,10 +44,7 @@ export async function generateMetadata({
     description,
     alternates: {
       canonical: `${BASE_URL}/${locale}/poi/${slug}`,
-      languages: Object.fromEntries([
-        ...locales.map((l) => [l, `${BASE_URL}/${l}/poi/${slug}`]),
-        ["x-default", `${BASE_URL}/nl/poi/${slug}`],
-      ]),
+      languages: languageAlternates(`/poi/${slug}`),
     },
     // og:image comes from the poi opengraph-image route file.
     openGraph: {
@@ -64,15 +61,15 @@ export default async function PoiPage({
   params: Promise<{ locale: string; slug: string }>;
 }) {
   const { locale, slug } = await params;
+  const loc = requireLocale(locale);
   const t = await getTranslations({
-    locale: locale as Locale,
+    locale: loc,
     namespace: "booking",
   });
 
   // Cached read (dedupes with generateMetadata); null for the placeholder slug
   // or an unpublished POI, in which case PoiDetailLoader renders notFound().
   const item = await getPublishedPoiBySlug(slug);
-  const loc = locale as Locale;
   const jsonLd = item
     ? buildPoiJsonLd({
         locale,
@@ -108,9 +105,9 @@ export default async function PoiPage({
       />
       <main>
         <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col p-10">
-          <PoiDetailLoader slug={slug} locale={locale as Locale} />
+          <PoiDetailLoader slug={slug} locale={loc} />
         </div>
-        <PoiSection locale={locale as Locale} />
+        <PoiSection locale={loc} />
       </main>
     </>
   );

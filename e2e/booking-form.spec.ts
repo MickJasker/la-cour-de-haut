@@ -112,15 +112,11 @@ test.describe("booking form — standalone page (/nl/book)", () => {
 
     // Wait until to !== from — react-day-picker sets from=to on first click.
     await page.waitForFunction(() => {
-      const from = (
-        document.querySelector(
-          "input[name='stayDates.from']",
-        ) as HTMLInputElement | null
+      const from = document.querySelector<HTMLInputElement>(
+        "input[name='stayDates.from']",
       )?.value;
-      const to = (
-        document.querySelector(
-          "input[name='stayDates.to']",
-        ) as HTMLInputElement | null
+      const to = document.querySelector<HTMLInputElement>(
+        "input[name='stayDates.to']",
       )?.value;
       return !!from && !!to && from !== to;
     });
@@ -196,15 +192,11 @@ test.describe("booking form — long-stay discount", () => {
     }
     await page.locator(`button[aria-label="${toAriaLabel(checkout)}"]`).click();
     await page.waitForFunction(() => {
-      const from = (
-        document.querySelector(
-          "input[name='stayDates.from']",
-        ) as HTMLInputElement | null
+      const from = document.querySelector<HTMLInputElement>(
+        "input[name='stayDates.from']",
       )?.value;
-      const to = (
-        document.querySelector(
-          "input[name='stayDates.to']",
-        ) as HTMLInputElement | null
+      const to = document.querySelector<HTMLInputElement>(
+        "input[name='stayDates.to']",
       )?.value;
       return !!from && !!to && from !== to;
     });
@@ -380,15 +372,11 @@ test.describe("booking form — payment-schedule breakdown", () => {
     await pickDay(page, checkin);
     await pickDay(page, checkout);
     await page.waitForFunction(() => {
-      const from = (
-        document.querySelector(
-          "input[name='stayDates.from']",
-        ) as HTMLInputElement | null
+      const from = document.querySelector<HTMLInputElement>(
+        "input[name='stayDates.from']",
       )?.value;
-      const to = (
-        document.querySelector(
-          "input[name='stayDates.to']",
-        ) as HTMLInputElement | null
+      const to = document.querySelector<HTMLInputElement>(
+        "input[name='stayDates.to']",
       )?.value;
       return !!from && !!to && from !== to;
     });

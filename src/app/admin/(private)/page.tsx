@@ -193,18 +193,14 @@ export default async function AdminPage() {
   ]);
 
   const { newRequests, overdue, approaching, brokenFeeds, upcoming } =
-    computeDashboard(
-      bookings as BookingRow[],
-      sources as IcalSourceRow[],
-      today,
-    );
+    computeDashboard(bookings, sources, today);
 
   // Everything that occupies dates (active direct bookings + iCal
   // intervals), for the month-grid calendar. Expired holds are excluded by
   // the shared ADR-0004 predicate inside computeOccupancyEntries.
   const occupancyEntries = computeOccupancyEntries(
-    bookings as BookingRow[],
-    sources as IcalSourceRow[],
+    bookings,
+    sources,
     blocks,
     today,
   );

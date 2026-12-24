@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { getTranslations } from "@/i18n/server";
-import { locales, type Locale } from "@/i18n/routing";
+import { getTranslations, requireLocale } from "@/i18n/server";
+import { languageAlternates } from "@/lib/seo/language-alternates";
 import { getBaseUrl } from "@/lib/base-url";
 
 const BASE_URL = getBaseUrl();
@@ -23,7 +23,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({
-    locale: locale as Locale,
+    locale: requireLocale(locale),
     namespace: "metadata.book",
   });
   return {
@@ -31,10 +31,7 @@ export async function generateMetadata({
     description: t("description"),
     alternates: {
       canonical: `${BASE_URL}/${locale}/book`,
-      languages: Object.fromEntries([
-        ...locales.map((loc) => [loc, `${BASE_URL}/${loc}/book`]),
-        ["x-default", `${BASE_URL}/nl/book`],
-      ]),
+      languages: languageAlternates("/book"),
     },
     openGraph: { url: `${BASE_URL}/${locale}/book` },
   };
@@ -46,7 +43,7 @@ export default async function BookPage({
   params: Promise<{ locale: string }>;
 }) {
   const t = await getTranslations({
-    locale: (await params).locale as Locale,
+    locale: requireLocale((await params).locale),
     namespace: "booking",
   });
   const bookedDates = getBookedDatesAction();

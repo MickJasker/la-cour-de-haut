@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { getTranslations } from "@/i18n/server";
-import type { Locale } from "@/i18n/routing";
+import { getTranslations, requireLocale } from "@/i18n/server";
 import { BookModalClient } from "./book-modal-client";
 
 import {
@@ -16,7 +15,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({
-    locale: locale as Locale,
+    locale: requireLocale(locale),
     namespace: "metadata.book",
   });
   return {

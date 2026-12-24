@@ -232,7 +232,12 @@ export const settingsRegistry = {
 
 export type SettingKey = keyof typeof settingsRegistry;
 
-export const allSettingKeys = Object.keys(settingsRegistry) as SettingKey[];
+function isSettingKey(key: string): key is SettingKey {
+  return Object.hasOwn(settingsRegistry, key);
+}
+
+export const allSettingKeys =
+  Object.keys(settingsRegistry).filter(isSettingKey);
 
 /** Display metadata for each section, in render order. */
 export const sectionMeta: Record<

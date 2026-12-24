@@ -3,6 +3,6 @@ export const defaultLocale = "nl" as const;
 
 export type Locale = (typeof locales)[number];
 
-export function hasLocale(value: string | undefined | null): value is Locale {
-  return value != null && (locales as readonly string[]).includes(value);
+export function hasLocale(value: unknown): value is Locale {
+  return locales.some((locale) => locale === value);
 }

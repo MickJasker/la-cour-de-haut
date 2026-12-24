@@ -46,9 +46,9 @@ const serverValidate = createServerValidate({
 
 function parseLocalizedField(formData: FormData, key: string) {
   const raw = formData.get(key);
-  const parsed =
+  const parsed: unknown =
     typeof raw === "string"
-      ? (() => {
+      ? ((): unknown => {
           try {
             return JSON.parse(raw);
           } catch {

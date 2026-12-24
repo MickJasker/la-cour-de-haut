@@ -41,7 +41,7 @@ type WalkNode = { type?: string; text?: string; children?: WalkNode[] };
  * runtime, safe to import from client form code.
  */
 export function hasEditorText(state: SerializedEditorState): boolean {
-  const stack: WalkNode[] = [state.root as WalkNode];
+  const stack: WalkNode[] = [state.root];
   while (stack.length > 0) {
     const node = stack.pop();
     if (!node) continue;

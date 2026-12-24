@@ -10,6 +10,7 @@ import {
   htmlToEditorState,
 } from "@/lib/content/lexical/bridge";
 import { translateText } from "@/lib/translation/translate";
+import { isRecord } from "@/lib/is-record";
 import { hasEditorText } from "@/lib/content/lexical/empty-state";
 
 /**
@@ -28,11 +29,11 @@ function canonicalize(value: unknown): unknown {
   if (Array.isArray(value)) {
     return value.map(canonicalize);
   }
-  if (value !== null && typeof value === "object") {
-    const sortedKeys = Object.keys(value as Record<string, unknown>).sort();
+  if (isRecord(value)) {
+    const sortedKeys = Object.keys(value).sort();
     const result: Record<string, unknown> = {};
     for (const key of sortedKeys) {
-      result[key] = canonicalize((value as Record<string, unknown>)[key]);
+      result[key] = canonicalize(value[key]);
     }
     return result;
   }

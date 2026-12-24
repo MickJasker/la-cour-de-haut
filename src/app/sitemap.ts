@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { locales } from "@/i18n/routing";
 import { getPublishedPoiSitemapEntries } from "@/lib/content/poi-queries";
 import { getPublishedPageSitemapEntries } from "@/lib/pages/page-queries";
+import { languageAlternates } from "@/lib/seo/language-alternates";
 import { getBaseUrl } from "@/lib/base-url";
 
 const BASE_URL = getBaseUrl();
@@ -38,10 +39,7 @@ function entriesForPath(
   return locales.map((locale) => ({
     url: `${BASE_URL}/${locale}${path}`,
     alternates: {
-      languages: Object.fromEntries([
-        ...locales.map((loc) => [loc, `${BASE_URL}/${loc}${path}`]),
-        ["x-default", `${BASE_URL}/nl${path}`],
-      ]),
+      languages: languageAlternates(path),
     },
     ...options,
   }));

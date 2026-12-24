@@ -371,7 +371,7 @@ describe("applyTransition — confirm", () => {
 
     // Sanity check that the settings price (999) never leaks in.
     const settingsBasedTotal = priceForBase(
-      mockSettings.price_per_night!,
+      mockSettings.price_per_night,
     ).totalPrice;
     expect(expected.totalPrice).not.toBe(settingsBasedTotal);
   });

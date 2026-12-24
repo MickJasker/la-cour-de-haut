@@ -8,23 +8,37 @@ import {
   type PaymentScheduleSettings,
 } from "@/lib/booking/payment-schedule";
 
-export const formOpts = formOptions({
-  defaultValues: {
-    name: "",
-    email: "",
-    phone: "",
-    guestCount: "2" as "1" | "2",
-    stayDates: {
-      from: "",
-      to: "",
-    },
-    address: "",
-    postalCode: "",
-    city: "",
-    country: "",
-    iban: "",
+type BookingFormValues = {
+  name: string;
+  email: string;
+  phone: string;
+  guestCount: "1" | "2";
+  stayDates: { from: string; to: string };
+  address: string;
+  postalCode: string;
+  city: string;
+  country: string;
+  iban: string;
+};
+
+const defaultValues: BookingFormValues = {
+  name: "",
+  email: "",
+  phone: "",
+  guestCount: "2",
+  stayDates: {
+    from: "",
+    to: "",
   },
-});
+  address: "",
+  postalCode: "",
+  city: "",
+  country: "",
+  iban: "",
+};
+
+export const formOpts = formOptions({ defaultValues });
+
 export function createBookingFormSchema(
   t: (key: string) => string,
   { requireIban = false }: { requireIban?: boolean } = {},

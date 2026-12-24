@@ -41,7 +41,7 @@ test.describe("availability — iCal source busy dates block the calendar", () =
   });
 
   test("navigates to the month containing blocked dates", async ({ page }) => {
-    await navigateToDate(page, blockedDates[0]!);
+    await navigateToDate(page, blockedDates[0]);
     // checkoutDate may be in the next month when the blocked interval spans a
     // month boundary — its visibility is verified in the dedicated checkout test.
   });
@@ -55,8 +55,8 @@ test.describe("availability — iCal source busy dates block the calendar", () =
     // departure follows it, and the server-side conflict check is the hard
     // guard. Only days interior to the interval are greyed out.
     const [changeoverDay, ...interiorDates] = blockedDates;
-    await navigateToDate(page, changeoverDay!);
-    await expect(dayButtonForDate(page, changeoverDay!)).not.toBeDisabled();
+    await navigateToDate(page, changeoverDay);
+    await expect(dayButtonForDate(page, changeoverDay)).not.toBeDisabled();
     for (const date of interiorDates) {
       await navigateToDate(page, date);
       await expect(dayButtonForDate(page, date)).toBeDisabled();

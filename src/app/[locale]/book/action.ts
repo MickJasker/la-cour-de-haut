@@ -14,6 +14,7 @@ import { bookingRequest } from "@/db/schema";
 import { isRangeAvailable, getBookedDays } from "@/lib/booking/availability";
 import { priceStay } from "@/lib/booking/pricing";
 import { defaultLocale, hasLocale } from "@/i18n/routing";
+import { isRecord } from "@/lib/is-record";
 import { getCountryName } from "@/lib/countries";
 import { getBaseUrl } from "@/lib/base-url";
 import { escapeHtml, sendEmail } from "@/lib/email";
@@ -23,16 +24,13 @@ const serverValidate = createServerValidate({
   onServerValidate: async ({ value }) => {
     // `value` is decoded from the full FormData, so the hidden `_locale` field is
     // present here even though it is not a registered form field.
-    const rawLocale = (value as { _locale?: string })._locale;
+    const rawLocale = "_locale" in value ? value._locale : undefined;
     const locale = hasLocale(rawLocale) ? rawLocale : defaultLocale;
     const t = await getTranslations({ locale, namespace: "booking" });
     const settings = await import("@/lib/settings/settings");
     const s = await settings.getSettings();
     const requireIban = settings.securityDepositAmount(s) > 0;
-    const schema = createBookingFormSchema(
-      (key) => t(key as Parameters<typeof t>[0]),
-      { requireIban },
-    );
+    const schema = createBookingFormSchema((key) => t(key), { requireIban });
     const result = schema.safeParse(value);
     if (!result.success) {
       return result.error.issues[0]?.message ?? "Validation failed";
@@ -65,8 +63,8 @@ async function verifyTurnstile(token: string): Promise<boolean> {
         body: new URLSearchParams({ secret, response: token }),
       },
     );
-    const data = (await res.json()) as { success: boolean };
-    return data.success === true;
+    const data: unknown = await res.json();
+    return isRecord(data) && data.success === true;
   } catch {
     return false;
   }
@@ -155,7 +153,8 @@ export async function submitBookingAction(
       : defaultLocale;
 
   // 2. Turnstile verification
-  const token = (formData.get("cf-turnstile-response") as string) ?? "";
+  const rawToken = formData.get("cf-turnstile-response");
+  const token = typeof rawToken === "string" ? rawToken : "";
   const turnstileOk = await verifyTurnstile(token);
   if (!turnstileOk) {
     const t = await getTranslations({ locale, namespace: "booking" });

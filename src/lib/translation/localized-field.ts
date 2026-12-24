@@ -54,12 +54,12 @@ export async function resolveAuthoredField<T>(input: {
     targetsToTranslate = [...TARGET_LOCALES];
   } else {
     // Source unchanged: only gap-fill locales that are missing or empty.
-    targetsToTranslate = TARGET_LOCALES.filter((t) => isEmpty(stored![t]));
+    targetsToTranslate = TARGET_LOCALES.filter((t) => isEmpty(stored[t]));
 
     // Copy existing present targets straight through.
     for (const t of TARGET_LOCALES) {
       if (!targetsToTranslate.includes(t)) {
-        const storedVal = stored![t];
+        const storedVal = stored[t];
         if (storedVal !== undefined) {
           value[t] = storedVal;
         }
@@ -103,9 +103,9 @@ export async function resolveAuthoredField<T>(input: {
  */
 export function resolveLocalizedText(
   source: string,
-  stored?: Localized<string>,
+  stored?: Localized,
 ): Promise<{
-  value: Localized<string>;
+  value: Localized;
   failures: TargetLocale[];
 }> {
   return resolveAuthoredField<string>({

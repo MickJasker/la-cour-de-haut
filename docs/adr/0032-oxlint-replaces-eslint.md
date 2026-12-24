@@ -12,7 +12,15 @@ React Doctor did not block the upgrade, but its CI job failed only on errors and
 
 - **oxlint is the only linter**, configured in `oxlint.config.mts`. ESLint, its configs and React Doctor are removed.
 - **Every rule is an error.** All `correctness` rules are on, plus the 19 rules that `eslint-config-next` enabled and oxlint files under other categories. Those need an explicit entry, or they are silently off.
-- **Type-aware rules run through `oxlint-tsgolint`**, which bundles its own Go TypeScript compiler and so does not depend on the installed `typescript` version. Only the type-aware rules in `correctness` are on. The rest of the `typescript-eslint` recommended set (`require-await`, `no-unsafe-*`, `no-misused-promises` and others) reported about 160 more problems, mostly in tests.
+- **Type-aware rules run through `oxlint-tsgolint`**, which bundles its own Go TypeScript compiler and so does not depend on the installed `typescript` version. All type-aware `correctness` rules are on, plus the ones listed in `oxlint.config.mts`.
+  - **Off in tests and e2e only:** `no-unsafe-argument`, `no-unsafe-assignment`, `no-unsafe-member-access`, `no-unsafe-return` and `no-unsafe-type-assertion`. Mocks and parsed fixtures are `any` by nature.
+  - **`no-unsafe-type-assertion` is on in `src`:** narrow with a type guard (`hasLocale`, `requireLocale`, `isRecord`) or a Zod schema instead of casting. Where TypeScript cannot express the type, such as `Object.fromEntries` over a typed registry, disable the rule for that line and give the reason.
+  - **Off everywhere** (hits outside tests, oxlint 1.98):
+    - `no-unnecessary-condition` (74): most hits are needed guards. Without `noUncheckedIndexedAccess`, `const [row] = await db.select()` is typed as always present, so the rule calls `if (!row) notFound()` unnecessary. Reconsider it if that compiler option is turned on.
+    - `require-await` (13): the functions are `async` to meet a contract, such as a server action, `"use cache"` or an adapter interface that returns a promise.
+    - `promise-function-async` (34): style only. Returning a promise directly is fine.
+    - `no-deprecated` (12): not a type-safety rule, and a new deprecation in a dependency would fail CI on an unrelated upgrade.
+    - `strict-boolean-expressions` (120), `no-confusing-void-expression` (94), `prefer-readonly-parameter-types` (626), `consistent-return` (11), `strict-void-return` (4), `prefer-optional-chain` (2) and any other type-aware rule missing from the config: strictness or style preferences outside the `typescript-eslint` recommended set.
 - **The ADR-0026 status-write rule is an oxlint JS plugin**, `lint/booking-plugin.mts`, using the same selector as before. oxlint has no `no-restricted-syntax`.
 - **oxlint is pinned to an exact version** and held in `renovate.json5`, because JS plugins are alpha. `status-write-rule.test.ts` runs the real config, so an upgrade that breaks the plugin fails the unit tests.
 

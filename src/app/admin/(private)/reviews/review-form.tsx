@@ -21,7 +21,11 @@ import {
   updateReviewAction,
   type ReviewActionState,
 } from "./actions";
-import { reviewFormOpts, reviewFormClientSchema } from "./shared";
+import {
+  reviewFormOpts,
+  reviewFormClientSchema,
+  reviewSourceSchema,
+} from "./shared";
 import { LocaleStatus } from "@/components/locale-status";
 import { locales } from "@/i18n/routing";
 import type { review } from "@/db/schema";
@@ -56,7 +60,7 @@ export function ReviewForm({ existing }: { existing?: Review }) {
         authorName: existing.authorName,
         rating: existing.rating,
         reviewDate: existing.reviewDate,
-        source: existing.source as "airbnb" | "natuurhuisje" | "direct",
+        source: existing.source,
         originalBody: existing.originalBody,
         published: existing.published,
       }
@@ -171,15 +175,10 @@ export function ReviewForm({ existing }: { existing?: Review }) {
                   id="source"
                   name={field.name}
                   value={field.state.value}
-                  onChange={(e) =>
-                    field.handleChange(
-                      e.target.value as
-                        | "airbnb"
-                        | "natuurhuisje"
-                        | "direct"
-                        | "google",
-                    )
-                  }
+                  onChange={(e) => {
+                    const source = reviewSourceSchema.safeParse(e.target.value);
+                    if (source.success) field.handleChange(source.data);
+                  }}
                   onBlur={field.handleBlur}
                   className={inputClass}
                 >

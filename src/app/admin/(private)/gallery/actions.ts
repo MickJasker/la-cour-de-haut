@@ -107,7 +107,8 @@ export async function reorderGalleryImagesAction(ids: string[]) {
       .set({ sortOrder: index * 10 })
       .where(eq(galleryImage.id, id)),
   );
-  if (!first) return;
+  // Drizzle query builders are thenables, so compare instead of truthiness.
+  if (first === undefined) return;
   // One transaction, so a failed reorder leaves the saved order intact.
   await db.batch([first, ...rest]);
   invalidate();

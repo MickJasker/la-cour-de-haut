@@ -1,4 +1,4 @@
-import { hasLocale, type Locale } from "@/i18n/routing";
+import { hasLocale } from "@/i18n/routing";
 import { pickLocalized } from "@/lib/translation/localized-field";
 import { getPublishedPoiBySlug } from "@/lib/content/poi-queries";
 import { renderOgCard, OG_SIZE, OG_CONTENT_TYPE } from "@/lib/seo/og-card";
@@ -20,7 +20,7 @@ export default async function Image({
   params: Promise<{ locale: string; slug: string }>;
 }) {
   const { locale, slug } = await params;
-  const loc = (hasLocale(locale) ? locale : "nl") as Locale;
+  const loc = hasLocale(locale) ? locale : "nl";
   const item = await getPublishedPoiBySlug(slug);
 
   // Fall back to the region tagline when the POI title is unavailable (e.g. the

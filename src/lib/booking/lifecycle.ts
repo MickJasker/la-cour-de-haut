@@ -420,7 +420,7 @@ export async function applyTransition(
 ): Promise<TransitionResult> {
   const booking = await deps.store.getBooking(bookingId);
   if (!booking) throw new Error("Booking not found");
-  const status = booking.status as DbBookingStatus;
+  const status = booking.status;
 
   const spec = TRANSITIONS[status]?.[action];
   if (!spec) return { ok: false, reason: "invalid_transition" };

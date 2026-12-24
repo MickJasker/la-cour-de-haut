@@ -59,6 +59,12 @@ interface SerializedLink extends SerializedBase {
   children: SerializedNode[];
 }
 
+interface SerializedLineBreak extends SerializedBase {
+  type: "linebreak";
+}
+
+// The nodes our editor writes. Stored content may hold others; renderNode skips
+// them in its default case.
 type SerializedNode =
   | SerializedText
   | SerializedParagraph
@@ -66,7 +72,7 @@ type SerializedNode =
   | SerializedList
   | SerializedListItem
   | SerializedLink
-  | (SerializedBase & { [key: string]: unknown });
+  | SerializedLineBreak;
 
 // ---------------------------------------------------------------------------
 // Node renderers
@@ -95,7 +101,7 @@ function renderChildren(children: SerializedNode[]): React.ReactNode {
 function renderNode(node: SerializedNode, key: number): React.ReactNode {
   switch (node.type) {
     case "text":
-      return renderText(node as SerializedText, key);
+      return renderText(node, key);
 
     case "linebreak":
       // Shift+Enter in the editor inserts a LineBreakNode.
@@ -104,54 +110,49 @@ function renderNode(node: SerializedNode, key: number): React.ReactNode {
     case "paragraph":
       return (
         <p key={key} className={CLS.p}>
-          {renderChildren((node as SerializedParagraph).children)}
+          {renderChildren(node.children)}
         </p>
       );
 
     case "heading": {
-      const h = node as SerializedHeading;
-      const allowed = ["h2", "h3"];
-      const Tag = (allowed.includes(h.tag) ? h.tag : "h3") as "h2" | "h3";
+      const Tag = node.tag === "h2" ? "h2" : "h3";
       const cls = Tag === "h2" ? CLS.h2 : CLS.h3;
       return (
         <Tag key={key} className={cls}>
-          {renderChildren(h.children)}
+          {renderChildren(node.children)}
         </Tag>
       );
     }
 
     case "list": {
-      const l = node as SerializedList;
-      const Tag = l.listType === "number" ? "ol" : "ul";
+      const Tag = node.listType === "number" ? "ol" : "ul";
       const cls = Tag === "ol" ? CLS.ol : CLS.ul;
       return (
         <Tag key={key} className={cls}>
-          {renderChildren(l.children)}
+          {renderChildren(node.children)}
         </Tag>
       );
     }
 
     case "listitem": {
-      const li = node as SerializedListItem;
       return (
         <li key={key} className={CLS.li}>
-          {renderChildren(li.children)}
+          {renderChildren(node.children)}
         </li>
       );
     }
 
     case "link": {
-      const lk = node as SerializedLink;
-      const childContent = renderChildren(lk.children);
-      if (!isSafeHref(lk.url)) {
+      const childContent = renderChildren(node.children);
+      if (!isSafeHref(node.url)) {
         // Unsafe scheme — render children with no anchor wrapper
         return <React.Fragment key={key}>{childContent}</React.Fragment>;
       }
       const isMailto =
-        new URL(lk.url, "https://x.invalid").protocol === "mailto:";
+        new URL(node.url, "https://x.invalid").protocol === "mailto:";
       if (isMailto) {
         return (
-          <a key={key} href={lk.url} className={CLS.a}>
+          <a key={key} href={node.url} className={CLS.a}>
             {childContent}
           </a>
         );
@@ -159,7 +160,7 @@ function renderNode(node: SerializedNode, key: number): React.ReactNode {
       return (
         <a
           key={key}
-          href={lk.url}
+          href={node.url}
           className={CLS.a}
           target="_blank"
           rel="noopener noreferrer"
@@ -188,6 +189,7 @@ export function RichTextRenderer({
    * Font styling on the container inherits down to every paragraph/heading. */
   className?: string;
 }): React.ReactElement {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Lexical types children only as its base node
   const children = (state?.root?.children ?? []) as SerializedNode[];
   const nodes = children.map((child, idx) => renderNode(child, idx));
   return <div className={className ?? CLS.container}>{nodes}</div>;

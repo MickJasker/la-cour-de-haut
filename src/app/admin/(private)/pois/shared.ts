@@ -1,14 +1,14 @@
 import { formOptions } from "@tanstack/react-form-nextjs";
 import { z } from "zod";
 
-export const poiFormOpts = formOptions({
-  defaultValues: {
-    title: { nl: "" } as { nl: string; en?: string; fr?: string; de?: string },
-    body: { nl: "" } as { nl: string; en?: string; fr?: string; de?: string },
-    distanceKm: "" as string,
-    published: false as boolean,
-  },
-});
+const defaultValues: PoiFormValues = {
+  title: { nl: "" },
+  body: { nl: "" },
+  distanceKm: "",
+  published: false,
+};
+
+export const poiFormOpts = formOptions({ defaultValues });
 
 export const localizedStringSchema = z.object({
   nl: z.string().min(1, "Vereist"),
@@ -25,7 +25,7 @@ export const poiFormClientSchema = z.object({
 });
 
 // Server schema handles FormData strings — title/body are JSON-encoded by the client
-const parseJson = (v: unknown) => {
+const parseJson = (v: unknown): unknown => {
   if (typeof v === "string") {
     try {
       return JSON.parse(v);

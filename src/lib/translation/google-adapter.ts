@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { TranslateAdapter } from "./adapter";
 import {
   DISPLAY_LOCALES,
@@ -5,6 +6,12 @@ import {
   type ReviewTranslationResult,
   type TranslateTextOptions,
 } from "./types";
+
+const credentialsSchema = z.object({
+  project_id: z.string(),
+  client_email: z.string(),
+  private_key: z.string(),
+});
 
 function isFulfilled<V>(
   result: PromiseSettledResult<V>,
@@ -25,11 +32,7 @@ async function getTranslationClient() {
     );
   }
 
-  const creds = JSON.parse(credsJson) as {
-    project_id: string;
-    client_email: string;
-    private_key: string;
-  };
+  const creds = credentialsSchema.parse(JSON.parse(credsJson));
 
   const { v3 } = await import("@google-cloud/translate");
   const { TranslationServiceClient } = v3;

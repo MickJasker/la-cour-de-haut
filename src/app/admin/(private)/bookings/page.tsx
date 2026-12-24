@@ -8,11 +8,7 @@ import {
   paymentScheduleSettings,
   securityDepositAmount,
 } from "@/lib/settings/settings";
-import {
-  toDisplayStatus,
-  type DisplayStatus,
-  type DbBookingStatus,
-} from "@/lib/booking/machine";
+import { toDisplayStatus, type DisplayStatus } from "@/lib/booking/machine";
 import {
   computePaymentSchedule,
   bookingPaymentSchedule,
@@ -89,14 +85,14 @@ export default async function BookingsPage({ searchParams }: PageProps) {
   const bookings = rows.map((r) => ({
     ...r,
     displayStatus: toDisplayStatus({
-      status: r.status as DbBookingStatus,
+      status: r.status,
       paymentDeadline: r.paymentDeadline,
       endDate: r.endDate,
     }),
   }));
 
   const filtered =
-    filterStatus && ALL_STATUSES.includes(filterStatus as DisplayStatus)
+    filterStatus && ALL_STATUSES.some((status) => status === filterStatus)
       ? bookings.filter((b) => b.displayStatus === filterStatus)
       : bookings;
 

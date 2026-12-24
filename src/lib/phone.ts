@@ -1,6 +1,7 @@
 import {
   AsYouType,
   getCountryCallingCode,
+  isSupportedCountry,
   parsePhoneNumber,
   type CountryCode,
 } from "libphonenumber-js/min";
@@ -19,7 +20,9 @@ export function composePhone(country: string, input: string): string {
   // AsYouType applies the country's national numbering rules (drop France's
   // trunk 0, keep Italy's) and, when the input starts with "+", parses it as an
   // international number regardless of the selected country.
-  const formatter = new AsYouType(country as CountryCode);
+  const formatter = new AsYouType(
+    isSupportedCountry(country) ? country : undefined,
+  );
   formatter.input(trimmed);
   return formatter.getNumber()?.number ?? "";
 }
@@ -102,12 +105,9 @@ export function toE164(input: string): string {
 export function getDialCodeOptions(locale: string): DialCodeOption[] {
   const result: DialCodeOption[] = [];
   for (const { code, name } of getCountryOptions(locale)) {
-    try {
-      const dialCode = `+${getCountryCallingCode(code as CountryCode)}`;
-      result.push({ code, name, dialCode });
-    } catch {
-      // libphonenumber-js has no calling code for this ISO code — drop it.
-    }
+    // libphonenumber-js has no calling code for this ISO code — drop it.
+    if (!isSupportedCountry(code)) continue;
+    result.push({ code, name, dialCode: `+${getCountryCallingCode(code)}` });
   }
   return result;
 }
