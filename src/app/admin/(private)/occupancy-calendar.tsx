@@ -125,6 +125,11 @@ function BlockLabelInput({ defaultValue }: { defaultValue?: string }) {
   );
 }
 
+function readLabel(formData: FormData): string {
+  const label = formData.get("label");
+  return typeof label === "string" ? label : "";
+}
+
 function ActionError({ state }: { state: BlockActionState }) {
   if (!state.error) return null;
   return <p className="text-xs text-red-600">{state.error}</p>;
@@ -171,6 +176,8 @@ function Segment({
   }
 
   return (
+    // Not interactive: the handler only keeps the click from the day cell.
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
     <span
       className={className}
       title={`${entry.sourceName} · ${entry.start} → ${entry.end}`}
@@ -200,7 +207,7 @@ function BlockSegment({
     async (_prev: BlockActionState, formData: FormData) => {
       const result = await updateOwnerBlockLabelAction(
         entry.id,
-        String(formData.get("label") ?? ""),
+        readLabel(formData),
       );
       if (result.success) setOpen(false);
       return result;
@@ -295,7 +302,7 @@ function CreateBlockForm({
       const result = await createOwnerBlockAction({
         start: interval.start,
         end: interval.end,
-        label: String(formData.get("label") ?? ""),
+        label: readLabel(formData),
       });
       if (result.success) onDone();
       return result;
@@ -451,6 +458,9 @@ export function OccupancyCalendar({
                 const selected = inSelectionRange(day.date);
                 const isPendingStart = pendingStart === day.date;
                 const cell = (
+                  // Range selection is mouse-only; a button here would nest the
+                  // segment links and buttons inside another button.
+                  // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
                   <div
                     key={day.date}
                     data-date={day.date}

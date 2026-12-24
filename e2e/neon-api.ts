@@ -52,7 +52,7 @@ const defaultDeps: NeonRequestDeps = {
 /** Exported for tests; `deps` makes the retry loop deterministic and instant. */
 export async function neonRequest(
   path: string,
-  init: RequestInit,
+  init: Omit<RequestInit, "headers">,
   { key, project }: { key: string; project: string },
   deps: NeonRequestDeps = defaultDeps,
 ) {
@@ -63,7 +63,6 @@ export async function neonRequest(
       headers: {
         Authorization: `Bearer ${key}`,
         "Content-Type": "application/json",
-        ...init.headers,
       },
     });
     if (res.ok) return res.json();
@@ -78,7 +77,7 @@ export async function neonRequest(
   );
 }
 
-function neonFetch(path: string, init: RequestInit = {}) {
+function neonFetch(path: string, init: Omit<RequestInit, "headers"> = {}) {
   return neonRequest(path, init, credentials());
 }
 

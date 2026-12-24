@@ -58,7 +58,7 @@ export function LoginForm() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            form.handleSubmit();
+            void form.handleSubmit();
           }}
           noValidate
         >

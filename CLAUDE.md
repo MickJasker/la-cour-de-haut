@@ -25,7 +25,7 @@ The lefthook `pre-commit` hook already runs **format, lint, and typecheck** auto
 
 - `pnpm tsc --noEmit` — TypeScript typecheck (also run by the pre-commit hook; there is no `typecheck` npm script)
   - `next-env.d.ts` is gitignored, so a worktree without `next typegen` (see New worktree) fails on image/JSX types
-- `pnpm lint` — ESLint (also run by the pre-commit hook)
+- `pnpm lint` — oxlint, incl. type-aware rules (the pre-commit hook lints staged files only). Why not ESLint: ADR-0032
 - `pnpm format:check` — Prettier (use `pnpm format` to auto-fix; the hook auto-formats staged files)
 - `pnpm test` — Vitest unit tests (not in the hook)
 - `pnpm test:e2e` — Playwright, and the local build check (not in the hook): it builds and migrates on throwaway Neon branches. Required for migrations, changes that affect the build (rendering, caching, config), and changes touching affected flows
