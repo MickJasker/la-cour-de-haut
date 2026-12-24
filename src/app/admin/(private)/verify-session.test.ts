@@ -56,6 +56,9 @@ describe("awaitsVerifySession", () => {
     expect(
       awaitsVerifySession(page("const session = await verifySession();")),
     ).toBe(true);
+    expect(
+      awaitsVerifySession(page("const { user } = await verifySession();")),
+    ).toBe(true);
   });
 
   it.each([
@@ -68,6 +71,7 @@ describe("awaitsVerifySession", () => {
       "const f = async () => await verifySession();",
     ],
     ["a conditional call", "if (cond) await verifySession();"],
+    ["a call inside try/catch", "try { await verifySession(); } catch {}"],
   ])("rejects %s", (_, body) => {
     expect(awaitsVerifySession(page(body))).toBe(false);
   });
