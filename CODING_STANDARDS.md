@@ -12,7 +12,7 @@ This file is the **Standards** source for `/code-review`: it cites the rule + fi
 ## React 19
 
 - **Prefer the React 19 primitives over `useState`/`useEffect` equivalents** for async UI state: `useOptimistic`, `useTransition`, `useActionState`, `useFormStatus`. See `src/app/admin/(private)/pages/pages-client.tsx` for `useOptimistic` + `useActionState` together.
-- **Never suppress `exhaustive-deps` with `eslint-disable`.** If a `useEffect` dependency looks wrong, that's a sign the effect is structured wrong — find a structural fix (derive during render, move state up, use an event handler) instead of silencing the linter.
+- **Never suppress `exhaustive-deps` with `oxlint-disable` or `eslint-disable`.** If a `useEffect` dependency looks wrong, that's a sign the effect is structured wrong — find a structural fix (derive during render, move state up, use an event handler) instead of silencing the linter.
 - **Server Actions return a typed `*ActionState`**, not a bare value or thrown error for expected failures (validation, unavailable dates). Match the shape in `src/app/[locale]/book/action.ts`: a typed state object, `ServerValidateError` caught and mapped to `formState`, unexpected errors rethrown.
 
 ## Caching
