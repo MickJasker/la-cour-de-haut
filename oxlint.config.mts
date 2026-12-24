@@ -32,9 +32,26 @@ export default defineConfig({
     "typescript/ban-ts-comment": "error",
     "typescript/no-empty-object-type": "error",
     "typescript/no-explicit-any": "error",
+    "typescript/no-misused-promises": "error",
     "typescript/no-namespace": "error",
     "typescript/no-require-imports": "error",
     "typescript/no-unnecessary-type-constraint": "error",
+    // Type-aware rules outside `correctness` that have no hits today. Cheap to
+    // keep on; the ones with hits are discussed in ADR-0032.
+    "typescript/no-mixed-enums": "error",
+    "typescript/no-unnecessary-template-expression": "error",
+    "typescript/no-unnecessary-type-conversion": "error",
+    "typescript/no-unnecessary-type-parameters": "error",
+    "typescript/no-unsafe-argument": "error",
+    "typescript/no-unsafe-call": "error",
+    "typescript/no-unsafe-class-instance-assignment": "error",
+    "typescript/no-unsafe-enum-assignment": "error",
+    "typescript/no-unsafe-enum-comparison": "error",
+    "typescript/no-unsafe-member-access": "error",
+    "typescript/prefer-promise-reject-errors": "error",
+    "typescript/restrict-plus-operands": "error",
+    "typescript/return-await": "error",
+    "typescript/switch-exhaustiveness-check": "error",
     "typescript/no-unsafe-function-type": "error",
     "react/display-name": "error",
     "react/jsx-no-comment-textnodes": "error",
@@ -51,6 +68,14 @@ export default defineConfig({
     "jsx-a11y/prefer-tag-over-role": "off",
   },
   overrides: [
+    {
+      // Mocks and parsed fixtures are `any` by nature: 10 hits, all here.
+      files: ["**/*.{test,spec}.{ts,tsx}", "e2e/**"],
+      rules: {
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-member-access": "off",
+      },
+    },
     {
       files: ["src/**/*.{ts,tsx}", "scripts/**/*.mts"],
       excludeFiles: ["src/lib/booking/lifecycle.ts"],

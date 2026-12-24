@@ -179,13 +179,14 @@ export function BookForm({
         action={formAction}
         noValidate
         className="w-full max-w-2xl space-y-6"
-        onSubmit={async () => {
-          await form.handleSubmit();
-          // Client-side Zod validation blocked the submit (ADR-0023). This is
-          // an event handler, so it already fires once per attempt — no ref.
-          if (!form.state.isValid) {
-            track("booking_submit_failed", { reason: "validation" });
-          }
+        onSubmit={() => {
+          void form.handleSubmit().then(() => {
+            // Client-side Zod validation blocked the submit (ADR-0023). This is
+            // an event handler, so it already fires once per attempt — no ref.
+            if (!form.state.isValid) {
+              track("booking_submit_failed", { reason: "validation" });
+            }
+          });
         }}
       >
         <FieldGroup>
