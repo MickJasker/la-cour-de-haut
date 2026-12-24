@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "trailingComma": "all",
+  "singleQuote": false,
+  "semi": true,
+  "tabWidth": 2,
+  "printWidth": 80,
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    ".next/",
+    ".claude/",
+    "node_modules/",
+    "drizzle/",
+    "pnpm-lock.yaml",
+    "e2e/.auth/"
+  ]
+}

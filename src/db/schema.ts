@@ -285,7 +285,9 @@ export type LocalizedEditorStateValue = {
   type: "localizedEditorState";
 } & LocalizedEditorState;
 export type ContentBlockValue =
-  LocalizedText | ImageUrl | LocalizedEditorStateValue;
+  | LocalizedText
+  | ImageUrl
+  | LocalizedEditorStateValue;
 
 export const contentBlock = pgTable("content_block", {
   key: text("key").primaryKey(),
