@@ -872,7 +872,9 @@ describe("applyTransition — iCal export feed invalidation (ADR-0024)", () => {
     const { result } = await apply("decline");
 
     expect(result).toEqual({ ok: true });
-    expect(updateTag).toHaveBeenCalledExactlyOnceWith("ical-export");
+    expect(updateTag).toHaveBeenCalledTimes(2);
+    expect(updateTag).toHaveBeenCalledWith("ical-export");
+    expect(updateTag).toHaveBeenCalledWith("availability");
   });
 
   it("still invalidates after rolling back a failed send", async () => {
@@ -880,7 +882,7 @@ describe("applyTransition — iCal export feed invalidation (ADR-0024)", () => {
 
     await applyRejecting("decline");
 
-    expect(updateTag).toHaveBeenCalledOnce();
+    expect(updateTag).toHaveBeenCalledTimes(2);
   });
 
   it("does not invalidate when the transition is refused", async () => {

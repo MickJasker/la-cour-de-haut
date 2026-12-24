@@ -28,7 +28,7 @@ import type {
 import type { AvailabilityDeps, FetchFeed } from "./availability";
 import {
   isRangeAvailable,
-  getBookedDays,
+  readBookedDays,
   getBusyIntervals,
   refreshIcalSourcesIfStale,
   readDirectBookings,
@@ -249,6 +249,8 @@ function createFakeStore(opts: {
     },
     async recordIcalSyncError(id, error, erroredAt) {
       syncErrorCalls.push({ id, error, erroredAt });
+      const source = sources.find((s) => s.id === id);
+      if (source) source.lastErrorAt = erroredAt;
     },
     async listDirectBookings() {
       return bookings;
@@ -323,6 +325,7 @@ describe("isRangeAvailable / getBookedDays / getBusyIntervals — the public ava
           url: "https://example.com/s1.ics",
           cachedIntervals: null,
           lastSyncedAt: null,
+          lastErrorAt: null,
         },
       ],
       fetchFeed: async () => ({
@@ -352,7 +355,7 @@ describe("isRangeAvailable / getBookedDays / getBusyIntervals — the public ava
     ).resolves.toBe(true);
   });
 
-  it("getBookedDays expands and dedupes busy intervals from bookings and iCal sources", async () => {
+  it("readBookedDays expands and dedupes busy intervals from bookings and iCal sources", async () => {
     const deps = makeDeps({
       bookings: [
         {
@@ -369,6 +372,7 @@ describe("isRangeAvailable / getBookedDays / getBusyIntervals — the public ava
           url: "https://example.com/s1.ics",
           cachedIntervals: null,
           lastSyncedAt: null,
+          lastErrorAt: null,
         },
       ],
       fetchFeed: async () => ({
@@ -376,7 +380,7 @@ describe("isRangeAvailable / getBookedDays / getBusyIntervals — the public ava
         intervals: [{ start: "2027-02-02", end: "2027-02-04" }],
       }),
     });
-    const days = await getBookedDays(deps);
+    const days = await readBookedDays(deps);
     expect([...days].sort()).toEqual([
       "2027-02-01",
       "2027-02-02",
@@ -384,7 +388,7 @@ describe("isRangeAvailable / getBookedDays / getBusyIntervals — the public ava
     ]);
   });
 
-  it("getBookedDays excludes dates freed by an expired hold", async () => {
+  it("readBookedDays excludes dates freed by an expired hold", async () => {
     const deps = makeDeps({
       bookings: [
         {
@@ -396,7 +400,7 @@ describe("isRangeAvailable / getBookedDays / getBusyIntervals — the public ava
         },
       ],
     });
-    await expect(getBookedDays(deps)).resolves.toEqual([]);
+    await expect(readBookedDays(deps)).resolves.toEqual([]);
   });
 
   it("a range overlapping an owner block is unavailable", async () => {
@@ -408,11 +412,11 @@ describe("isRangeAvailable / getBookedDays / getBusyIntervals — the public ava
     ).resolves.toBe(false);
   });
 
-  it("getBookedDays includes owner-block days", async () => {
+  it("readBookedDays includes owner-block days", async () => {
     const deps = makeDeps({
       blocks: [{ id: "blk1", startDate: "2027-05-10", endDate: "2027-05-13" }],
     });
-    await expect(getBookedDays(deps)).resolves.toEqual([
+    await expect(readBookedDays(deps)).resolves.toEqual([
       "2027-05-10",
       "2027-05-11",
       "2027-05-12",
@@ -437,6 +441,7 @@ describe("isRangeAvailable / getBookedDays / getBusyIntervals — the public ava
           url: "https://example.com/s1.ics",
           cachedIntervals: null,
           lastSyncedAt: null,
+          lastErrorAt: null,
         },
       ],
       fetchFeed: async () => ({
@@ -444,7 +449,7 @@ describe("isRangeAvailable / getBookedDays / getBusyIntervals — the public ava
         intervals: [{ start: "2027-06-20", end: "2027-06-22" }],
       }),
     });
-    const days = await getBookedDays(deps);
+    const days = await readBookedDays(deps);
     expect([...days].sort()).toEqual([
       "2027-06-01",
       "2027-06-02",
@@ -491,6 +496,7 @@ describe("lazy iCal source refresh (ADR-0005), exercised through getBusyInterval
           url: "https://example.com/s1.ics",
           cachedIntervals: [{ start: "2027-07-01", end: "2027-07-03" }],
           lastSyncedAt: twoMinutesAgo,
+          lastErrorAt: null,
         },
       ],
     });
@@ -511,6 +517,7 @@ describe("lazy iCal source refresh (ADR-0005), exercised through getBusyInterval
           url: "https://example.com/s1.ics",
           cachedIntervals: [{ start: "2027-07-01", end: "2027-07-03" }],
           lastSyncedAt: exactlyFiveMinutesAgo,
+          lastErrorAt: null,
         },
       ],
     });
@@ -530,6 +537,7 @@ describe("lazy iCal source refresh (ADR-0005), exercised through getBusyInterval
           url: "https://example.com/s1.ics",
           cachedIntervals: [{ start: "2027-07-01", end: "2027-07-03" }],
           lastSyncedAt: sixMinutesAgo,
+          lastErrorAt: null,
         },
       ],
       fetchFeed: async () => ({
@@ -548,6 +556,48 @@ describe("lazy iCal source refresh (ADR-0005), exercised through getBusyInterval
     expect(intervals).toEqual([{ start: "2027-08-01", end: "2027-08-03" }]);
   });
 
+  it("a source whose last attempt failed under 5 minutes ago is not re-fetched, so a broken feed does not write on every render", async () => {
+    const twoMinutesAgoErr = new Date(NOW.getTime() - 2 * 60 * 1000);
+    const deps = makeDeps({
+      now: NOW,
+      sources: [
+        {
+          id: "s1",
+          url: "https://example.com/s1.ics",
+          cachedIntervals: [{ start: "2027-07-01", end: "2027-07-03" }],
+          lastSyncedAt: new Date(NOW.getTime() - 3 * 60 * 60 * 1000),
+          lastErrorAt: twoMinutesAgoErr,
+        },
+      ],
+    });
+
+    const intervals = await getBusyIntervals(deps);
+
+    expect(deps.fetchFeed).not.toHaveBeenCalled();
+    expect(deps.store.syncErrorCalls).toHaveLength(0);
+    expect(intervals).toEqual([{ start: "2027-07-01", end: "2027-07-03" }]);
+  });
+
+  it("a source with no cached intervals is re-fetched even after a recent failed attempt", async () => {
+    const deps = makeDeps({
+      now: NOW,
+      sources: [
+        {
+          id: "s1",
+          url: "https://example.com/s1.ics",
+          cachedIntervals: null,
+          lastSyncedAt: null,
+          lastErrorAt: new Date(NOW.getTime() - 60 * 1000),
+        },
+      ],
+      fetchFeed: async () => ({ ok: true, intervals: [] }),
+    });
+
+    await getBusyIntervals(deps);
+
+    expect(deps.fetchFeed).toHaveBeenCalledTimes(1);
+  });
+
   it("a successful refresh writes cachedIntervals + lastSyncedAt back through the store", async () => {
     const staleSince = new Date(NOW.getTime() - 10 * 60 * 1000);
     const deps = makeDeps({
@@ -558,6 +608,7 @@ describe("lazy iCal source refresh (ADR-0005), exercised through getBusyInterval
           url: "https://example.com/s1.ics",
           cachedIntervals: [{ start: "2000-01-01", end: "2000-01-02" }],
           lastSyncedAt: staleSince,
+          lastErrorAt: null,
         },
       ],
       fetchFeed: async () => ({
@@ -588,6 +639,7 @@ describe("lazy iCal source refresh (ADR-0005), exercised through getBusyInterval
           url: "https://example.com/s1.ics",
           cachedIntervals: [{ start: "2027-05-01", end: "2027-05-03" }],
           lastSyncedAt: staleSince,
+          lastErrorAt: null,
         },
       ],
       fetchFeed: async () => ({ ok: false, error: "HTTP 500" }),
@@ -612,6 +664,7 @@ describe("lazy iCal source refresh (ADR-0005), exercised through getBusyInterval
           url: "https://example.com/s1.ics",
           cachedIntervals: null,
           lastSyncedAt: null,
+          lastErrorAt: null,
         },
       ],
       fetchFeed: async () => ({ ok: false, error: "ENOTFOUND" }),
@@ -638,6 +691,7 @@ describe("lazy iCal source refresh (ADR-0005), exercised through getBusyInterval
           url: "https://example.com/s1.ics",
           cachedIntervals: null,
           lastSyncedAt: null,
+          lastErrorAt: null,
         },
       ],
       fetchFeed: async () => ({
@@ -661,6 +715,7 @@ describe("lazy iCal source refresh (ADR-0005), exercised through getBusyInterval
           url: "https://example.com/s1.ics",
           cachedIntervals: [{ start: "2027-07-01", end: "2027-07-03" }],
           lastSyncedAt: twoMinutesAgo,
+          lastErrorAt: null,
         },
       ],
     });
@@ -759,6 +814,7 @@ describe("refreshIcalSourcesIfStale — the bare refresh side effect for direct 
           url: "https://example.com/s1.ics",
           cachedIntervals: [{ start: "2000-01-01", end: "2000-01-02" }],
           lastSyncedAt: staleSince,
+          lastErrorAt: null,
         },
       ],
       fetchFeed: async () => ({
@@ -788,6 +844,7 @@ describe("refreshIcalSourcesIfStale — the bare refresh side effect for direct 
           url: "https://example.com/s1.ics",
           cachedIntervals: [{ start: "2027-07-01", end: "2027-07-03" }],
           lastSyncedAt: twoMinutesAgo,
+          lastErrorAt: null,
         },
       ],
     });
@@ -809,6 +866,7 @@ describe("refreshIcalSourcesIfStale — the bare refresh side effect for direct 
           url: "https://example.com/s1.ics",
           cachedIntervals: [{ start: "2027-05-01", end: "2027-05-03" }],
           lastSyncedAt: staleSince,
+          lastErrorAt: null,
         },
       ],
       fetchFeed: async () => ({ ok: false, error: "HTTP 500" }),

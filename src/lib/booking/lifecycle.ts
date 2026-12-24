@@ -448,6 +448,7 @@ export async function applyTransition(
     }
   } finally {
     updateTag(CACHE_TAGS.icalExport);
+    updateTag(CACHE_TAGS.availability);
   }
   return { ok: true };
 }

@@ -16,7 +16,7 @@ import { eq, inArray } from "drizzle-orm";
  */
 export type IcalSourceRow = Pick<
   typeof icalSource.$inferSelect,
-  "id" | "url" | "cachedIntervals" | "lastSyncedAt"
+  "id" | "url" | "cachedIntervals" | "lastSyncedAt" | "lastErrorAt"
 >;
 
 /**
@@ -75,6 +75,7 @@ export const productionAvailabilityStore: AvailabilityStore = {
         url: icalSource.url,
         cachedIntervals: icalSource.cachedIntervals,
         lastSyncedAt: icalSource.lastSyncedAt,
+        lastErrorAt: icalSource.lastErrorAt,
       })
       .from(icalSource)
       .where(eq(icalSource.enabled, true));

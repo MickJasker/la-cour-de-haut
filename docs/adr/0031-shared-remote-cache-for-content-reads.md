@@ -20,7 +20,7 @@ Prod Neon started about 70 times a day (about 9.5 hours awake), and every sample
 - The cached value is the data for all locales, not the rendered section. One fill serves all four locales, so a save costs one database read per query instead of one per locale.
 - `getSettings()` moves from `minutes` to `max`. Saving settings already calls `updateTag("settings")`.
 
-Reads that stay uncached: booking availability and iCal sources (request-time by design, ADR-0005), everything in `/admin` except settings, and `/documents/{slug}` (unlisted, ADR-0019).
+Reads that stay uncached: the submit-time and confirm-time availability checks (`isRangeAvailable`) and the admin's iCal source reads (request-time by design, ADR-0005); the booking calendar's disabled days are cached under the `availability` tag (ADR-0005 amendment, 2026-12-24), everything in `/admin` except settings, and `/documents/{slug}` (unlisted, ADR-0019).
 
 ## Consequences
 

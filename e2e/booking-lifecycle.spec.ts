@@ -18,6 +18,11 @@ async function seedBankDetails() {
 async function clearBookings() {
   const sql = neon(process.env.DATABASE_URL!);
   await sql`TRUNCATE booking_request`;
+  // The /book calendar's busy days are cached (ADR-0005 amendment); raw SQL
+  // bypasses the actions that invalidate them.
+  await fetch(`${process.env.E2E_BASE_URL}/api/dev/revalidate/availability`, {
+    method: "POST",
+  });
 }
 
 // Rows a spec seeds beyond the shared beforeEach truncate are removed by id, so
