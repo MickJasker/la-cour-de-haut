@@ -36,10 +36,13 @@ export type BookingAction =
 
 /** Why a transition was refused. Expected owner-facing outcomes, not bugs. */
 export type TransitionFailure =
-  "invalid_transition" | "dates_taken" | "bank_details_missing";
+  | "invalid_transition"
+  | "dates_taken"
+  | "bank_details_missing";
 
 export type TransitionResult =
-  { ok: true } | { ok: false; reason: TransitionFailure };
+  | { ok: true }
+  | { ok: false; reason: TransitionFailure };
 
 interface Refusal {
   refused: TransitionFailure;
