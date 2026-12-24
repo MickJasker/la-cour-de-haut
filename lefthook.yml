@@ -6,6 +6,7 @@ pre-commit:
       run: pnpm prettier --write {staged_files}
       stage_fixed: true
     lint:
-      run: pnpm lint
+      glob: "*.{js,mjs,ts,mts,cts,jsx,tsx}"
+      run: pnpm lint {staged_files}
     typecheck:
       run: pnpm tsc --noEmit

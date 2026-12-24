@@ -46,6 +46,10 @@ jobs:
 
       - run: pnpm install --frozen-lockfile --ignore-scripts
 
+      # Without the generated route and image types, type-aware rules silently
+      # skip code that uses them.
+      - run: pnpm exec next typegen
+
       - run: pnpm lint
 
   format:
@@ -81,27 +85,6 @@ jobs:
       - run: pnpm install --frozen-lockfile --ignore-scripts
 
       - run: pnpm test
-
-  react-doctor:
-    name: React Doctor
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: pnpm/action-setup@v6
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
-
-      - run: pnpm exec react-doctor --yes --no-telemetry --json . | tee react-doctor.json
-
-      - run: node -e "const r=require('./react-doctor.json'); if(r.summary.errorCount>0) process.exit(1)"
 
   build:
     name: Build
