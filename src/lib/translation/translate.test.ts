@@ -178,6 +178,7 @@ describe("translateText", () => {
   beforeEach(() => {
     process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON = JSON.stringify(fakeCreds);
     mockTranslateText.mockClear();
+    mockClientOptions.mockClear();
   });
 
   afterEach(() => {
@@ -205,7 +206,6 @@ describe("translateText", () => {
   });
 
   it("authenticates with a JWT client built from the service-account credentials", async () => {
-    mockClientOptions.mockClear();
     mockTranslateText.mockResolvedValueOnce([
       { translations: [{ translatedText: "Hello world" }] },
     ]);
@@ -214,11 +214,11 @@ describe("translateText", () => {
 
     expect(mockClientOptions).toHaveBeenCalledExactlyOnceWith({
       authClient: expect.any(JWT),
-      projectId: "my-gcp-project",
+      projectId: fakeCreds.project_id,
     });
     expect(mockClientOptions.mock.calls[0][0].authClient).toMatchObject({
-      email: "sa@my-gcp-project.iam.gserviceaccount.com",
-      key: "-----BEGIN RSA PRIVATE KEY-----\nfake\n-----END RSA PRIVATE KEY-----\n",
+      email: fakeCreds.client_email,
+      key: fakeCreds.private_key,
       scopes: ["https://www.googleapis.com/auth/cloud-platform"],
     });
   });
