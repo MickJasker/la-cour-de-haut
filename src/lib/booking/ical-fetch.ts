@@ -92,7 +92,7 @@ export async function fetchIcalFeed(
 
     for (const component of Object.values(data)) {
       if (!component || component.type !== "VEVENT") continue;
-      const event = component as VEvent;
+      const event = component;
 
       if (event.rrule) {
         // Recurring event: materialize individual occurrences within the bounded

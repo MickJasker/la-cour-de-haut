@@ -191,7 +191,7 @@ function makeFetch(body: string, status = 200): typeof fetch {
     ok: status >= 200 && status < 300,
     status,
     text: async () => body,
-  } as Response);
+  });
 }
 
 describe("fetchIcalFeed", () => {
@@ -268,7 +268,7 @@ describe("fetchIcalFeed", () => {
     const brokenFetch = vi.fn().mockRejectedValue(new Error("Network failure"));
     const result = await fetchIcalFeed(
       "https://example.com/feed.ics",
-      brokenFetch as unknown as typeof fetch,
+      brokenFetch,
     );
     expect(result.ok).toBe(false);
     if (result.ok) return;

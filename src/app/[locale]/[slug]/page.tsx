@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { locales, type Locale } from "@/i18n/routing";
 import { RichTextRenderer } from "@/components/rich-text-renderer";
 import { pickLocalized } from "@/lib/translation/localized-field";
 import { editorStateToPlainText } from "@/lib/content/lexical/plain-text";
@@ -12,7 +11,8 @@ import {
 import { SiteHeader } from "@/components/sections/site-header";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { getTranslations } from "@/i18n/server";
+import { getTranslations, requireLocale } from "@/i18n/server";
+import { languageAlternates } from "@/lib/seo/language-alternates";
 import { getBaseUrl } from "@/lib/base-url";
 
 const BASE_URL = getBaseUrl();
@@ -36,7 +36,7 @@ export async function generateMetadata({
   const item = await getPublishedPageBySlug(slug);
   if (!item) return {};
 
-  const loc = locale as Locale;
+  const loc = requireLocale(locale);
   const title = pickLocalized(item.title, loc);
   // No separate description field (ADR-0020): excerpt the body text.
   const description = truncateForMeta(
@@ -48,10 +48,7 @@ export async function generateMetadata({
     description,
     alternates: {
       canonical: `${BASE_URL}/${locale}/${slug}`,
-      languages: Object.fromEntries([
-        ...locales.map((l) => [l, `${BASE_URL}/${l}/${slug}`]),
-        ["x-default", `${BASE_URL}/nl/${slug}`],
-      ]),
+      languages: languageAlternates(`/${slug}`),
     },
     openGraph: {
       url: `${BASE_URL}/${locale}/${slug}`,
@@ -67,9 +64,10 @@ export default async function OwnerManagedPage({
   params: Promise<{ locale: string; slug: string }>;
 }) {
   const { locale, slug } = await params;
+  const loc = requireLocale(locale);
 
   const [t, item] = await Promise.all([
-    getTranslations({ locale: locale as Locale, namespace: "booking" }),
+    getTranslations({ locale: loc, namespace: "booking" }),
     getPublishedPageBySlug(slug),
   ]);
   if (!item) notFound();
@@ -90,11 +88,9 @@ export default async function OwnerManagedPage({
       <main className="flex flex-col flex-1 items-center p-6 py-12">
         <article className="w-full max-w-2xl space-y-8">
           <h1 className="text-style-display-medium">
-            {pickLocalized(item.title, locale as Locale)}
+            {pickLocalized(item.title, loc)}
           </h1>
-          <RichTextRenderer
-            state={pickLocalized(item.body, locale as Locale)}
-          />
+          <RichTextRenderer state={pickLocalized(item.body, loc)} />
         </article>
       </main>
     </>

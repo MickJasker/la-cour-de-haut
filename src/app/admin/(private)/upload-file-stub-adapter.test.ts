@@ -30,10 +30,7 @@ describe("stubClientUploadAdapter", () => {
   });
 
   it("throws when the token route responds with a non-OK status", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue({ ok: false } as Response),
-    );
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false }));
 
     const file = new File(["fake-bytes"], "photo.jpg", {
       type: "image/jpeg",

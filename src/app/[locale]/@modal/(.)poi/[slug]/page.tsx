@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import type { Locale } from "@/i18n/routing";
+import { requireLocale } from "@/i18n/server";
 import { PoiDetail } from "@/components/poi-detail";
 import {
   DialogDescription,
@@ -23,7 +23,7 @@ export default async function PoiModalPage({
   params: Promise<{ locale: string; slug: string }>;
 }) {
   const { locale, slug } = await params;
-  const loc = locale as Locale;
+  const loc = requireLocale(locale);
   // Cache hit on getPublishedPoiBySlug (same "use cache" key as the render).
   // The Dialog shell lives in layout.tsx; this render is the Suspense boundary,
   // so its await is what `loading.tsx` covers with the instant skeleton.

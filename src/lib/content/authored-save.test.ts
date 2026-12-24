@@ -27,10 +27,7 @@ import {
 } from "./authored-save";
 import type { Localized } from "@/lib/translation/localized-field";
 
-function textField(
-  source: string,
-  stored?: Localized<string>,
-): AuthoredTextFieldInput {
+function textField(source: string, stored?: Localized): AuthoredTextFieldInput {
   return { kind: "text", source, stored };
 }
 

@@ -25,6 +25,7 @@ import {
   type SettingsFormValues,
 } from "./shared";
 import {
+  allSettingKeys,
   settingsRegistry,
   sectionMeta,
   type FieldMeta,
@@ -39,9 +40,8 @@ import type { Settings } from "@/lib/settings/settings";
  */
 function groupBySection(): Array<[string, Array<[SettingKey, FieldMeta]>]> {
   const map = new Map<string, Array<[SettingKey, FieldMeta]>>();
-  for (const [key, def] of Object.entries(settingsRegistry) as Array<
-    [SettingKey, FieldMeta]
-  >) {
+  for (const key of allSettingKeys) {
+    const def: FieldMeta = settingsRegistry[key];
     const group = map.get(def.section) ?? [];
     group.push([key, def]);
     map.set(def.section, group);
@@ -54,6 +54,15 @@ function groupBySection(): Array<[string, Array<[SettingKey, FieldMeta]>]> {
 
 const sections = groupBySection();
 
+function toFormValues(settings: Settings): SettingsFormValues {
+  const values: SettingsFormValues = { ...settingsFormOpts.defaultValues };
+  for (const key of allSettingKeys) {
+    const raw = settings[key];
+    values[key] = raw !== undefined && raw !== null ? String(raw) : "";
+  }
+  return values;
+}
+
 export function SettingsForm({ settings }: { settings: Settings }) {
   const [state, formAction, isPending] = useActionState<
     SettingsActionState,
@@ -62,12 +71,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
 
   const form = useForm({
     ...settingsFormOpts,
-    defaultValues: Object.fromEntries(
-      (Object.keys(settingsRegistry) as SettingKey[]).map((key) => {
-        const raw = settings[key as keyof Settings];
-        return [key, raw !== undefined && raw !== null ? String(raw) : ""];
-      }),
-    ) as SettingsFormValues,
+    defaultValues: toFormValues(settings),
     validators: { onDynamic: settingsFormClientSchema },
     validationLogic: revalidateLogic({
       mode: "submit",
@@ -109,7 +113,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
                           id={key}
                           name={field.name}
                           type={def.inputType}
-                          value={field.state.value as string}
+                          value={field.state.value}
                           onChange={(e) => field.handleChange(e.target.value)}
                           onBlur={field.handleBlur}
                           placeholder={def.placeholder}

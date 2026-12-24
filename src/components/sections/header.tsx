@@ -45,9 +45,7 @@ export function Header({
   // position while the full-document navigation is in flight.
   const [pendingLocale, setPendingLocale] = useState<string | null>(null);
   const activeLocale = pendingLocale ?? locale;
-  const displayIndex = LOCALES.indexOf(
-    activeLocale as (typeof LOCALES)[number],
-  );
+  const displayIndex = LOCALES.findIndex((loc) => loc === activeLocale);
 
   const switchLocale = (loc: string, href: string) => {
     setPendingLocale(loc);

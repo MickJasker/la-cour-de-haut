@@ -5,7 +5,7 @@ export const sourceFormOpts = formOptions({
   defaultValues: {
     name: "",
     url: "",
-    enabled: true as boolean,
+    enabled: true,
   },
 });
 

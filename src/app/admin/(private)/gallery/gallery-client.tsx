@@ -267,7 +267,7 @@ export function UploadForm() {
         setProgress(`Uploaden ${i + 1} / ${filesToUpload.length}…`);
         // The file streams straight from the browser to Vercel Blob; the
         // action only ever receives the resulting URL string. See #98.
-        const file = filesToUpload[i]!;
+        const file = filesToUpload[i];
         const dimensions = await readImageDimensions(file);
         const imageUrl = await uploadAdminImage(file, "gallery");
         await uploadGalleryImageAction(imageUrl, dimensions);

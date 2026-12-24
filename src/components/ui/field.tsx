@@ -202,7 +202,7 @@ function FieldError({
 
     const messages = errors
       .map((e) => (typeof e === "string" ? e : e?.message))
-      .filter(Boolean) as string[];
+      .filter((message): message is string => Boolean(message));
 
     if (!messages.length) return null;
     if (messages.length === 1) return messages[0];

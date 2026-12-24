@@ -13,9 +13,8 @@ async function retryPageSoon() {
   cacheLife("minutes");
 }
 
-export async function Footer({ locale }: { locale: string }) {
+export async function Footer({ locale }: { locale: Locale }) {
   const displayNames = new Intl.DisplayNames(locale, { type: "region" });
-  const loc = locale as Locale;
 
   // System pages (ADR-0020) always exist, so a `null` result (lookup miss)
   // can't happen in practice. But a rejected query (DB hiccup) still can —
@@ -62,12 +61,12 @@ export async function Footer({ locale }: { locale: string }) {
               `prefetch` only one of the two pages would load ahead of a click. */}
           {privacyPage && (
             <Link href="/privacy" prefetch className="hover:underline">
-              {pickLocalized(privacyPage.title, loc)}
+              {pickLocalized(privacyPage.title, locale)}
             </Link>
           )}
           {termsPage && (
             <Link href="/terms" prefetch className="hover:underline">
-              {pickLocalized(termsPage.title, loc)}
+              {pickLocalized(termsPage.title, locale)}
             </Link>
           )}
         </nav>

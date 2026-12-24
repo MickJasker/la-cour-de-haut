@@ -58,12 +58,13 @@ export function buildReviewBody(input: {
   const body: ReviewBody = {};
   const bodySource: ReviewBodySource = {};
 
-  for (const [locale, text] of Object.entries(input.translations)) {
+  for (const locale of locales) {
+    const text = input.translations[locale];
     // Skip empty/whitespace slots so a blank display locale never renders an
     // empty card with a spurious "translated from" marker.
     if (text == null || text.trim() === "") continue;
-    body[locale as Locale] = text;
-    bodySource[locale as Locale] = "machine";
+    body[locale] = text;
+    bodySource[locale] = "machine";
   }
 
   if (isDisplayLocale(input.originalLocale)) {

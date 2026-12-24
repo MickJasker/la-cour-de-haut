@@ -9,6 +9,7 @@ import {
 // Cast is safe: Object.fromEntries loses per-key types but ClientShape
 // captures them. The runtime shape is identical to the static assertion.
 export const settingsFormClientSchema = z.object(
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- see above
   Object.fromEntries(
     Object.entries(settingsRegistry).map(([key, def]) => [
       key,
@@ -22,6 +23,7 @@ export const settingsFormServerSchema = settingsFormClientSchema;
 
 export type SettingsFormValues = z.infer<typeof settingsFormClientSchema>;
 
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- one entry per registry key
 const defaultValues = Object.fromEntries(
   Object.keys(settingsRegistry).map((key) => [key, ""]),
 ) as Record<SettingKey, string>;

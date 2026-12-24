@@ -1,3 +1,4 @@
+import { isRecord } from "@/lib/is-record";
 import type { ClientUploadAdapter } from "./upload-file-adapter";
 
 /**
@@ -20,7 +21,10 @@ async function uploadStub(file: File): Promise<string> {
   if (!res.ok) {
     throw new Error("Bestand uploaden mislukt");
   }
-  const data = (await res.json()) as { url: string };
+  const data: unknown = await res.json();
+  if (!isRecord(data) || typeof data.url !== "string") {
+    throw new Error("Bestand uploaden mislukt");
+  }
   return data.url;
 }
 

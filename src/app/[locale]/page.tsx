@@ -6,8 +6,7 @@ import { ReviewsSection } from "@/components/sections/reviews";
 import { PoiSection } from "@/components/sections/poi";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { getTranslations } from "@/i18n/server";
-import { locales, type Locale } from "@/i18n/routing";
+import { getTranslations, requireLocale } from "@/i18n/server";
 import { getSettings } from "@/lib/settings/settings";
 import { toE164 } from "@/lib/phone";
 import {
@@ -16,6 +15,7 @@ import {
 } from "@/lib/seo/lodging-jsonld";
 import HeroImage from "@/components/sections/hero.jpg";
 import { AboutUsSection } from "@/components/sections/about-us";
+import { languageAlternates } from "@/lib/seo/language-alternates";
 import { getBaseUrl } from "@/lib/base-url";
 
 const BASE_URL = getBaseUrl();
@@ -29,10 +29,7 @@ export async function generateMetadata({
   return {
     alternates: {
       canonical: `${BASE_URL}/${locale}`,
-      languages: Object.fromEntries([
-        ...locales.map((loc) => [loc, `${BASE_URL}/${loc}`]),
-        ["x-default", `${BASE_URL}/nl`],
-      ]),
+      languages: languageAlternates(""),
     },
     // og:image comes from the opengraph-image route file; only the canonical
     // per-locale URL is set here.
@@ -48,9 +45,10 @@ export default async function HomePage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  const loc = requireLocale(locale);
   const [t, meta, settings, aggregate] = await Promise.all([
-    getTranslations({ locale: locale as Locale, namespace: "sections.header" }),
-    getTranslations({ locale: locale as Locale, namespace: "metadata.home" }),
+    getTranslations({ locale: loc, namespace: "sections.header" }),
+    getTranslations({ locale: loc, namespace: "metadata.home" }),
     getSettings(),
     getReviewAggregate(),
   ]);
@@ -96,11 +94,11 @@ export default async function HomePage({
         }
       />
       <main>
-        <Hero locale={locale as Locale} />
-        <GiteSection locale={locale as Locale} />
-        <ReviewsSection locale={locale as Locale} />
-        <PoiSection locale={locale as Locale} />
-        <AboutUsSection locale={locale as Locale} />
+        <Hero locale={loc} />
+        <GiteSection locale={loc} />
+        <ReviewsSection locale={loc} />
+        <PoiSection locale={loc} />
+        <AboutUsSection locale={loc} />
       </main>
     </>
   );

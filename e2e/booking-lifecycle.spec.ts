@@ -113,15 +113,11 @@ test.describe("booking lifecycle — full admin funnel", () => {
     await pickDay(page, checkout);
 
     await page.waitForFunction(() => {
-      const from = (
-        document.querySelector(
-          "input[name='stayDates.from']",
-        ) as HTMLInputElement | null
+      const from = document.querySelector<HTMLInputElement>(
+        "input[name='stayDates.from']",
       )?.value;
-      const to = (
-        document.querySelector(
-          "input[name='stayDates.to']",
-        ) as HTMLInputElement | null
+      const to = document.querySelector<HTMLInputElement>(
+        "input[name='stayDates.to']",
       )?.value;
       return !!from && !!to && from !== to;
     });

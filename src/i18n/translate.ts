@@ -1,4 +1,5 @@
 import IntlMessageFormat from "intl-messageformat";
+import { isRecord } from "@/lib/is-record";
 import {
   cloneElement,
   createElement,
@@ -13,7 +14,6 @@ import {
 // "description" -> messages.sections.hero.description).
 
 type Dictionary = Record<string, unknown>;
-type Values = Record<string, unknown>;
 
 // Shape IntlMessageFormat.format() accepts: ICU primitives, rich-text element
 // values, and tag-rendering callbacks.
@@ -21,6 +21,11 @@ type FormatValues<T = void> = Record<
   string,
   string | number | boolean | Date | null | undefined | T | ((chunks: T) => T)
 >;
+type Values = Record<
+  string,
+  string | number | boolean | Date | null | undefined
+>;
+type RichValues = FormatValues<ReactNode>;
 
 // Built-in rich-text tags so call sites can write t.rich("key", { price }) without
 // re-declaring `<strong>` renderers each time. Callers can still override or add tags.
@@ -43,16 +48,13 @@ function keyChildren(node: ReactNode | ReactNode[]): ReactNode {
 
 function resolvePath(obj: unknown, path: string): unknown {
   return path.split(".").reduce<unknown>((acc, key) => {
-    if (acc && typeof acc === "object") {
-      return (acc as Record<string, unknown>)[key];
-    }
-    return undefined;
+    return isRecord(acc) ? acc[key] : undefined;
   }, obj);
 }
 
 export type Translator = {
   (key: string, values?: Values): string;
-  rich: (key: string, values?: Values) => ReactNode;
+  rich: (key: string, values?: RichValues) => ReactNode;
 };
 
 export function createTranslator(
@@ -73,26 +75,23 @@ export function createTranslator(
         : key;
   }
 
-  const t = ((key: string, values?: Values): string => {
+  const t = (key: string, values?: Values): string => {
     const result = new IntlMessageFormat(getMessage(key), locale).format(
-      values as Record<
-        string,
-        string | number | boolean | Date | null | undefined
-      >,
+      values,
     );
     return typeof result === "string" ? result : String(result);
-  }) as Translator;
+  };
 
-  t.rich = (key: string, values?: Values): ReactNode => {
+  const rich = (key: string, values?: RichValues): ReactNode => {
     const result = new IntlMessageFormat(
       getMessage(key),
       locale,
     ).format<ReactNode>({
       ...DEFAULT_TAGS,
       ...values,
-    } as FormatValues<ReactNode>);
+    });
     return keyChildren(result);
   };
 
-  return t;
+  return Object.assign(t, { rich });
 }

@@ -34,7 +34,7 @@ export async function saveSettingsAction(
   await verifySession();
   try {
     const data = await serverValidate(formData);
-    await saveSettings(data as Record<string, string>);
+    await saveSettings(data);
     revalidatePath("/admin/settings");
     return { ...initialFormState, success: true };
   } catch (e) {

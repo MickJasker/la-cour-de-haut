@@ -18,6 +18,7 @@ export function allowedContentTypesFor(pathname: string): string[] {
 }
 
 async function handleUploadRequest(request: Request): Promise<Response> {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- handleUpload validates the body itself
   const body = (await request.json()) as HandleUploadBody;
 
   try {

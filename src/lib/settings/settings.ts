@@ -11,6 +11,7 @@ import type { PaymentScheduleSettings } from "@/lib/booking/payment-schedule";
 // captures them. The runtime shape is identical to the static assertion.
 const knownSettings = z
   .object(
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- see above
     Object.fromEntries(
       Object.entries(settingsRegistry).map(([key, def]) => [
         key,
@@ -47,7 +48,7 @@ export async function saveSettings(data: Record<string, string>) {
   await Promise.all(
     Object.keys(settingsRegistry)
       .filter((key) => key in data)
-      .map((key) => upsertSetting(key, data[key]!)),
+      .map((key) => upsertSetting(key, data[key])),
   );
   updateTag(CACHE_TAGS.settings);
 }

@@ -47,9 +47,7 @@ export type OccupancyEntry =
     };
 
 function toOccupyingStatus(status: string): OccupyingBookingStatus | null {
-  return (OCCUPYING_STATUSES as readonly string[]).includes(status)
-    ? (status as OccupyingBookingStatus)
-    : null;
+  return OCCUPYING_STATUSES.find((s) => s === status) ?? null;
 }
 
 /**

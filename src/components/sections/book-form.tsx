@@ -287,7 +287,7 @@ export function BookForm({
                       name={field.name}
                       value={field.state.value}
                       onValueChange={(value) =>
-                        field.handleChange(value as "1" | "2")
+                        field.handleChange(value === "1" ? "1" : "2")
                       }
                       onBlur={field.handleBlur}
                       className="mt-2"

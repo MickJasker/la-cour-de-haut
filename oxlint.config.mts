@@ -36,18 +36,23 @@ export default defineConfig({
     "typescript/no-namespace": "error",
     "typescript/no-require-imports": "error",
     "typescript/no-unnecessary-type-constraint": "error",
-    // Type-aware rules outside `correctness` that have no hits today. Cheap to
-    // keep on; the ones with hits are discussed in ADR-0032.
+    // Type-aware rules outside `correctness`. ADR-0032 lists the ones left off.
     "typescript/no-mixed-enums": "error",
+    "typescript/no-unnecessary-boolean-literal-compare": "error",
     "typescript/no-unnecessary-template-expression": "error",
+    "typescript/no-unnecessary-type-arguments": "error",
+    "typescript/no-unnecessary-type-assertion": "error",
     "typescript/no-unnecessary-type-conversion": "error",
     "typescript/no-unnecessary-type-parameters": "error",
     "typescript/no-unsafe-argument": "error",
+    "typescript/no-unsafe-assignment": "error",
     "typescript/no-unsafe-call": "error",
     "typescript/no-unsafe-class-instance-assignment": "error",
     "typescript/no-unsafe-enum-assignment": "error",
     "typescript/no-unsafe-enum-comparison": "error",
     "typescript/no-unsafe-member-access": "error",
+    "typescript/no-unsafe-return": "error",
+    "typescript/no-unsafe-type-assertion": "error",
     "typescript/prefer-promise-reject-errors": "error",
     "typescript/restrict-plus-operands": "error",
     "typescript/return-await": "error",
@@ -69,11 +74,14 @@ export default defineConfig({
   },
   overrides: [
     {
-      // Mocks and parsed fixtures are `any` by nature: 10 hits, all here.
+      // Mocks and parsed fixtures are `any` by nature.
       files: ["**/*.{test,spec}.{ts,tsx}", "e2e/**"],
       rules: {
         "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-assignment": "off",
         "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-return": "off",
+        "typescript/no-unsafe-type-assertion": "off",
       },
     },
     {

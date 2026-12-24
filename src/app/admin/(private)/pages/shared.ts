@@ -4,11 +4,11 @@ import { z } from "zod";
 // The rich body is kept out of this form-values shape (like POI detail) —
 // it lives in local component state and is appended to FormData manually on
 // submit. See pages-client.tsx.
-export const pageFormOpts = formOptions({
-  defaultValues: {
-    title: { nl: "" } as { nl: string; en?: string; fr?: string; de?: string },
-  },
-});
+const defaultValues: PageFormValues = {
+  title: { nl: "" },
+};
+
+export const pageFormOpts = formOptions({ defaultValues });
 
 export const localizedStringSchema = z.object({
   nl: z.string().min(1, "Vereist"),
@@ -22,7 +22,7 @@ export const pageFormClientSchema = z.object({
 });
 
 // Server schema handles FormData strings — title is JSON-encoded by the client.
-const parseJson = (v: unknown) => {
+const parseJson = (v: unknown): unknown => {
   if (typeof v === "string") {
     try {
       return JSON.parse(v);

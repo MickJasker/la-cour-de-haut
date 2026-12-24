@@ -30,7 +30,7 @@ export type AuthoredTextFieldInput = {
   /** The nl source the owner just submitted. */
   source: string;
   /** Existing stored value for this field; undefined on create / no row. */
-  stored: Localized<string> | undefined;
+  stored: Localized | undefined;
 };
 
 export type AuthoredDetailFieldInput = {
@@ -66,21 +66,21 @@ export type ResolvedAuthoredFields<
   [K in keyof TFields]: AuthoredFieldResult<TFields[K]>;
 };
 
-async function resolveField<F extends AuthoredFieldInput>(
-  field: F,
-): Promise<AuthoredFieldResult<F>> {
+async function resolveField(
+  field: AuthoredFieldInput,
+): Promise<
+  ResolvedOutcome<string> | ResolvedOutcome<SerializedEditorState> | null
+> {
   if (field.kind === "text") {
     // Trimming, if any, is the caller's responsibility (matched to what each
     // call site did before this pipeline existed — e.g. POI title/body trim,
     // gallery alt text does not) so behavior stays identical per field.
-    const result = await resolveLocalizedText(field.source, field.stored);
-    return result as AuthoredFieldResult<F>;
+    return resolveLocalizedText(field.source, field.stored);
   }
   if (field.source === null) {
-    return null as AuthoredFieldResult<F>;
+    return null;
   }
-  const result = await resolveLocalizedDetail(field.source, field.stored);
-  return result as AuthoredFieldResult<F>;
+  return resolveLocalizedDetail(field.source, field.stored);
 }
 
 /**
@@ -95,20 +95,21 @@ export async function resolveAuthoredFields<
 >(
   fields: TFields,
 ): Promise<{ resolved: ResolvedAuthoredFields<TFields>; failures: string[] }> {
-  const keys = Object.keys(fields) as (keyof TFields & string)[];
   const outcomes = await Promise.all(
-    keys.map((key) => resolveField(fields[key])),
+    Object.entries(fields).map(
+      async ([key, field]) => [key, await resolveField(field)] as const,
+    ),
   );
 
-  const resolved = {} as ResolvedAuthoredFields<TFields>;
-  const failureSet = new Set<string>();
-  keys.forEach((key, i) => {
-    const outcome = outcomes[i];
-    resolved[key] = outcome as ResolvedAuthoredFields<TFields>[typeof key];
-    outcome?.failures.forEach((failure) => failureSet.add(failure));
-  });
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- resolveField maps each field's kind to its AuthoredFieldResult, which fromEntries can't express
+  const resolved = Object.fromEntries(
+    outcomes,
+  ) as ResolvedAuthoredFields<TFields>;
+  const failures = new Set(
+    outcomes.flatMap(([, outcome]) => outcome?.failures ?? []),
+  );
 
-  return { resolved, failures: Array.from(failureSet) };
+  return { resolved, failures: Array.from(failures) };
 }
 
 /**
