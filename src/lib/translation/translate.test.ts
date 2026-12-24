@@ -1,7 +1,11 @@
+import { JWT } from "google-auth-library";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const mockTranslateText = vi.fn();
-function MockClient() {}
+const mockClientOptions = vi.fn();
+function MockClient(options: unknown) {
+  mockClientOptions(options);
+}
 MockClient.prototype.translateText = mockTranslateText;
 
 vi.mock("@google-cloud/translate", () => ({
@@ -174,6 +178,7 @@ describe("translateText", () => {
   beforeEach(() => {
     process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON = JSON.stringify(fakeCreds);
     mockTranslateText.mockClear();
+    mockClientOptions.mockClear();
   });
 
   afterEach(() => {
@@ -197,6 +202,32 @@ describe("translateText", () => {
         mimeType: "text/plain",
         parent: "projects/my-gcp-project/locations/global",
       }),
+    );
+  });
+
+  it("authenticates with a JWT client built from the service-account credentials", async () => {
+    mockTranslateText.mockResolvedValueOnce([
+      { translations: [{ translatedText: "Hello world" }] },
+    ]);
+
+    await translateText("Hallo wereld", "en");
+
+    expect(mockClientOptions).toHaveBeenCalledExactlyOnceWith({
+      authClient: expect.any(JWT),
+      projectId: fakeCreds.project_id,
+    });
+    expect(mockClientOptions.mock.calls[0][0].authClient).toMatchObject({
+      email: fakeCreds.client_email,
+      key: fakeCreds.private_key,
+      scopes: ["https://www.googleapis.com/auth/cloud-platform"],
+    });
+  });
+
+  it("throws when the credentials variable is not set", async () => {
+    delete process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON;
+
+    await expect(translateText("Hallo wereld", "en")).rejects.toThrow(
+      "GOOGLE_APPLICATION_CREDENTIALS_JSON environment variable is not set",
     );
   });
 

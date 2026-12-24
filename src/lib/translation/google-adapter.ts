@@ -34,14 +34,18 @@ async function getTranslationClient() {
 
   const creds = credentialsSchema.parse(JSON.parse(credsJson));
 
-  const { v3 } = await import("@google-cloud/translate");
+  const [{ v3 }, { JWT }] = await Promise.all([
+    import("@google-cloud/translate"),
+    import("google-auth-library"),
+  ]);
   const { TranslationServiceClient } = v3;
 
   const client = new TranslationServiceClient({
-    credentials: {
-      client_email: creds.client_email,
-      private_key: creds.private_key,
-    },
+    authClient: new JWT({
+      email: creds.client_email,
+      key: creds.private_key,
+      scopes: ["https://www.googleapis.com/auth/cloud-platform"],
+    }),
     projectId: creds.project_id,
   });
 

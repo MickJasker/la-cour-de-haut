@@ -51,11 +51,15 @@ const nextConfig: NextConfig = {
   // package's own context — unresolvable under pnpm's strict layout (protobufjs
   // is google-gax's dep, not translate's). Dev-only failure; keep the whole
   // client external so Node resolves it at runtime.
+  // Keep `google-auth-library` external too, so the app and google-gax share one
+  // copy: its `GoogleAuth` checks `instanceof JWT` and skips the self-signed-JWT
+  // setup for a client from another copy.
   serverExternalPackages: [
     "better-auth",
     "node-ical",
     "happy-dom",
     "@google-cloud/translate",
+    "google-auth-library",
   ],
   turbopack: {
     // better-auth bundles kysely-adapter SQLite dialects that reference internal
