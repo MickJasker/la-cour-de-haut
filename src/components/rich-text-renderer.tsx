@@ -44,7 +44,7 @@ interface SerializedHeading extends SerializedBase {
 
 interface SerializedList extends SerializedBase {
   type: "list";
-  listType: "bullet" | "number" | "check" | string;
+  listType: "bullet" | "number" | "check";
   children: SerializedNode[];
 }
 

@@ -38,7 +38,7 @@ export function expandInterval({ start, end }: BusyInterval): string[] {
   const dates: string[] = [];
   // Use UTC to avoid DST shifts producing duplicate or missing dates
   for (
-    let d = new Date(start + "T00:00:00Z");
+    const d = new Date(start + "T00:00:00Z");
     d < new Date(end + "T00:00:00Z");
     d.setUTCDate(d.getUTCDate() + 1)
   ) {

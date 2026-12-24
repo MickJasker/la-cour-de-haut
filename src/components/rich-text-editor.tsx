@@ -226,6 +226,8 @@ function Toolbar({
           <div className="flex items-center gap-1">
             {/* Select text first, then set its URL here. */}
             <input
+              // Opens on the owner's click, so focus follows their action.
+              // oxlint-disable-next-line jsx-a11y/no-autofocus
               autoFocus
               type="url"
               inputMode="url"
