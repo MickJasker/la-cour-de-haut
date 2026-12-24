@@ -18,7 +18,7 @@ export function allowedContentTypesFor(pathname: string): string[] {
 }
 
 async function handleUploadRequest(request: Request): Promise<Response> {
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- handleUpload validates the body itself
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- handleUpload throws on a malformed body, which becomes a 400
   const body = (await request.json()) as HandleUploadBody;
 
   try {

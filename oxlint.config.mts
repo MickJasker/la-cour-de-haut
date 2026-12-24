@@ -36,7 +36,7 @@ export default defineConfig({
     "typescript/no-namespace": "error",
     "typescript/no-require-imports": "error",
     "typescript/no-unnecessary-type-constraint": "error",
-    // Type-aware rules outside `correctness`. ADR-0032 lists the ones left off.
+    // Type-aware rules outside `correctness`. ADR-0032 explains what is off.
     "typescript/no-mixed-enums": "error",
     "typescript/no-unnecessary-boolean-literal-compare": "error",
     "typescript/no-unnecessary-template-expression": "error",
@@ -53,7 +53,9 @@ export default defineConfig({
     "typescript/no-unsafe-member-access": "error",
     "typescript/no-unsafe-return": "error",
     "typescript/no-unsafe-type-assertion": "error",
+    "typescript/only-throw-error": "error",
     "typescript/prefer-promise-reject-errors": "error",
+    "typescript/related-getter-setter-pairs": "error",
     "typescript/restrict-plus-operands": "error",
     "typescript/return-await": "error",
     "typescript/switch-exhaustiveness-check": "error",

@@ -19,6 +19,8 @@ React Doctor did not block the upgrade, but its CI job failed only on errors and
     - `no-unnecessary-condition` (74): most hits are needed guards. Without `noUncheckedIndexedAccess`, `const [row] = await db.select()` is typed as always present, so the rule calls `if (!row) notFound()` unnecessary. Reconsider it if that compiler option is turned on.
     - `require-await` (13): the functions are `async` to meet a contract, such as a server action, `"use cache"` or an adapter interface that returns a promise.
     - `promise-function-async` (34): style only. Returning a promise directly is fine.
+    - `no-deprecated` (12): not a type-safety rule, and a new deprecation in a dependency would fail CI on an unrelated upgrade.
+    - `strict-boolean-expressions` (120), `no-confusing-void-expression` (94), `prefer-readonly-parameter-types` (626), `consistent-return` (11), `strict-void-return` (4), `prefer-optional-chain` (2) and any other type-aware rule missing from the config: strictness or style preferences outside the `typescript-eslint` recommended set.
 - **The ADR-0026 status-write rule is an oxlint JS plugin**, `lint/booking-plugin.mts`, using the same selector as before. oxlint has no `no-restricted-syntax`.
 - **oxlint is pinned to an exact version** and held in `renovate.json5`, because JS plugins are alpha. `status-write-rule.test.ts` runs the real config, so an upgrade that breaks the plugin fails the unit tests.
 
