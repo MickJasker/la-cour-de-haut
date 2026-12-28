@@ -60,7 +60,7 @@
     "google-auth-library": "^11.4.1",
     "happy-dom": "^21.0.0",
     "ibantools": "^4.5.4",
-    "intl-messageformat": "^11.2.15",
+    "intl-messageformat": "^13.0.0",
     "lexical": "^0.54.0",
     "libphonenumber-js": "^1.13.13",
     "lucide-react": "^1.47.0",
