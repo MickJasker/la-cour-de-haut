@@ -36,6 +36,7 @@ export async function Hero({ locale }: { locale: Locale }) {
             className="w-full h-full object-cover bg-blend-multiply"
             fill
             preload
+            fetchPriority="high"
             aria-hidden="true"
             sizes="(max-width: 768px) 100vw, 66vw"
           />
@@ -46,6 +47,7 @@ export async function Hero({ locale }: { locale: Locale }) {
             className="w-full h-full object-cover bg-blend-multiply"
             fill
             preload
+            fetchPriority="high"
             aria-hidden="true"
             sizes="(max-width: 768px) 100vw, 66vw"
             placeholder="blur"
