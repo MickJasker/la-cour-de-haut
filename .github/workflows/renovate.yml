@@ -7,6 +7,15 @@ name: Renovate
 on:
   schedule:
     - cron: "17 * * * *"
+  # Merging one dependency PR puts the others in conflict on the lockfile.
+  # Renovate rebases conflicted PRs on every run, so run straight after such a
+  # merge instead of waiting hours for the next scheduled run.
+  push:
+    branches: [main]
+    paths:
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
   workflow_dispatch:
     inputs:
       log-level:
