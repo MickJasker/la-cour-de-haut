@@ -10,20 +10,7 @@ export function getDb(): NeonHttpDatabase<typeof schema> {
   if (!_db) {
     const url = process.env.DATABASE_URL;
     if (!url) throw new Error("DATABASE_URL is not set");
-    _db = drizzle({
-      client: neon(url),
-      schema,
-      // [DEBUG-dbwake] TEMPORARY: find what wakes prod Neon. Vercel runtime
-      // logs attach requestPath to each line. Remove after diagnosis.
-      logger: {
-        logQuery(query) {
-          console.log(
-            "[DEBUG-dbwake]",
-            query.slice(0, 80).replace(/\s+/g, " "),
-          );
-        },
-      },
-    });
+    _db = drizzle({ client: neon(url), schema });
   }
   return _db;
 }
