@@ -60,7 +60,12 @@ Event handlers, not render effects: funnel events fire from the interaction that
 
 The project runs on a Hobby team: 50k events/month (far above this site's traffic) and **1 month data retention** — no year-over-year seasonality comparisons without upgrading or exporting via the Web Analytics API. Accepted for now; revisit if retention starts to matter.
 
+## Amendment (2026-12-28): Speed Insights returns behind the same gate
+
+`@vercel/speed-insights` is back, rendered next to `<Analytics />` in `AnalyticsGate`. The hydration gate resolves the build noise that got it removed (constraint 1), and it inherits the same scope: `[locale]` only, production only.
+
 ## Follow-ups (owner, manual)
 
 - Enable Web Analytics for the project in the Vercel dashboard (no code path can do this).
 - Add the audience-measurement paragraph to the `privacy` page in all four locales via admin.
+- Enable Speed Insights for the project in the Vercel dashboard.
