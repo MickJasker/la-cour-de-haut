@@ -158,13 +158,26 @@ test.describe("dashboard", () => {
   test.describe("delivery alerts", () => {
     const MESSAGE_PREFIX = "dash-delivery-";
 
+    async function sendEvent(
+      request: APIRequestContext,
+      messageId: string,
+      event: object,
+    ) {
+      const body = JSON.stringify(event);
+      const response = await request.post("/api/webhooks/resend", {
+        headers: signWebhook(WEBHOOK_SECRET, messageId, body),
+        data: body,
+      });
+      expect(response.status()).toBe(200);
+    }
+
     async function reportFailure(
       request: APIRequestContext,
       id: string,
       { to, subject, at }: { to: string; subject: string; at: string },
     ) {
       const messageId = `${MESSAGE_PREFIX}${id}`;
-      const body = JSON.stringify({
+      await sendEvent(request, messageId, {
         type: "email.bounced",
         created_at: at,
         data: {
@@ -181,11 +194,6 @@ test.describe("dashboard", () => {
           },
         },
       });
-      const response = await request.post("/api/webhooks/resend", {
-        headers: signWebhook(WEBHOOK_SECRET, messageId, body),
-        data: body,
-      });
-      expect(response.status()).toBe(200);
     }
 
     test.afterEach(async () => {
@@ -252,6 +260,80 @@ test.describe("dashboard", () => {
       );
       await expect(alerts.last()).toContainText("guest@example.com");
       await expect(alerts.last()).not.toContainText("Meldingen van nieuwe");
+    });
+
+    test("dismissing an alert clears every failure for that address only", async ({
+      page,
+      request,
+    }) => {
+      await reportFailure(request, "guest-1", {
+        to: "Guest@example.com",
+        subject: "Ouder bericht",
+        at: "2026-12-25T09:00:00.000Z",
+      });
+      await reportFailure(request, "guest-2", {
+        to: "guest@example.com",
+        subject: "Uw betaalgegevens",
+        at: "2026-12-25T13:05:00.000Z",
+      });
+      await reportFailure(request, "other", {
+        to: "other@example.com",
+        subject: "Uw reservering",
+        at: "2026-12-25T10:00:00.000Z",
+      });
+
+      await page.goto("/admin");
+      const guestAlert = page
+        .getByRole("alert")
+        .filter({ hasText: "guest@example.com" });
+      const otherAlert = page
+        .getByRole("alert")
+        .filter({ hasText: "other@example.com" });
+
+      await guestAlert
+        .getByRole("button", { name: "Markeer als afgehandeld" })
+        .click();
+      await expect(guestAlert).toHaveCount(0);
+      await expect(otherAlert).toBeVisible();
+      await expect(page.getByText("Alles in orde")).not.toBeVisible();
+
+      await otherAlert
+        .getByRole("button", { name: "Markeer als afgehandeld" })
+        .click();
+      await expect(page.getByText("Alles in orde")).toBeVisible();
+
+      await page.reload();
+      await expect(page.getByText("Alles in orde")).toBeVisible();
+    });
+
+    test("removing a suppression clears the alert for that address", async ({
+      page,
+      request,
+    }) => {
+      await reportFailure(request, "guest", {
+        to: "guest@example.com",
+        subject: "Uw betaalgegevens",
+        at: "2026-12-25T13:05:00.000Z",
+      });
+      await page.goto("/admin");
+      await expect(
+        page.getByRole("alert").filter({ hasText: "guest@example.com" }),
+      ).toBeVisible();
+
+      await sendEvent(request, `${MESSAGE_PREFIX}removal`, {
+        type: "suppression.removed",
+        created_at: "2026-12-25T14:00:00.000Z",
+        data: {
+          id: "dash-suppression",
+          email: "Guest@Example.com",
+          origin: "bounce",
+          source_id: null,
+          created_at: "2026-12-25T13:05:00.000Z",
+        },
+      });
+
+      await page.reload();
+      await expect(page.getByText("Alles in orde")).toBeVisible();
     });
   });
 });

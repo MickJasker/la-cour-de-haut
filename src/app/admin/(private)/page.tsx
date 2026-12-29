@@ -16,6 +16,7 @@ import {
 } from "@/lib/booking/dashboard";
 import { computeOccupancyEntries } from "@/lib/booking/occupancy-calendar";
 import { refreshIcalSourcesIfStale } from "@/lib/booking/availability";
+import { DismissDeliveryAlert } from "./dismiss-delivery-alert";
 import { OccupancyCalendar } from "./occupancy-calendar";
 import { toUtcDayString } from "@/lib/booking/calendar-day";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -160,6 +161,7 @@ function DeliveryAlertItem({ alert }: { alert: DeliveryAlert }) {
             Bekijk boekingen
           </Link>
         </p>
+        <DismissDeliveryAlert recipient={alert.recipient} />
       </AlertDescription>
     </Alert>
   );

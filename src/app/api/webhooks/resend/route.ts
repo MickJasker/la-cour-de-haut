@@ -1,9 +1,11 @@
 import { Resend, type WebhookEventPayload } from "resend";
 import { sendBackupAlert } from "@/lib/backup-alert";
 import {
+  clearDeliveryFailures,
   isDeliveryFailure,
   recordDeliveryFailure,
 } from "@/lib/delivery-failures";
+import { errorLabel } from "@/lib/error-label";
 
 /**
  * Resend's delivery reports. Public, so the signature is the authentication.
@@ -51,21 +53,11 @@ export async function POST(request: Request) {
   return new Response(null, { status: 200 });
 }
 
-/**
- * An error's name and code only. Messages can quote guest data: Drizzle's lists
- * the query values, Postgres' the failing row, and a JSON error the payload.
- */
-function errorLabel(err: unknown): string {
-  const source = err instanceof Error ? (err.cause ?? err) : err;
-  if (!(source instanceof Error)) return "unknown error";
-  return "code" in source && typeof source.code === "string"
-    ? `${source.name} ${source.code}`
-    : source.name;
-}
-
 async function processEvent(messageId: string, event: WebhookEventPayload) {
   if (isDeliveryFailure(event)) {
     await recordDeliveryFailure(messageId, event);
     await sendBackupAlert(messageId);
   }
+  if (event.type === "suppression.removed")
+    await clearDeliveryFailures(event.data.email, new Date(event.created_at));
 }

@@ -30,6 +30,13 @@ vi.mock("@/db", () => ({
         },
       }),
     }),
+    delete: () => ({
+      where: async (condition: SQL) => {
+        if (db.failing) throw queryError(recorded());
+        const matches = matching(condition);
+        for (const [key, row] of db.rows) if (matches(row)) db.rows.delete(key);
+      },
+    }),
     select: () => ({
       from: () => ({
         where: async (condition: SQL) => recorded().filter(matching(condition)),
@@ -62,7 +69,7 @@ vi.mock("resend", async (importOriginal) => {
 
 import { POST } from "./route";
 
-/** Applies a query's `=` and `is null` conditions, joined by `and`, to a row. */
+/** Applies a query's `=`, `<` and `is null` conditions, joined by `and`, to a row. */
 function matching(condition: SQL) {
   const { sql, params } = new PgDialect().sqlToQuery(condition);
   const columns = Object.entries(getTableColumns(emailDeliveryFailure));
@@ -70,16 +77,19 @@ function matching(condition: SQL) {
     .replace(/^\(|\)$/g, "")
     .split(" and ")
     .map((test) => {
-      const match = /^"\w+"\."(\w+)" (?:= \$(\d+)|is null)$/.exec(test);
+      const match = /^"\w+"\."(\w+)" (?:(=|<) \$(\d+)|is null)$/.exec(test);
       const key = columns.find(([, column]) => column.name === match?.[1])?.[0];
       if (!match || !key) throw new Error(`Unsupported condition: ${test}`);
-      return { key, value: match[2] ? params[Number(match[2]) - 1] : null };
+      const value = match[3] ? params[Number(match[3]) - 1] : null;
+      return { key, before: match[2] === "<", value };
     });
   return (row: Row) =>
-    tests.every(
-      ({ key, value }) =>
-        (new Map(Object.entries(row)).get(key) ?? null) === value,
-    );
+    tests.every(({ key, before, value }) => {
+      const actual = new Map(Object.entries(row)).get(key) ?? null;
+      return before
+        ? actual instanceof Date && actual < new Date(String(value))
+        : actual === value;
+    });
 }
 
 /** What Drizzle throws: the values are in its message, and in Postgres' detail. */
@@ -297,6 +307,7 @@ describe("Resend webhook — dashboard alerts", () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
+    vi.restoreAllMocks();
   });
 
   it("shows one alert per address with its most recent failure, whatever the case or order of arrival", async () => {
@@ -324,6 +335,54 @@ describe("Resend webhook — dashboard alerts", () => {
       ["late@example.com", false],
       ["early@example.com", false],
     ]);
+  });
+
+  const removal = (time: string, email = "guest@example.com") => ({
+    type: "suppression.removed",
+    created_at: `2026-12-25T${time}:00.000Z`,
+    data: {
+      id: "suppression-1",
+      email,
+      origin: "complaint",
+      source_id: "email-1",
+      // When the address was suppressed, not when that was undone.
+      created_at: "2026-12-25T10:00:05.000Z",
+    },
+  });
+
+  it("clears every earlier failure of an address when its suppression is removed, whatever the case", async () => {
+    await deliver(at("10:00", {}), { id: "msg-1" });
+    await deliver(at("11:00", {}), { id: "msg-2" });
+    await deliver(at("11:00", { to: ["other@example.com"] }), { id: "msg-3" });
+
+    const response = await deliver(removal("12:00", "Guest@Example.com"), {
+      id: "msg-4",
+    });
+
+    expect(response.status).toBe(200);
+    expect(alerts().map((a) => a.recipient)).toEqual(["other@example.com"]);
+  });
+
+  it("keeps a failure that happened after the removal, although it was reported first", async () => {
+    await deliver(at("11:00", { subject: "Before" }), { id: "msg-1" });
+    await deliver(at("13:00", { subject: "After" }), { id: "msg-2" });
+
+    await deliver(removal("12:00"), { id: "msg-3" });
+
+    expect(recorded().map((failure) => failure.subject)).toEqual(["After"]);
+  });
+
+  it("answers with a server error when a removal could not be processed, and clears on the retry", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await deliver(at("11:00", {}), { id: "msg-1" });
+
+    db.failing = true;
+    expect((await deliver(removal("12:00"), { id: "msg-2" })).status).toBe(500);
+    expect(alerts()).toHaveLength(1);
+
+    db.failing = false;
+    expect((await deliver(removal("12:00"), { id: "msg-2" })).status).toBe(200);
+    expect(alerts()).toEqual([]);
   });
 });
 

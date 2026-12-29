@@ -1,5 +1,6 @@
 import "server-only";
 import type { WebhookEventPayload } from "resend";
+import { and, eq, lt } from "drizzle-orm";
 import { getDb } from "@/db";
 import { emailDeliveryFailure } from "@/db/schema";
 
@@ -57,4 +58,22 @@ export async function recordDeliveryFailure(
       })),
     )
     .onConflictDoNothing();
+}
+
+/**
+ * `before` spares later failures, because Resend's events can arrive out of
+ * order.
+ */
+export async function clearDeliveryFailures(
+  recipient: string,
+  before?: Date,
+): Promise<void> {
+  await getDb()
+    .delete(emailDeliveryFailure)
+    .where(
+      and(
+        eq(emailDeliveryFailure.recipient, recipient.toLowerCase()),
+        before && lt(emailDeliveryFailure.occurredAt, before),
+      ),
+    );
 }
