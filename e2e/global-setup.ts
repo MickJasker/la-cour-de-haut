@@ -83,6 +83,8 @@ export default async function globalSetup() {
       E2E_TESTING: "1",
       NEXT_PUBLIC_E2E_TESTING: "1",
       RESEND_WEBHOOK_SECRET: WEBHOOK_SECRET,
+      // Runs the backup alert's queries; E2E_TESTING keeps it from being sent.
+      OWNER_BACKUP_EMAIL: "backup@example.com",
     };
 
     sh("pnpm", ["db:migrate"], templateEnv);
