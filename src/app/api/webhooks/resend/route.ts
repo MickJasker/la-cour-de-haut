@@ -33,18 +33,33 @@ export async function POST(request: Request) {
       webhookSecret,
     });
   } catch (err) {
-    console.error("Rejected Resend webhook:", err);
+    console.error("Rejected Resend webhook:", errorLabel(err));
     return new Response("Invalid signature", { status: 400 });
   }
 
   try {
     await processEvent(messageId, event);
   } catch (err) {
-    console.error(`Failed to process Resend webhook ${messageId}:`, err);
+    console.error(
+      `Failed to process Resend webhook ${messageId} (${event.type}):`,
+      errorLabel(err),
+    );
     return new Response("Processing failed", { status: 500 });
   }
 
   return new Response(null, { status: 200 });
+}
+
+/**
+ * An error's name and code only. Messages can quote guest data: Drizzle's lists
+ * the query values, Postgres' the failing row, and a JSON error the payload.
+ */
+function errorLabel(err: unknown): string {
+  const source = err instanceof Error ? (err.cause ?? err) : err;
+  if (!(source instanceof Error)) return "unknown error";
+  return "code" in source && typeof source.code === "string"
+    ? `${source.name} ${source.code}`
+    : source.name;
 }
 
 async function processEvent(messageId: string, event: WebhookEventPayload) {

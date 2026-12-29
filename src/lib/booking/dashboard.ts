@@ -1,3 +1,4 @@
+import type { emailDeliveryFailure } from "@/db/schema";
 import { isExpiredHold } from "./machine";
 
 export type BookingRow = {
@@ -26,7 +27,7 @@ export type DeliveryFailureRow = {
   // Lowercase, as stored.
   recipient: string;
   subject: string;
-  type: "bounced" | "complained" | "suppressed" | "failed";
+  type: (typeof emailDeliveryFailure.$inferSelect)["type"];
   occurredAt: Date;
 };
 

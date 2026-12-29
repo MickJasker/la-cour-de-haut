@@ -1,17 +1,17 @@
 // @vitest-environment node
+import { inspect } from "node:util";
+import { NeonDbError } from "@neondatabase/serverless";
+import { DrizzleQueryError } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { emailDeliveryFailure } from "@/db/schema";
-import {
-  computeDashboard,
-  type DeliveryFailureRow,
-} from "@/lib/booking/dashboard";
+import { computeDashboard } from "@/lib/booking/dashboard";
 import { signWebhook } from "../../../../../e2e/webhook-signature";
 
 type Row = typeof emailDeliveryFailure.$inferInsert;
 
 // Stands in for Postgres, including the table's (message id, recipient) key.
 const db = vi.hoisted(() => ({
-  rows: new Map<string, unknown>(),
+  rows: new Map<string, Row>(),
   failing: false,
 }));
 
@@ -20,7 +20,7 @@ vi.mock("@/db", () => ({
     insert: () => ({
       values: (rows: Row[]) => ({
         onConflictDoNothing: async () => {
-          if (db.failing) throw new Error("database unavailable");
+          if (db.failing) throw queryError(rows);
           for (const row of rows) {
             const key = `${row.messageId} ${row.recipient}`;
             if (!db.rows.has(key)) db.rows.set(key, row);
@@ -32,6 +32,15 @@ vi.mock("@/db", () => ({
 }));
 
 import { POST } from "./route";
+
+/** What Drizzle throws: the values are in its message, and in Postgres' detail. */
+function queryError(rows: Row[]) {
+  const values = rows.flatMap((row) => Object.values(row));
+  const cause = new NeonDbError(`invalid input: ${values.join()}`);
+  cause.code = "22P02";
+  cause.detail = `Failing row contains (${values.join()})`;
+  return new DrizzleQueryError("insert into ...", values, cause);
+}
 
 const SECRET = `whsec_${Buffer.from("vitest-signing-secret").toString("base64")}`;
 
@@ -141,6 +150,39 @@ describe("Resend webhook", () => {
     expect(recorded()).toHaveLength(1);
   });
 
+  const logged = () =>
+    inspect(vi.mocked(console.error).mock.calls, {
+      depth: null,
+      showHidden: true,
+    });
+
+  it("logs a database error without the address or subject", async () => {
+    db.failing = true;
+    await deliver(bounced());
+
+    expect(logged()).toContain("msg-1");
+    expect(logged()).toContain("email.bounced");
+    expect(logged()).toContain("NeonDbError");
+    expect(logged()).toContain("22P02");
+    expect(logged()).not.toContain("guest@example.com");
+    expect(logged()).not.toContain("Uw reservering");
+  });
+
+  it("logs a rejected webhook without its content", async () => {
+    const body = "guest@example.com";
+    const response = await POST(
+      new Request("http://localhost/api/webhooks/resend", {
+        method: "POST",
+        headers: signWebhook(SECRET, "msg-1", body),
+        body,
+      }),
+    );
+
+    expect(response.status).toBe(400);
+    expect(logged()).toContain("Rejected Resend webhook");
+    expect(logged()).not.toContain("guest@");
+  });
+
   it.each([
     {
       event: failureEvent("email.complained"),
@@ -190,13 +232,8 @@ describe("Resend webhook", () => {
 
 describe("Resend webhook — dashboard alerts", () => {
   const alerts = () =>
-    computeDashboard(
-      [],
-      [],
-      recorded() as DeliveryFailureRow[],
-      "Owner@example.com",
-      "2026-12-26",
-    ).deliveryAlerts;
+    computeDashboard([], [], recorded(), "Owner@example.com", "2026-12-26")
+      .deliveryAlerts;
 
   const at = (time: string, data: object) => ({
     ...bounced(data),
