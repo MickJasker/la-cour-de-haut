@@ -40,7 +40,7 @@ export function renderOgCard({
       {/* Background photo, when available; the forest fill shows otherwise
             (e.g. the placeholder POI slug, which never renders a real page). */}
       {backgroundSrc ? (
-        // eslint-disable-next-line @next/next/no-img-element
+        // oxlint-disable-next-line @next/next/no-img-element
         <img
           src={backgroundSrc}
           alt=""
