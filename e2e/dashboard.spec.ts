@@ -1,6 +1,7 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type APIRequestContext } from "@playwright/test";
 import { neon } from "@neondatabase/serverless";
-import { authFile } from "./constants";
+import { authFile, WEBHOOK_SECRET } from "./constants";
+import { signWebhook } from "./webhook-signature";
 
 test.use({ storageState: authFile });
 
@@ -111,18 +112,21 @@ test.describe("dashboard", () => {
     const sql = neon(process.env.DATABASE_URL!);
     const futureStart = "2028-12-01";
     const futureEnd = "2028-12-08";
+    // Marked as just synced: a refresh of this fake URL fails, and that error
+    // would hide the all-clear state from the other tests.
     await sql`
-      INSERT INTO ical_source (id, name, url, enabled, cached_intervals, created_at, updated_at)
+      INSERT INTO ical_source (id, name, url, enabled, cached_intervals, last_synced_at, created_at, updated_at)
       VALUES (
         'dash-ical-1',
         'Airbnb',
         'https://example.com/ical.ics',
         true,
         ${JSON.stringify([{ start: futureStart, end: futureEnd }])}::jsonb,
-        now(), now()
+        now(), now(), now()
       )
       ON CONFLICT (id) DO UPDATE
-        SET cached_intervals = EXCLUDED.cached_intervals
+        SET cached_intervals = EXCLUDED.cached_intervals,
+            last_synced_at = EXCLUDED.last_synced_at
     `;
 
     await page.goto("/admin");
@@ -149,5 +153,105 @@ test.describe("dashboard", () => {
     await page.goto("/admin");
     await page.getByText("Nav Test Guest").click();
     await expect(page).toHaveURL(/\/admin\/bookings/);
+  });
+
+  test.describe("delivery alerts", () => {
+    const MESSAGE_PREFIX = "dash-delivery-";
+
+    async function reportFailure(
+      request: APIRequestContext,
+      id: string,
+      { to, subject, at }: { to: string; subject: string; at: string },
+    ) {
+      const messageId = `${MESSAGE_PREFIX}${id}`;
+      const body = JSON.stringify({
+        type: "email.bounced",
+        created_at: at,
+        data: {
+          email_id: messageId,
+          message_id: `<${messageId}@example.com>`,
+          created_at: at,
+          from: "noreply@example.com",
+          to: [to],
+          subject,
+          bounce: {
+            message: "Rejected",
+            type: "Permanent",
+            subType: "General",
+          },
+        },
+      });
+      const response = await request.post("/api/webhooks/resend", {
+        headers: signWebhook(WEBHOOK_SECRET, messageId, body),
+        data: body,
+      });
+      expect(response.status()).toBe(200);
+    }
+
+    test.afterEach(async () => {
+      const sql = neon(process.env.DATABASE_URL!);
+      await sql`DELETE FROM email_delivery_failure WHERE message_id LIKE ${`${MESSAGE_PREFIX}%`}`;
+    });
+
+    test("a failed email replaces the all-clear state with one alert per address", async ({
+      page,
+      request,
+    }) => {
+      await page.goto("/admin");
+      await expect(page.getByText("Alles in orde")).toBeVisible();
+
+      const latest = {
+        to: "Guest@example.com",
+        subject: "Uw betaalgegevens",
+        at: "2026-12-25T13:05:00.000Z",
+      };
+      await reportFailure(request, "guest-2", latest);
+      await reportFailure(request, "guest-2", latest);
+      await reportFailure(request, "guest-1", {
+        to: "guest@example.com",
+        subject: "Ouder bericht",
+        at: "2026-12-25T09:00:00.000Z",
+      });
+
+      await page.reload();
+      const alert = page
+        .getByRole("alert")
+        .filter({ hasText: "guest@example.com" });
+      await expect(alert).toHaveCount(1);
+      await expect(alert).toContainText("Uw betaalgegevens");
+      await expect(alert).toContainText("25 dec 2026, 14:05");
+      await expect(alert).toContainText("geweigerd");
+      await expect(page.getByText("Alles in orde")).not.toBeVisible();
+
+      await alert.getByRole("link", { name: "Bekijk boekingen" }).click();
+      await expect(page).toHaveURL(/\/admin\/bookings/);
+    });
+
+    test("a failure for the owner's address comes first and warns about missed notifications", async ({
+      page,
+      request,
+    }) => {
+      await reportFailure(request, "owner", {
+        to: process.env.OWNER_EMAIL!,
+        subject: "Nieuwe boekingsaanvraag van Emma Leclerc",
+        at: "2026-12-25T09:00:00.000Z",
+      });
+      await reportFailure(request, "guest", {
+        to: "guest@example.com",
+        subject: "Uw betaalgegevens",
+        at: "2026-12-25T13:05:00.000Z",
+      });
+
+      await page.goto("/admin");
+      const alerts = page
+        .getByRole("alert")
+        .filter({ hasText: "niet afgeleverd" });
+      await expect(alerts).toHaveCount(2);
+      await expect(alerts.first()).toContainText(
+        "Meldingen van nieuwe boekingsaanvragen komen mogelijk niet aan",
+      );
+      await expect(alerts.last()).toContainText("guest@example.com");
+      await expect(alerts.last()).not.toContainText("Meldingen van nieuwe");
+    });
   });
 });

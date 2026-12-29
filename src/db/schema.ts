@@ -10,6 +10,7 @@ import {
   integer,
   jsonb,
   numeric,
+  primaryKey,
 } from "drizzle-orm/pg-core";
 // Type-only import: erased at compile time, so no Lexical runtime is pulled
 // into the DB schema module. See ADR-0015.
@@ -186,6 +187,31 @@ export const ownerBlock = pgTable("owner_block", {
   label: text("label"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+export const emailFailureType = pgEnum("email_failure_type", [
+  "bounced",
+  "complained",
+  "suppressed",
+  "failed",
+]);
+
+// An email Resend accepted but did not deliver, as reported by its webhook.
+// A row is an open problem: resolving one means deleting it. See ADR-0033.
+export const emailDeliveryFailure = pgTable(
+  "email_delivery_failure",
+  {
+    // The webhook message id, which Resend repeats when it redelivers an event.
+    messageId: text("message_id").notNull(),
+    emailId: text("email_id").notNull(),
+    // Stored in lowercase, so one address is always one value.
+    recipient: text("recipient").notNull(),
+    subject: text("subject").notNull(),
+    type: emailFailureType("type").notNull(),
+    detail: text("detail"),
+    occurredAt: timestamp("occurred_at").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.messageId, table.recipient] })],
+);
 
 export const setting = pgTable("setting", {
   key: text("key").primaryKey(),

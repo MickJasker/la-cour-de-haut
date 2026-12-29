@@ -1,9 +1,16 @@
 import { describe, it, expect } from "vitest";
 import {
-  computeDashboard,
+  computeDashboard as computeFullDashboard,
   type BookingRow,
   type IcalSourceRow,
 } from "./dashboard";
+
+// Delivery failures are covered through the Resend webhook endpoint.
+const computeDashboard = (
+  bookings: BookingRow[],
+  sources: IcalSourceRow[],
+  today: string,
+) => computeFullDashboard(bookings, sources, [], undefined, today);
 
 // Helpers to narrow union types in assertions
 function asBooking(entry: ReturnType<typeof computeDashboard>["upcoming"][0]) {
