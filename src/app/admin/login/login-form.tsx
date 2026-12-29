@@ -49,7 +49,7 @@ export function LoginForm() {
   });
 
   return (
-    <main className="min-h-screen flex items-center justify-center">
+    <main className="flex min-h-screen items-center justify-center">
       <div className="w-full max-w-sm space-y-6">
         <h1 className="text-style-display-medium text-center">
           Beheerder aanmelden

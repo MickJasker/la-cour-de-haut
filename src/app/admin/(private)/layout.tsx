@@ -11,7 +11,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset>
-        <header className="sticky top-0 z-10 flex h-12 items-center gap-2 border-b bg-brand-forest text-olive-50 px-4 md:hidden">
+        <header className="sticky top-0 z-10 flex h-12 items-center gap-2 border-b bg-brand-forest px-4 text-olive-50 md:hidden">
           <SidebarTrigger />
         </header>
         {children}

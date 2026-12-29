@@ -16,7 +16,7 @@ type Source = typeof icalSource.$inferSelect;
 function SyncHealth({ source }: { source: Source }) {
   if (source.lastError) {
     return (
-      <div className="text-xs text-danger space-y-0.5">
+      <div className="space-y-0.5 text-xs text-danger">
         <p>
           Fout: <span className="font-mono">{source.lastError}</span>
         </p>
@@ -44,7 +44,7 @@ function SourceRow({ source }: { source: Source }) {
 
   if (editing) {
     return (
-      <li className="rounded-md border border-stone-200 p-4 space-y-4">
+      <li className="space-y-4 rounded-md border border-stone-200 p-4">
         <SourceForm
           mode="edit"
           sourceId={source.id}
@@ -63,11 +63,11 @@ function SourceRow({ source }: { source: Source }) {
   }
 
   return (
-    <li className="rounded-md border border-stone-200 bg-cream-50 p-4 space-y-2 overflow-hidden">
+    <li className="space-y-2 overflow-hidden rounded-md border border-stone-200 bg-cream-50 p-4">
       <div className="flex flex-col items-start justify-between gap-4">
         <div className="w-full min-w-0 space-y-1">
-          <p className="font-medium text-sm truncate">{source.name}</p>
-          <p className="text-xs text-stone-500 font-mono truncate">
+          <p className="truncate text-sm font-medium">{source.name}</p>
+          <p className="truncate font-mono text-xs text-stone-500">
             {source.url}
           </p>
           <SyncHealth source={source} />

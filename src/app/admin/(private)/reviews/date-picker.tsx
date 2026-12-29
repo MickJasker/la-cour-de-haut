@@ -34,7 +34,7 @@ export function DatePicker({
             type="button"
             className={cn(
               "flex h-9 w-full items-center gap-2 rounded-lg border border-input bg-cream-50 px-3 text-sm",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+              "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none",
               !selected && "text-muted-foreground",
             )}
           >

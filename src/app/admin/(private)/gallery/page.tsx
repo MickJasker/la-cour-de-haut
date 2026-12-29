@@ -14,7 +14,7 @@ export default async function GalleryAdminPage() {
 
   return (
     <main className="min-h-screen p-8">
-      <div className="max-w-3xl mx-auto space-y-8">
+      <div className="mx-auto max-w-3xl space-y-8">
         <h1 className="text-2xl font-semibold">Galerij</h1>
 
         <section className="space-y-4">

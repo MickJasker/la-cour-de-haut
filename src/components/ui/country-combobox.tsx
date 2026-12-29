@@ -51,7 +51,7 @@ export function CountryCombobox(props: {
           aria-controls={listId}
           aria-autocomplete="list"
           aria-invalid={props["aria-invalid"]}
-          className="flex h-9 w-full items-center justify-between rounded-lg border border-input bg-cream-50 px-3 py-2 text-base ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+          className="flex h-9 w-full items-center justify-between rounded-lg border border-input bg-cream-50 px-3 py-2 text-base ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
         >
           {displayValue ? (
             <span>{displayValue}</span>

@@ -85,9 +85,9 @@ function previousDay(date: string): string {
 /** Base shape/size classes shared by every segment slice, minus the fill. */
 function segmentShapeClasses(isStart: boolean, isEnd: boolean): string {
   return cn(
-    "block h-5 text-xs leading-5 truncate",
-    isStart ? "rounded-l-full ml-0.5 pl-1.5" : "-ml-px",
-    isEnd ? "rounded-r-full mr-0.5 pr-1.5" : "-mr-px",
+    "block h-5 truncate text-xs leading-5",
+    isStart ? "ml-0.5 rounded-l-full pl-1.5" : "-ml-px",
+    isEnd ? "mr-0.5 rounded-r-full pr-1.5" : "-mr-px",
   );
 }
 
@@ -315,7 +315,7 @@ function CreateBlockForm({
       <InclusiveRangeLabel from={from} to={to} />
 
       {overlapping.length > 0 && (
-        <div className="rounded-md border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900 space-y-1">
+        <div className="space-y-1 rounded-md border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900">
           <p>
             Overlapt{" "}
             {overlapping.length === 1
@@ -413,7 +413,7 @@ export function OccupancyCalendar({
         data-testid="occupancy-calendar"
         className="rounded-lg border border-stone-200 bg-white"
       >
-        <div className="flex items-center justify-between px-4 py-3 border-b border-stone-100">
+        <div className="flex items-center justify-between border-b border-stone-100 px-4 py-3">
           <p className="text-sm font-medium capitalize">
             {formatMonthLabel(month)}
           </p>
@@ -422,7 +422,7 @@ export function OccupancyCalendar({
               type="button"
               aria-label="Vorige maand"
               onClick={() => changeMonth(-1)}
-              className="rounded-md p-1.5 text-stone-500 hover:bg-stone-100 hover:text-stone-700 transition-colors"
+              className="rounded-md p-1.5 text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-700"
             >
               <ChevronLeft className="size-4" />
             </button>
@@ -430,7 +430,7 @@ export function OccupancyCalendar({
               type="button"
               aria-label="Volgende maand"
               onClick={() => changeMonth(1)}
-              className="rounded-md p-1.5 text-stone-500 hover:bg-stone-100 hover:text-stone-700 transition-colors"
+              className="rounded-md p-1.5 text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-700"
             >
               <ChevronRight className="size-4" />
             </button>
@@ -466,9 +466,9 @@ export function OccupancyCalendar({
                     data-date={day.date}
                     onClick={() => handleDayClick(day.date)}
                     className={cn(
-                      "min-h-16 py-1 overflow-hidden cursor-pointer",
+                      "min-h-16 cursor-pointer overflow-hidden py-1",
                       selected && "bg-sky-50",
-                      isPendingStart && "ring-2 ring-inset ring-sky-400",
+                      isPendingStart && "ring-2 ring-sky-400 ring-inset",
                     )}
                   >
                     <p

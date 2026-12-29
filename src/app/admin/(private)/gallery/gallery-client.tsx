@@ -131,17 +131,17 @@ function GalleryRow({
       testId={`gallery-row-${image.id}`}
       className="flex-wrap bg-cream-50 md:flex-nowrap"
     >
-      <div className="relative w-16 h-16 shrink-0">
+      <div className="relative h-16 w-16 shrink-0">
         <Image
           src={image.imageUrl}
           alt=""
           fill
-          className="object-cover rounded"
+          className="rounded object-cover"
           sizes="64px"
         />
       </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-xs text-stone-500 font-mono truncate">
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-mono text-xs text-stone-500">
           {image.imageUrl}
         </p>
       </div>
@@ -293,7 +293,7 @@ export function UploadForm() {
           addFiles(e.dataTransfer.files);
         }}
         className={cn(
-          "relative border-2 border-dashed rounded-lg p-8 text-center transition-colors",
+          "relative rounded-lg border-2 border-dashed p-8 text-center transition-colors",
           isDragOver
             ? "border-primary bg-primary/5"
             : "border-stone-200 hover:border-stone-400",
@@ -306,14 +306,14 @@ export function UploadForm() {
           type="file"
           accept="image/*"
           multiple
-          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+          className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
           onChange={(e) => addFiles(e.target.files)}
         />
-        <p className="text-sm text-stone-500 pointer-events-none">
+        <p className="pointer-events-none text-sm text-stone-500">
           Sleep afbeeldingen hierheen, of{" "}
           <span className="text-primary underline">bladeren</span>
         </p>
-        <p className="text-xs text-stone-400 mt-1 pointer-events-none">
+        <p className="pointer-events-none mt-1 text-xs text-stone-400">
           PNG, JPG, WebP
         </p>
       </div>
@@ -323,13 +323,13 @@ export function UploadForm() {
           {files.map((f, i) => (
             <li
               key={i}
-              className="flex items-center justify-between text-sm text-stone-600 bg-stone-50 rounded px-3 py-1.5"
+              className="flex items-center justify-between rounded bg-stone-50 px-3 py-1.5 text-sm text-stone-600"
             >
               <span className="truncate">{f.name}</span>
               <button
                 type="button"
                 onClick={() => removeFile(i)}
-                className="ml-3 text-stone-400 hover:text-stone-700 shrink-0"
+                className="ml-3 shrink-0 text-stone-400 hover:text-stone-700"
                 aria-label={`${f.name} verwijderen`}
               >
                 ✕

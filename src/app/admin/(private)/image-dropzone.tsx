@@ -35,7 +35,7 @@ export function ImageDropzone({
           if (f && f.type.startsWith("image/")) onChange(f);
         }}
         className={cn(
-          "relative border-2 border-dashed rounded-lg p-6 text-center transition-colors",
+          "relative rounded-lg border-2 border-dashed p-6 text-center transition-colors",
           isDragOver
             ? "border-primary bg-primary/5"
             : "border-stone-200 hover:border-stone-400",
@@ -46,33 +46,33 @@ export function ImageDropzone({
           type="file"
           accept="image/*"
           required={required}
-          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+          className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
           onChange={(e) => onChange(e.target.files?.[0] ?? null)}
         />
-        <p className="text-sm text-stone-500 pointer-events-none">
+        <p className="pointer-events-none text-sm text-stone-500">
           Sleep een afbeelding hierheen, of{" "}
           <span className="text-primary underline">bladeren</span>
         </p>
-        <p className="text-xs text-stone-400 mt-1 pointer-events-none">
+        <p className="pointer-events-none mt-1 text-xs text-stone-400">
           PNG, JPG, WebP
         </p>
       </div>
 
       {preview && (
         <div className="flex items-center gap-3">
-          <div className="relative w-16 h-16 shrink-0">
+          <div className="relative h-16 w-16 shrink-0">
             <Image
               src={preview}
               alt="Voorvertoning"
               fill
-              className="object-cover rounded"
+              className="rounded object-cover"
               sizes="64px"
               unoptimized={!!file}
             />
           </div>
           {file && (
-            <div className="flex-1 min-w-0">
-              <p className="text-sm text-stone-600 truncate">{file.name}</p>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm text-stone-600">{file.name}</p>
               <button
                 type="button"
                 onClick={() => onChange(null)}

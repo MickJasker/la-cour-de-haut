@@ -34,9 +34,9 @@ export default function GlobalNotFound() {
       lang="en"
       className={`${mulish.variable} ${ptSerif.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
-        <main className="flex flex-col flex-1 items-center justify-center gap-8 p-6 py-12 text-center">
-          <div className="space-y-4 max-w-md">
+      <body className="flex min-h-full flex-col">
+        <main className="flex flex-1 flex-col items-center justify-center gap-8 p-6 py-12 text-center">
+          <div className="max-w-md space-y-4">
             <p className="text-style-eyebrow-large text-brand-moss">404</p>
             <h1 className="text-style-display-medium">Page not found</h1>
             <p className="text-style-body-large text-muted-foreground">

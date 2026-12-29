@@ -58,7 +58,7 @@ export function ReviewQuote({
       <blockquote
         ref={measureRef}
         className={cn(
-          "text-stone-700 font-display italic",
+          "font-display text-stone-700 italic",
           !expanded && "line-clamp-3",
         )}
       >

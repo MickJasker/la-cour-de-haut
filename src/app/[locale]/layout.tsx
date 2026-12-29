@@ -86,7 +86,7 @@ export default async function LocaleLayout({ children, modal, params }: Props) {
       lang={locale}
       className={`${mulish.variable} ${ptSerif.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="flex min-h-full flex-col">
         <I18nProvider locale={locale} messages={messages}>
           {children}
           <Footer locale={locale} />

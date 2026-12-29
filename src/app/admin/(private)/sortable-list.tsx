@@ -122,7 +122,7 @@ export function SortableRow({
         {...listeners}
         type="button"
         aria-label="Slepen om te herordenen"
-        className="cursor-grab text-stone-400 hover:text-stone-600 shrink-0"
+        className="shrink-0 cursor-grab text-stone-400 hover:text-stone-600"
       >
         ⠿
       </button>

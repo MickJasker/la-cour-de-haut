@@ -56,14 +56,14 @@ export default async function BookPage({
         action={
           <Button
             asChild
-            className="w-full md:col-start-10 lg:col-start-11 md:col-end-14"
+            className="w-full md:col-start-10 md:col-end-14 lg:col-start-11"
             size="lg"
           >
             <Link href={`/`}>{t("aboutAction")}</Link>
           </Button>
         }
       />
-      <main className="flex flex-col flex-1 items-center justify-center p-6">
+      <main className="flex flex-1 flex-col items-center justify-center p-6">
         <Suspense fallback={<BookFormSkeleton />}>
           <BookForm
             bookedDates={bookedDates}
