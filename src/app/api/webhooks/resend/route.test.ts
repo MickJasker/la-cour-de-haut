@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { inspect } from "node:util";
 import { NeonDbError } from "@neondatabase/serverless";
-import { DrizzleQueryError } from "drizzle-orm";
+import { DrizzleQueryError, type SQL } from "drizzle-orm";
+import { PgDialect } from "drizzle-orm/pg-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { emailDeliveryFailure } from "@/db/schema";
 import { computeDashboard } from "@/lib/booking/dashboard";
@@ -28,6 +29,13 @@ vi.mock("@/db", () => ({
         },
       }),
     }),
+    delete: () => ({
+      where: async (condition: SQL) => {
+        if (db.failing) throw queryError([...db.rows.values()]);
+        const matches = rowFilter(condition);
+        for (const [key, row] of db.rows) if (matches(row)) db.rows.delete(key);
+      },
+    }),
   }),
 }));
 
@@ -40,6 +48,20 @@ function queryError(rows: Row[]) {
   cause.code = "22P02";
   cause.detail = `Failing row contains (${values.join()})`;
   return new DrizzleQueryError("insert into ...", values, cause);
+}
+
+/** Evaluates a condition on the address and, if it has one, on the time. */
+function rowFilter(condition: SQL): (row: Row) => boolean {
+  const { sql, params } = new PgDialect().sqlToQuery(condition);
+  const param = (comparison: RegExp) => {
+    const position = comparison.exec(sql)?.[1];
+    return position && String(params[Number(position) - 1]);
+  };
+  const recipient = param(/"recipient" = \$(\d+)/);
+  const before = param(/"occurred_at" < \$(\d+)/);
+  return (row) =>
+    row.recipient === recipient &&
+    (!before || row.occurredAt < new Date(before));
 }
 
 const SECRET = `whsec_${Buffer.from("vitest-signing-secret").toString("base64")}`;
@@ -248,6 +270,7 @@ describe("Resend webhook — dashboard alerts", () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
+    vi.restoreAllMocks();
   });
 
   it("shows one alert per address with its most recent failure, whatever the case or order of arrival", async () => {
@@ -275,5 +298,53 @@ describe("Resend webhook — dashboard alerts", () => {
       ["late@example.com", false],
       ["early@example.com", false],
     ]);
+  });
+
+  const removal = (time: string, email = "guest@example.com") => ({
+    type: "suppression.removed",
+    created_at: `2026-12-25T${time}:00.000Z`,
+    data: {
+      id: "suppression-1",
+      email,
+      origin: "complaint",
+      source_id: "email-1",
+      // When the address was suppressed, not when that was undone.
+      created_at: "2026-12-25T10:00:05.000Z",
+    },
+  });
+
+  it("clears every earlier failure of an address when its suppression is removed, whatever the case", async () => {
+    await deliver(at("10:00", {}), { id: "msg-1" });
+    await deliver(at("11:00", {}), { id: "msg-2" });
+    await deliver(at("11:00", { to: ["other@example.com"] }), { id: "msg-3" });
+
+    const response = await deliver(removal("12:00", "Guest@Example.com"), {
+      id: "msg-4",
+    });
+
+    expect(response.status).toBe(200);
+    expect(alerts().map((a) => a.recipient)).toEqual(["other@example.com"]);
+  });
+
+  it("keeps a failure that happened after the removal, although it was reported first", async () => {
+    await deliver(at("11:00", { subject: "Before" }), { id: "msg-1" });
+    await deliver(at("13:00", { subject: "After" }), { id: "msg-2" });
+
+    await deliver(removal("12:00"), { id: "msg-3" });
+
+    expect(recorded().map((failure) => failure.subject)).toEqual(["After"]);
+  });
+
+  it("answers with a server error when a removal could not be processed, and clears on the retry", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await deliver(at("11:00", {}), { id: "msg-1" });
+
+    db.failing = true;
+    expect((await deliver(removal("12:00"), { id: "msg-2" })).status).toBe(500);
+    expect(alerts()).toHaveLength(1);
+
+    db.failing = false;
+    expect((await deliver(removal("12:00"), { id: "msg-2" })).status).toBe(200);
+    expect(alerts()).toEqual([]);
   });
 });
