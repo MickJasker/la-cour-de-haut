@@ -7,7 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 export default function AdminNotFound() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-6 p-8 text-center">
-      <div className="space-y-2 max-w-md">
+      <div className="max-w-md space-y-2">
         <h1 className="text-2xl font-semibold">Pagina niet gevonden</h1>
         <p className="text-muted-foreground">
           Deze pagina bestaat niet (meer). Controleer de link of ga terug naar

@@ -151,7 +151,7 @@ function PoiForm({
   return (
     <form
       noValidate
-      className="space-y-4 border border-stone-200 rounded-lg p-5 bg-stone-50"
+      className="space-y-4 rounded-lg border border-stone-200 bg-stone-50 p-5"
       onSubmit={(e) => {
         e.preventDefault();
         void form.handleSubmit();
@@ -251,12 +251,12 @@ function PoiForm({
             testId="poi-file-input"
           />
           {typeof state.errorMap?.onServer === "string" && (
-            <p className="text-destructive text-sm">
+            <p className="text-sm text-destructive">
               {state.errorMap.onServer}
             </p>
           )}
           {uploadError && (
-            <p className="text-destructive text-sm">{uploadError}</p>
+            <p className="text-sm text-destructive">{uploadError}</p>
           )}
         </FieldSet>
 
@@ -330,20 +330,20 @@ function PoiRow({
       testId={`poi-row-${item.id}`}
       className="flex-wrap bg-white md:flex-nowrap"
     >
-      <div className="relative w-16 h-16 shrink-0">
+      <div className="relative h-16 w-16 shrink-0">
         <Image
           src={item.imageUrl}
           alt={item.title.nl}
           fill
-          className="object-cover rounded"
+          className="rounded object-cover"
           sizes="64px"
         />
       </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-stone-800 truncate">
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-semibold text-stone-800">
           {item.title.nl}
         </p>
-        <p className="text-xs text-stone-500 truncate">{item.body.nl}</p>
+        <p className="truncate text-xs text-stone-500">{item.body.nl}</p>
         {item.distanceKm != null && (
           <p className="text-xs text-stone-400">{item.distanceKm} km</p>
         )}

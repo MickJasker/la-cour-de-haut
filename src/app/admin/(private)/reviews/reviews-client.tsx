@@ -40,17 +40,17 @@ function ReviewRow({
       testId={`review-row-${r.id}`}
       className="bg-cream-50"
     >
-      <div className="flex-1 min-w-0 flex flex-col gap-2 md:grid md:grid-cols-[1fr_auto_auto_auto] md:gap-x-4 md:items-center">
+      <div className="flex min-w-0 flex-1 flex-col gap-2 md:grid md:grid-cols-[1fr_auto_auto_auto] md:items-center md:gap-x-4">
         <div className="min-w-0">
-          <p className="font-medium text-sm truncate">{r.authorName}</p>
-          <p className="text-xs text-stone-500 truncate">
+          <p className="truncate text-sm font-medium">{r.authorName}</p>
+          <p className="truncate text-xs text-stone-500">
             {"★".repeat(r.rating)}
             {"☆".repeat(5 - r.rating)} · {r.reviewDate} ·{" "}
             {SOURCE_LABELS[r.source] ?? r.source}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 md:contents">
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex shrink-0 items-center gap-1.5">
             <Checkbox
               id={`pub-${r.id}`}
               checked={r.published}

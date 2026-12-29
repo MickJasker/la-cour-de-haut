@@ -72,9 +72,9 @@ export async function PoiSection({ locale }: { locale: Locale }) {
   return (
     <section
       data-testid="poi-section"
-      className="py-16 lg:py-24 bg-brand-sage text-teal-800"
+      className="bg-brand-sage py-16 text-teal-800 lg:py-24"
     >
-      <div className="flex flex-col max-md:px-4 md:grid md:grid-cols-[24px_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_24px] lg:grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_2fr] gap-4 md:gap-6">
+      <div className="flex flex-col gap-4 max-md:px-4 md:grid md:grid-cols-[24px_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_24px] md:gap-6 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_2fr]">
         <h2 className="text-style-display-large md:col-span-12 md:col-start-2">
           {t("title")}
         </h2>
@@ -82,7 +82,7 @@ export async function PoiSection({ locale }: { locale: Locale }) {
             into this one flat 2-/3-col grid exactly like before. At lg the outer
             becomes a flex column and each row wrapper becomes its own grid, which
             is where the per-count row layout kicks in. */}
-        <div className="md:col-span-12 md:col-start-2 grid grid-cols-2 md:grid-cols-3 lg:flex lg:flex-col gap-4 lg:gap-6">
+        <div className="grid grid-cols-2 gap-4 md:col-span-12 md:col-start-2 md:grid-cols-3 lg:flex lg:flex-col lg:gap-6">
           {poiRows(published).map((row, r) => {
             // Widen the lg image hint to match this row's card width (100/cols),
             // so wider top-row cards still request a sharp enough image.
@@ -101,9 +101,9 @@ export async function PoiSection({ locale }: { locale: Locale }) {
                     <Link
                       href={`/poi/${item.slug}`}
                       prefetch
-                      className="contents group"
+                      className="group contents"
                     >
-                      <div className="relative aspect-3/2 rounded-md overflow-hidden">
+                      <div className="relative aspect-3/2 overflow-hidden rounded-md">
                         <Image
                           src={item.imageUrl}
                           alt={pickLocalized(item.title, locale)}
@@ -114,9 +114,9 @@ export async function PoiSection({ locale }: { locale: Locale }) {
                         {item.distanceKm != null && (
                           <div
                             data-testid="poi-distance"
-                            className="absolute bottom-2 left-2 flex items-center backdrop-blur-sm bg-black/10 rounded-full px-3 py-2"
+                            className="absolute bottom-2 left-2 flex items-center rounded-full bg-black/10 px-3 py-2 backdrop-blur-sm"
                           >
-                            <span className="text-white text-[12px] leading-none">
+                            <span className="text-[12px] leading-none text-white">
                               {item.distanceKm} km
                             </span>
                           </div>

@@ -43,8 +43,8 @@ export async function Footer({ locale }: { locale: Locale }) {
     termsResult.status === "fulfilled" ? termsResult.value : null;
 
   return (
-    <footer className="bg-brand-forest text-olive-50 flex flex-col items-center justify-center p-10 gap-10">
-      <Logo className="w-100 max-w-full h-auto" />
+    <footer className="flex flex-col items-center justify-center gap-10 bg-brand-forest p-10 text-olive-50">
+      <Logo className="h-auto w-100 max-w-full" />
       <address className="text-style-body-large text-center not-italic">
         {PROPERTY.address.streetAddress}
         <br />

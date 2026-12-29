@@ -24,9 +24,9 @@ export async function AboutUsSection({ locale }: { locale: Locale }) {
   return (
     <section
       data-testid="about-us-section"
-      className="flex flex-col max-md:px-4 md:grid md:grid-cols-[24px_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_24px] lg:grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_2fr] gap-4 md:gap-6 py-20 bg-sage-400 text-teal-800 items-center"
+      className="flex flex-col items-center gap-4 bg-sage-400 py-20 text-teal-800 max-md:px-4 md:grid md:grid-cols-[24px_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_24px] md:gap-6 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_2fr]"
     >
-      <div className="md:col-start-2 md:col-span-6 lg:col-start-2 lg:col-span-5 flex flex-col gap-4">
+      <div className="flex flex-col gap-4 md:col-span-6 md:col-start-2 lg:col-span-5 lg:col-start-2">
         <h2 className="text-style-display-large text-balance">{t("title")}</h2>
         {description && (
           <RichTextRenderer
@@ -38,7 +38,7 @@ export async function AboutUsSection({ locale }: { locale: Locale }) {
       <Image
         src={AboutUsImage}
         alt="René en Yvonne"
-        className="md:col-start-8 md:col-span-6 lg:col-start-9 lg:col-span-5 rounded-lg object-cover"
+        className="rounded-lg object-cover md:col-span-6 md:col-start-8 lg:col-span-5 lg:col-start-9"
         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
       />
     </section>

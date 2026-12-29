@@ -190,7 +190,7 @@ export function BookForm({
         }}
       >
         <FieldGroup>
-          <FieldSet className="md:grid md:grid-cols-2 gap-4 md:gap-6">
+          <FieldSet className="gap-4 md:grid md:grid-cols-2 md:gap-6">
             <form.Field name="stayDates">
               {(field) => (
                 <Field>
@@ -207,7 +207,7 @@ export function BookForm({
                   />
                   <Calendar
                     siteLocale={locale}
-                    className="p-0 min-h-100"
+                    className="min-h-100 p-0"
                     mode="range"
                     excludeDisabled
                     startMonth={addDays(new Date(), 1)}
@@ -364,7 +364,7 @@ export function BookForm({
                             })}
                           </p>
                           {discount > 0 && (
-                            <p className="text-positive text-pretty">
+                            <p className="text-pretty text-positive">
                               {t.rich("form.longStayDiscount", {
                                 discount: currency.format(discount),
                                 strong: renderStrong,
@@ -398,7 +398,7 @@ export function BookForm({
                                   return (
                                     <p
                                       key="deposit"
-                                      className="text-pretty text-sm"
+                                      className="text-sm text-pretty"
                                     >
                                       {t.rich("form.paymentSchedule.deposit", {
                                         percentage: row.percentage,
@@ -413,7 +413,7 @@ export function BookForm({
                                   return (
                                     <p
                                       key="balance"
-                                      className="text-pretty text-sm"
+                                      className="text-sm text-pretty"
                                     >
                                       {t.rich(
                                         row.includesBorg
@@ -436,7 +436,7 @@ export function BookForm({
                                 return (
                                   <p
                                     key="total"
-                                    className="text-pretty text-sm"
+                                    className="text-sm text-pretty"
                                   >
                                     {t.rich(
                                       row.includesBorg
@@ -451,7 +451,7 @@ export function BookForm({
                                 );
                               })}
                               {paymentConfig.securityDeposit > 0 && (
-                                <p className="text-sm text-muted-foreground text-pretty">
+                                <p className="text-sm text-pretty text-muted-foreground">
                                   {t.rich("form.paymentSchedule.borgNote", {
                                     amount: currency.format(
                                       paymentConfig.securityDeposit,
@@ -752,7 +752,7 @@ export function BookForm({
 
               <div className="relative flex flex-col items-center">
                 {isSuccessful ? (
-                  <div className="flex items-center justify-center h-10 bg-positive w-full rounded-md text-olive-50">
+                  <div className="flex h-10 w-full items-center justify-center rounded-md bg-positive text-olive-50">
                     <p className="text-style-body-large font-semibold!">
                       {t("form.successMessage")}
                     </p>
@@ -782,7 +782,7 @@ export function BookForm({
                   href="/terms"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline underline-offset-2 hover:text-foreground transition-colors"
+                  className="underline underline-offset-2 transition-colors hover:text-foreground"
                 >
                   {chunks}
                 </Link>
@@ -792,7 +792,7 @@ export function BookForm({
                   href="/privacy"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline underline-offset-2 hover:text-foreground transition-colors"
+                  className="underline underline-offset-2 transition-colors hover:text-foreground"
                 >
                   {chunks}
                 </Link>

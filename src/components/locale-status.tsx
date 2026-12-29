@@ -25,7 +25,7 @@ export function LocaleStatus(props: {
         className,
       )}
     >
-      <Languages className="w-4 h-4" />
+      <Languages className="h-4 w-4" />
       {locales.map((locale) => {
         const isPresent = present.includes(locale);
         return (
@@ -39,9 +39,9 @@ export function LocaleStatus(props: {
             >
               {locale.toUpperCase()}{" "}
               {isPresent ? (
-                <Check className="w-4 h-4 inline" />
+                <Check className="inline h-4 w-4" />
               ) : (
-                <TriangleAlert className="w-4 h-4 inline" />
+                <TriangleAlert className="inline h-4 w-4" />
               )}
             </span>
           </React.Fragment>

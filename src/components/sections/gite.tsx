@@ -49,10 +49,10 @@ export async function GiteSection({ locale }: { locale: Locale }) {
     <section data-testid="gite-section" className="py-16">
       <div
         data-testid="gite-grid"
-        className="flex flex-col md:grid md:grid-cols-[24px_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_24px] lg:grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_2fr] gap-4 md:gap-6 md:items-center max-md:px-4"
+        className="flex flex-col gap-4 max-md:px-4 md:grid md:grid-cols-[24px_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_24px] md:items-center md:gap-6 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_2fr]"
       >
-        <div className="max-md:contents md:col-start-2 md:col-end-9 lg:col-end-7 md:grid md:grid-cols-subgrid gap-4 md:gap-6">
-          <div className="space-y-6 md:pt-30 md:row-start-1 md:col-start-1 md:col-end-9 lg:col-end-7">
+        <div className="gap-4 max-md:contents md:col-start-2 md:col-end-9 md:grid md:grid-cols-subgrid md:gap-6 lg:col-end-7">
+          <div className="space-y-6 md:col-start-1 md:col-end-9 md:row-start-1 md:pt-30 lg:col-end-7">
             <h2 className="text-style-display-large">{t("title")}</h2>
             {description && (
               <RichTextRenderer
@@ -63,7 +63,7 @@ export async function GiteSection({ locale }: { locale: Locale }) {
           </div>
 
           {image3 && (
-            <div className="relative max-md:hidden aspect-3/2 md:col-start-2 md:col-end-9 lg:col-start-2 lg:col-end-7">
+            <div className="relative aspect-3/2 max-md:hidden md:col-start-2 md:col-end-9 lg:col-start-2 lg:col-end-7">
               <Image
                 src={image3.imageUrl}
                 alt={
@@ -91,7 +91,7 @@ export async function GiteSection({ locale }: { locale: Locale }) {
           )}
         </div>
 
-        <div className="max-md:contents md:col-start-9 md:col-end-14 lg:col-start-7 lg:col-end-14 md:grid md:grid-cols-subgrid gap-4 md:gap-6">
+        <div className="gap-4 max-md:contents md:col-start-9 md:col-end-14 md:grid md:grid-cols-subgrid md:gap-6 lg:col-start-7 lg:col-end-14">
           {image1 && (
             <div className="relative aspect-3/2 md:col-span-full">
               <Image
@@ -107,7 +107,7 @@ export async function GiteSection({ locale }: { locale: Locale }) {
           )}
 
           {image4 && (
-            <div className="max-md:hidden relative aspect-3/2 md:col-start-1 md:col-end-9 lg:col-start-1 lg:col-end-6">
+            <div className="relative aspect-3/2 max-md:hidden md:col-start-1 md:col-end-9 lg:col-start-1 lg:col-end-6">
               <Image
                 src={image4.imageUrl}
                 alt={
@@ -122,7 +122,7 @@ export async function GiteSection({ locale }: { locale: Locale }) {
 
           {(allPublished.length > 2 || generalInfo) && (
             <div
-              className={`flex flex-col md:flex-row gap-4 justify-self-start md:row-start-3 md:col-start-9 lg:col-start-1 lg:col-end-7 ${
+              className={`flex flex-col gap-4 justify-self-start md:col-start-9 md:row-start-3 md:flex-row lg:col-start-1 lg:col-end-7 ${
                 allPublished.length <= 4 && !generalInfo ? "md:hidden" : ""
               }`}
             >

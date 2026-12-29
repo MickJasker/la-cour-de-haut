@@ -15,7 +15,7 @@ export default async function SettingsPage() {
 
   return (
     <main className="min-h-screen p-8">
-      <div className="max-w-2xl mx-auto space-y-8">
+      <div className="mx-auto max-w-2xl space-y-8">
         <h1 className="text-2xl font-semibold">iCal import</h1>
 
         <section className="space-y-4">

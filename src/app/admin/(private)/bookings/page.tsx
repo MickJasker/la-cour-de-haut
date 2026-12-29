@@ -103,13 +103,13 @@ export default async function BookingsPage({ searchParams }: PageProps) {
 
   return (
     <main className="min-h-screen p-8">
-      <div className="max-w-5xl mx-auto space-y-6">
+      <div className="mx-auto max-w-5xl space-y-6">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-semibold">Boekingen</h1>
         </div>
 
         {/* Status filter */}
-        <div className="flex gap-2 flex-wrap">
+        <div className="flex flex-wrap gap-2">
           <Link
             href="/admin/bookings"
             className={cn(
@@ -154,7 +154,7 @@ export default async function BookingsPage({ searchParams }: PageProps) {
           </Alert>
         )}
         {filtered.length === 0 ? (
-          <p className="text-stone-400 text-sm">Geen boekingen gevonden.</p>
+          <p className="text-sm text-stone-400">Geen boekingen gevonden.</p>
         ) : (
           <div className="space-y-4">
             {filtered.map((booking) => {
@@ -189,7 +189,7 @@ export default async function BookingsPage({ searchParams }: PageProps) {
                 <div
                   key={booking.id}
                   id={`booking-${booking.id}`}
-                  className="rounded-lg border border-stone-200 bg-white p-5 space-y-4 scroll-mt-8 target:border-stone-400"
+                  className="scroll-mt-8 space-y-4 rounded-lg border border-stone-200 bg-white p-5 target:border-stone-400"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="space-y-1">
@@ -229,7 +229,7 @@ export default async function BookingsPage({ searchParams }: PageProps) {
                         Totaalprijs bij boeking: €{totalPrice.toFixed(2)}
                       </p>
                     </div>
-                    <div className="text-right text-sm text-stone-500 shrink-0">
+                    <div className="shrink-0 text-right text-sm text-stone-500">
                       <p>
                         {booking.startDate} → {booking.endDate}
                       </p>
@@ -248,8 +248,8 @@ export default async function BookingsPage({ searchParams }: PageProps) {
                   </div>
 
                   {frozenSchedule && (
-                    <div className="rounded bg-stone-50 p-3 text-sm text-stone-600 space-y-1">
-                      <p className="text-xs font-medium text-stone-400 uppercase tracking-wide">
+                    <div className="space-y-1 rounded bg-stone-50 p-3 text-sm text-stone-600">
+                      <p className="text-xs font-medium tracking-wide text-stone-400 uppercase">
                         Betalingsschema
                       </p>
                       {frozenSchedule.collapsed ? (
@@ -289,13 +289,13 @@ export default async function BookingsPage({ searchParams }: PageProps) {
                   )}
 
                   {booking.message && (
-                    <p className="text-sm text-stone-600 bg-stone-50 rounded p-3">
+                    <p className="rounded bg-stone-50 p-3 text-sm text-stone-600">
                       {booking.message}
                     </p>
                   )}
 
                   <div className="space-y-1">
-                    <p className="text-xs font-medium text-stone-400 uppercase tracking-wide">
+                    <p className="text-xs font-medium tracking-wide text-stone-400 uppercase">
                       Eigenaarnotities
                     </p>
                     <NotesEditor

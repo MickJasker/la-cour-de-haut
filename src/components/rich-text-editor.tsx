@@ -316,7 +316,7 @@ export function RichTextEditor({
                 className="min-h-[200px] px-3 py-2 outline-none"
                 aria-placeholder="Begin met schrijven…"
                 placeholder={
-                  <div className="pointer-events-none absolute left-3 top-2 text-muted-foreground">
+                  <div className="pointer-events-none absolute top-2 left-3 text-muted-foreground">
                     Begin met schrijven…
                   </div>
                 }

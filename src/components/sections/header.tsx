@@ -61,26 +61,26 @@ export function Header({
 
   return (
     <>
-      <header className="fixed bottom-0 left-0 w-full bg-olive-900 text-olive-50 z-10 p-6 md:px-0 md:grid md:grid-cols-[24px_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_24px] lg:grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_2fr] gap-4 md:items-center">
+      <header className="fixed bottom-0 left-0 z-10 w-full gap-4 bg-olive-900 p-6 text-olive-50 md:grid md:grid-cols-[24px_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_24px] md:items-center md:px-0 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_2fr]">
         <a
           href={`tel:${telephone}`}
-          className="max-lg:hidden md:col-start-2 col-span-3"
+          className="col-span-3 max-lg:hidden md:col-start-2"
         >
           {telephoneDisplay}
         </a>
         <a
           href={`mailto:${email}`}
-          className="max-lg:hidden md:col-start-5 col-span-3"
+          className="col-span-3 max-lg:hidden md:col-start-5"
         >
           {email}
         </a>
         <nav
           aria-label="Language"
-          className="max-md:hidden md:col-start-2 lg:col-start-8 col-span-3 p-1 rounded-full bg-olive-800 justify-self-start"
+          className="col-span-3 justify-self-start rounded-full bg-olive-800 p-1 max-md:hidden md:col-start-2 lg:col-start-8"
         >
-          <div className="flex relative gap-1">
+          <div className="relative flex gap-1">
             <div
-              className="absolute w-10 h-full top-0 left-0 transition-transform ease-in-out duration-200 pointer-events-none"
+              className="pointer-events-none absolute top-0 left-0 h-full w-10 transition-transform duration-200 ease-in-out"
               style={{
                 transform: `translateX(calc(${displayIndex * 100}% + ${displayIndex * 0.25}rem))`,
               }}
@@ -90,7 +90,7 @@ export function Header({
             <LanguageLinks activeLocale={locale} onSwitch={switchLocale} />
           </div>
         </nav>
-        <div className="md:contents flex gap-2">
+        <div className="flex gap-2 md:contents">
           {action}
           <Popover
             open={isLocaleSwitcherOpen}
@@ -99,7 +99,7 @@ export function Header({
             <PopoverTrigger asChild>
               <Button
                 type="button"
-                className="md:hidden p-0 aspect-square"
+                className="aspect-square p-0 md:hidden"
                 size="lg"
                 aria-label="Switch language"
               >

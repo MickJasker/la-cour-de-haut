@@ -76,12 +76,12 @@ function GuestActionItem({
   return (
     <Link
       href={config.href}
-      className="block rounded-lg border border-stone-200 bg-white p-4 hover:border-stone-300 hover:bg-stone-50 transition-colors"
+      className="block rounded-lg border border-stone-200 bg-white p-4 transition-colors hover:border-stone-300 hover:bg-stone-50"
     >
       <div className="flex items-start justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="font-medium text-sm">{booking.name}</span>
+            <span className="text-sm font-medium">{booking.name}</span>
             <span
               className={cn(
                 "rounded-full px-2 py-0.5 text-xs font-medium",
@@ -93,7 +93,7 @@ function GuestActionItem({
           </div>
           <p className="text-xs text-stone-500">{config.description}</p>
         </div>
-        <div className="text-right text-xs text-stone-500 shrink-0">
+        <div className="shrink-0 text-right text-xs text-stone-500">
           <p>
             {formatDate(booking.startDate)} → {formatDate(booking.endDate)}
           </p>
@@ -138,21 +138,21 @@ function UpcomingEntryRow({
       : `${formatDate(entry.startDate)} → ${formatDate(entry.endDate)}`;
 
   return (
-    <div className="flex items-center justify-between py-3 border-b border-stone-100 last:border-0">
+    <div className="flex items-center justify-between border-b border-stone-100 py-3 last:border-0">
       <div className="space-y-0.5">
         <div className="flex items-center gap-2">
           <p className="text-sm font-medium">
             {entry.type === "booking" ? entry.name : entry.sourceName}
           </p>
           {entry.type === "ical" && (
-            <span className="rounded-full px-2 py-0.5 text-xs font-medium bg-stone-100 text-stone-500">
+            <span className="rounded-full bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-500">
               extern
             </span>
           )}
         </div>
         <p className="text-xs text-stone-500">{subtitle}</p>
       </div>
-      <span className="text-xs text-stone-400 shrink-0">
+      <span className="shrink-0 text-xs text-stone-400">
         {days < 0
           ? "Nu te gast"
           : days === 0
@@ -221,12 +221,12 @@ export default async function AdminPage() {
 
   return (
     <main className="min-h-screen p-8">
-      <div className="max-w-3xl mx-auto space-y-8">
+      <div className="mx-auto max-w-3xl space-y-8">
         <h1 className="text-2xl font-semibold">Beheer</h1>
 
         {/* Occupancy calendar */}
         <section className="space-y-3">
-          <h2 className="text-sm font-medium text-stone-500 uppercase tracking-wide flex items-center gap-2">
+          <h2 className="flex items-center gap-2 text-sm font-medium tracking-wide text-stone-500 uppercase">
             <CalendarRange className="size-3.5" />
             Bezetting
           </h2>
@@ -240,7 +240,7 @@ export default async function AdminPage() {
         {/* Guest actions */}
         {hasGuestActions && (
           <section className="space-y-3">
-            <h2 className="text-sm font-medium text-stone-500 uppercase tracking-wide flex items-center gap-2">
+            <h2 className="flex items-center gap-2 text-sm font-medium tracking-wide text-stone-500 uppercase">
               <AlertCircle className="size-3.5" />
               Openstaande acties
             </h2>
@@ -261,7 +261,7 @@ export default async function AdminPage() {
         {/* System alerts */}
         {brokenFeeds.length > 0 && (
           <section className="space-y-3">
-            <h2 className="text-sm font-medium text-stone-500 uppercase tracking-wide flex items-center gap-2">
+            <h2 className="flex items-center gap-2 text-sm font-medium tracking-wide text-stone-500 uppercase">
               <Clock className="size-3.5" />
               Systeemmeldingen
             </h2>
@@ -284,11 +284,11 @@ export default async function AdminPage() {
         {/* Upcoming stays */}
         {upcoming.length > 0 && (
           <section className="space-y-3">
-            <h2 className="text-sm font-medium text-stone-500 uppercase tracking-wide flex items-center gap-2">
+            <h2 className="flex items-center gap-2 text-sm font-medium tracking-wide text-stone-500 uppercase">
               <CalendarDays className="size-3.5" />
               Aankomende verblijven
             </h2>
-            <div className="rounded-lg border border-stone-200 bg-white px-4 divide-y divide-stone-100">
+            <div className="divide-y divide-stone-100 rounded-lg border border-stone-200 bg-white px-4">
               {upcoming.slice(0, 3).map((entry, i) => (
                 <UpcomingEntryRow key={i} entry={entry} today={today} />
               ))}

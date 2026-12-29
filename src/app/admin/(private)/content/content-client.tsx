@@ -50,7 +50,7 @@ function RichTextBlockForm({
   return (
     <form
       id={id}
-      className="space-y-4 border border-stone-200 rounded-lg p-5 bg-stone-50"
+      className="space-y-4 rounded-lg border border-stone-200 bg-stone-50 p-5"
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData();
@@ -72,7 +72,7 @@ function RichTextBlockForm({
         </FieldSet>
       </FieldGroup>
 
-      {state.error && <p className="text-destructive text-sm">{state.error}</p>}
+      {state.error && <p className="text-sm text-destructive">{state.error}</p>}
 
       {state.failures?.length ? (
         <p className="text-sm text-amber-700">
@@ -160,7 +160,7 @@ export function ContentClient({
           action={updateHeroDescriptionAction}
         />
 
-        <div className="border border-stone-200 rounded-lg p-5 bg-stone-50 space-y-4">
+        <div className="space-y-4 rounded-lg border border-stone-200 bg-stone-50 p-5">
           <p className="text-sm font-medium text-stone-700">Afbeelding</p>
           <ImageDropzone
             file={heroFile}

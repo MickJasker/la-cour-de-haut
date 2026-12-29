@@ -21,10 +21,10 @@ export default async function ExportPage() {
 
   return (
     <main className="min-h-screen p-8">
-      <div className="max-w-2xl mx-auto space-y-8">
+      <div className="mx-auto max-w-2xl space-y-8">
         <div>
           <h1 className="text-2xl font-semibold">iCal export</h1>
-          <p className="text-sm text-stone-500 mt-1">
+          <p className="mt-1 text-sm text-stone-500">
             Elk platform krijgt zijn eigen feed-URL. Een token intrekken stopt
             de synchronisatie van dat platform onmiddellijk — zonder andere te
             beïnvloeden.

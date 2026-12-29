@@ -78,14 +78,14 @@ export default async function OwnerManagedPage({
         action={
           <Button
             asChild
-            className="w-full md:col-start-10 lg:col-start-11 md:col-end-14"
+            className="w-full md:col-start-10 md:col-end-14 lg:col-start-11"
             size="lg"
           >
             <Link href={`/`}>{t("aboutAction")}</Link>
           </Button>
         }
       />
-      <main className="flex flex-col flex-1 items-center p-6 py-12">
+      <main className="flex flex-1 flex-col items-center p-6 py-12">
         <article className="w-full max-w-2xl space-y-8">
           <h1 className="text-style-display-medium">
             {pickLocalized(item.title, loc)}

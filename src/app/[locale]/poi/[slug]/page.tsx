@@ -96,7 +96,7 @@ export default async function PoiPage({
         action={
           <Button
             asChild
-            className="w-full md:col-start-10 lg:col-start-11 md:col-end-14"
+            className="w-full md:col-start-10 md:col-end-14 lg:col-start-11"
             size="lg"
           >
             <Link href={`/`}>{t("aboutAction")}</Link>

@@ -75,10 +75,10 @@ export async function ReviewsSection({ locale }: { locale: Locale }) {
   return (
     <section
       data-testid="reviews-section"
-      className="py-16 lg:py-24 bg-cream-200"
+      className="bg-cream-200 py-16 lg:py-24"
     >
-      <div className="flex flex-col max-md:px-4 md:grid md:grid-cols-[24px_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_24px] lg:grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_2fr] gap-4 md:gap-6 ">
-        <div className="contents md:grid md:grid-cols-subgrid md:col-span-12 md:col-start-2 md:gap-4 lg:gap-6">
+      <div className="flex flex-col gap-4 max-md:px-4 md:grid md:grid-cols-[24px_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_24px] md:gap-6 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_2fr]">
+        <div className="contents md:col-span-12 md:col-start-2 md:grid md:grid-cols-subgrid md:gap-4 lg:gap-6">
           {published.map((r) => {
             const body = resolveReviewBody(r, locale);
             const markerText = translatedMarker(
@@ -89,7 +89,7 @@ export async function ReviewsSection({ locale }: { locale: Locale }) {
               <article
                 key={r.id}
                 data-testid="review-card"
-                className="bg-cream-50 rounded-xl p-6 shadow-sm flex flex-col gap-4 md:col-span-4"
+                className="flex flex-col gap-4 rounded-xl bg-cream-50 p-6 shadow-sm md:col-span-4"
               >
                 <Stars rating={r.rating} />
                 <ReviewQuote
@@ -105,7 +105,7 @@ export async function ReviewsSection({ locale }: { locale: Locale }) {
                     {markerText}
                   </p>
                 )}
-                <footer className="text-sm text-stone-600 text-right">
+                <footer className="text-right text-sm text-stone-600">
                   <p>— {r.authorName}</p>
                   <p>
                     {t("roughDate", {

@@ -2,8 +2,8 @@ import { LoaderCircle } from "lucide-react";
 
 export default function AdminLoading() {
   return (
-    <main className="min-h-screen p-8 grid place-content-center">
-      <LoaderCircle className="animate-spin size-30 stroke-1 text-accent-foreground" />
+    <main className="grid min-h-screen place-content-center p-8">
+      <LoaderCircle className="size-30 animate-spin stroke-1 text-accent-foreground" />
     </main>
   );
 }

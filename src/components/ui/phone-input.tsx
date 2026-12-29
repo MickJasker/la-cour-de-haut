@@ -111,7 +111,7 @@ export function PhoneInput(props: {
             aria-autocomplete="list"
             // No aria-invalid here: the country selection is always valid; only
             // the local number can be malformed, so the error sits on the input.
-            className="flex h-9 shrink-0 items-center gap-1 rounded-lg border border-input bg-cream-50 px-3 py-2 text-base ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+            className="flex h-9 shrink-0 items-center gap-1 rounded-lg border border-input bg-cream-50 px-3 py-2 text-base ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
           >
             <span>{selectedDialCode || props.countryLabel}</span>
             <ChevronsUpDown className="size-4 shrink-0 opacity-50" />

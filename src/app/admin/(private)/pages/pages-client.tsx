@@ -107,7 +107,7 @@ function PageForm({
   return (
     <form
       noValidate
-      className="space-y-4 border border-stone-200 rounded-lg p-5 bg-stone-50"
+      className="space-y-4 rounded-lg border border-stone-200 bg-stone-50 p-5"
       onSubmit={(e) => {
         e.preventDefault();
         void form.handleSubmit();
@@ -160,7 +160,7 @@ function PageForm({
         </FieldSet>
 
         {typeof state.errorMap?.onServer === "string" && (
-          <p className="text-destructive text-sm">{state.errorMap.onServer}</p>
+          <p className="text-sm text-destructive">{state.errorMap.onServer}</p>
         )}
       </FieldGroup>
 
@@ -215,7 +215,7 @@ function PageRow({
       className="flex flex-wrap items-center gap-4 rounded-md border border-stone-200 bg-white p-3 md:flex-nowrap"
     >
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-stone-800 truncate">
+        <p className="truncate text-sm font-semibold text-stone-800">
           {item.title.nl}
         </p>
         <p className="truncate font-mono text-xs text-stone-500">{publicUrl}</p>

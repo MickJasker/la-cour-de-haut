@@ -41,7 +41,7 @@ export function GeneralInfoDialog({
           <DialogTitle className="text-style-display-medium mb-4">
             {title}
           </DialogTitle>
-          <div className="overflow-y-auto max-h-[80vh]">
+          <div className="max-h-[80vh] overflow-y-auto">
             <RichTextRenderer state={state} className="text-style-body-large" />
           </div>
         </DialogContent>

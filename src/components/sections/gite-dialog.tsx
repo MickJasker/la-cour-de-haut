@@ -43,20 +43,20 @@ export function GiteDialog({
               photos gap-free — grid would leave visible gaps under shorter
               cells in a mismatched row. break-inside-avoid keeps each photo
               from splitting across columns. */}
-          <div className="columns-1 md:columns-2 gap-2 md:gap-3">
+          <div className="columns-1 gap-2 md:columns-2 md:gap-3">
             {images.map((img) => {
               const hasDimensions =
                 !!img.width && !!img.height && img.width > 0 && img.height > 0;
 
               return (
-                <div key={img.id} className="mb-2 md:mb-3 break-inside-avoid">
+                <div key={img.id} className="mb-2 break-inside-avoid md:mb-3">
                   {hasDimensions ? (
                     <Image
                       src={img.imageUrl}
                       alt=""
                       width={img.width!}
                       height={img.height!}
-                      className="w-full h-auto"
+                      className="h-auto w-full"
                       sizes="(max-width: 768px) 100vw, 50vw"
                     />
                   ) : (
