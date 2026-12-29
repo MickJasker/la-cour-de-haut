@@ -79,7 +79,7 @@ function exportsOf(source: string, filename: string) {
     if (declaration?.type === "VariableDeclaration") {
       return declaration.declarations.map((d) => ({
         name: d.id.type === "Identifier" ? d.id.name : "(destructured)",
-        guarded: isGuarded(d.init as Declaration | null),
+        guarded: isGuarded(d.init),
       }));
     }
     if (declaration) {
