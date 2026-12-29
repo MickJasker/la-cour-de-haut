@@ -209,6 +209,8 @@ export const emailDeliveryFailure = pgTable(
     type: emailFailureType("type").notNull(),
     detail: text("detail"),
     occurredAt: timestamp("occurred_at").notNull(),
+    // Null until the alert to the owner's backup address was sent.
+    backupAlertSentAt: timestamp("backup_alert_sent_at"),
   },
   (table) => [primaryKey({ columns: [table.messageId, table.recipient] })],
 );

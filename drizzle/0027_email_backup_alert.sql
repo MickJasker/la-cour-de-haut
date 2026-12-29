@@ -1,0 +1,1 @@
+ALTER TABLE "email_delivery_failure" ADD COLUMN "backup_alert_sent_at" timestamp;

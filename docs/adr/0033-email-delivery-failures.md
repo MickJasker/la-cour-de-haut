@@ -18,6 +18,10 @@ The site treats an email as sent once Resend accepts it. Bounces, spam complaint
 
 **A backup address for the owner's own failures.** The dashboard does not help if the owner stops opening it because notifications stopped. A failure for `OWNER_EMAIL` is therefore also emailed to a separately configured, optional backup address. Guest failures are not. A failure for the backup address is only shown on the dashboard and never emailed, so there can be no loop.
 
+- The address is `OWNER_BACKUP_EMAIL`. Without it, or when it equals `OWNER_EMAIL`, nothing is sent.
+- The row stores when the alert was sent, and only after sending succeeds. If sending fails, the endpoint answers with a 5xx and Resend's retry sends the missing alert.
+- The alert carries an idempotency key based on the webhook message id. If it was sent but the row could not be updated, Resend drops the duplicate on the retry.
+
 ## Consequences
 
 - The feature does nothing until the webhook is created in Resend and its secret is set in Vercel.

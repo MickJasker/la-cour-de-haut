@@ -1,4 +1,5 @@
 import { Resend, type WebhookEventPayload } from "resend";
+import { sendBackupAlert } from "@/lib/backup-alert";
 import {
   clearDeliveryFailures,
   isDeliveryFailure,
@@ -53,7 +54,10 @@ export async function POST(request: Request) {
 }
 
 async function processEvent(messageId: string, event: WebhookEventPayload) {
-  if (isDeliveryFailure(event)) await recordDeliveryFailure(messageId, event);
+  if (isDeliveryFailure(event)) {
+    await recordDeliveryFailure(messageId, event);
+    await sendBackupAlert(messageId);
+  }
   if (event.type === "suppression.removed")
     await clearDeliveryFailures(event.data.email, new Date(event.created_at));
 }

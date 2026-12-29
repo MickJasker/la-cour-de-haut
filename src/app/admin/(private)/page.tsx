@@ -30,6 +30,10 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import {
+  DELIVERY_FAILURE_REASON,
+  formatFailureTime,
+} from "@/lib/delivery-failure-copy";
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("nl-NL", {
@@ -131,25 +135,6 @@ function SystemAlertItem({ source }: { source: IcalSourceRow }) {
   );
 }
 
-const DELIVERY_FAILURE_REASON: Record<DeliveryAlert["type"], string> = {
-  bounced: "De mailserver van de ontvanger heeft de e-mail geweigerd.",
-  complained: "De e-mail is als spam gemarkeerd.",
-  suppressed:
-    "Het adres is geblokkeerd na een eerdere weigering of spammelding.",
-  failed: "Het versturen is mislukt.",
-};
-
-function formatDateTime(date: Date) {
-  return date.toLocaleString("nl-NL", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Europe/Amsterdam",
-  });
-}
-
 function DeliveryAlertItem({ alert }: { alert: DeliveryAlert }) {
   return (
     <Alert variant={alert.isOwner ? "destructive" : "warning"}>
@@ -167,7 +152,7 @@ function DeliveryAlertItem({ alert }: { alert: DeliveryAlert }) {
           </p>
         )}
         <p>
-          “{alert.subject}”, {formatDateTime(alert.occurredAt)}.{" "}
+          “{alert.subject}”, {formatFailureTime(alert.occurredAt)}.{" "}
           {DELIVERY_FAILURE_REASON[alert.type]}{" "}
           <Link
             href="/admin/bookings"
