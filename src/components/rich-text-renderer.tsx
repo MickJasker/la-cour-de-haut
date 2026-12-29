@@ -180,11 +180,17 @@ function renderNode(node: SerializedNode, key: number): React.ReactNode {
 // Public component
 // ---------------------------------------------------------------------------
 
+/** Stored `jsonb`, so any level of the declared editor state can be missing. */
+type StoredEditorState =
+  | { root?: Partial<SerializedEditorState["root"]> | null }
+  | null
+  | undefined;
+
 export function RichTextRenderer({
   state,
   className,
 }: {
-  state: SerializedEditorState;
+  state: StoredEditorState;
   /** Overrides the default container class (`max-w-prose leading-relaxed`).
    * Font styling on the container inherits down to every paragraph/heading. */
   className?: string;

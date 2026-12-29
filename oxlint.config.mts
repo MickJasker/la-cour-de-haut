@@ -37,6 +37,7 @@ export default defineConfig({
     "typescript/no-require-imports": "error",
     "typescript/no-unnecessary-type-constraint": "error",
     // Type-aware rules outside `correctness`. ADR-0032 explains what is off.
+    "typescript/no-unnecessary-condition": "error",
     "typescript/no-mixed-enums": "error",
     "typescript/no-unnecessary-boolean-literal-compare": "error",
     "typescript/no-unnecessary-template-expression": "error",
@@ -76,9 +77,11 @@ export default defineConfig({
   },
   overrides: [
     {
-      // Mocks and parsed fixtures are `any` by nature.
+      // Mocks and parsed fixtures are `any` by nature. A redundant check in a
+      // test does no harm.
       files: ["**/*.{test,spec}.{ts,tsx}", "e2e/**"],
       rules: {
+        "typescript/no-unnecessary-condition": "off",
         "typescript/no-unsafe-argument": "off",
         "typescript/no-unsafe-assignment": "off",
         "typescript/no-unsafe-member-access": "off",

@@ -216,7 +216,7 @@ describe("translateText", () => {
       authClient: expect.any(JWT),
       projectId: fakeCreds.project_id,
     });
-    expect(mockClientOptions.mock.calls[0][0].authClient).toMatchObject({
+    expect(mockClientOptions.mock.calls[0]![0].authClient).toMatchObject({
       email: fakeCreds.client_email,
       key: fakeCreds.private_key,
       scopes: ["https://www.googleapis.com/auth/cloud-platform"],

@@ -422,7 +422,7 @@ export async function applyTransition(
   if (!booking) throw new Error("Booking not found");
   const status = booking.status;
 
-  const spec = TRANSITIONS[status]?.[action];
+  const spec = TRANSITIONS[status][action];
   if (!spec) return { ok: false, reason: "invalid_transition" };
 
   const prepared = await spec.prepare(booking, deps);

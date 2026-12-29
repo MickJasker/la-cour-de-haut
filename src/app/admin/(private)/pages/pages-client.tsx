@@ -159,7 +159,7 @@ function PageForm({
           </Field>
         </FieldSet>
 
-        {typeof state.errorMap?.onServer === "string" && (
+        {typeof state.errorMap.onServer === "string" && (
           <p className="text-sm text-destructive">{state.errorMap.onServer}</p>
         )}
       </FieldGroup>

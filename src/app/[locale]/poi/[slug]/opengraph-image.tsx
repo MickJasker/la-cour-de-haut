@@ -1,4 +1,4 @@
-import { hasLocale } from "@/i18n/routing";
+import { hasLocale, type Locale } from "@/i18n/routing";
 import { pickLocalized } from "@/lib/translation/localized-field";
 import { getPublishedPoiBySlug } from "@/lib/content/poi-queries";
 import { renderOgCard, OG_SIZE, OG_CONTENT_TYPE } from "@/lib/seo/og-card";
@@ -7,7 +7,7 @@ export const alt = "La Cour de Haut";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
-const REGION: Record<string, string> = {
+const REGION: Record<Locale, string> = {
   nl: "Ontdek Normandië",
   fr: "Découvrez la Normandie",
   en: "Discover Normandy",
@@ -35,7 +35,7 @@ export default async function Image({
   return renderOgCard({
     eyebrow: "La Cour de Haut",
     title,
-    subtitle: REGION[loc] ?? REGION.nl,
+    subtitle: REGION[loc],
     backgroundSrc: "",
   });
 }

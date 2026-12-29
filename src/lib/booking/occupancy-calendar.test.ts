@@ -223,7 +223,7 @@ describe("buildCalendarMonth", () => {
     for (const week of weeks) expect(week).toHaveLength(7);
 
     // First week starts Monday June 29 with two out-of-month days.
-    expect(weeks[0].map((d) => d.date)).toEqual([
+    expect(weeks[0]!.map((d) => d.date)).toEqual([
       "2026-06-29",
       "2026-06-30",
       "2026-07-01",
@@ -232,7 +232,7 @@ describe("buildCalendarMonth", () => {
       "2026-07-04",
       "2026-07-05",
     ]);
-    expect(weeks[0].map((d) => d.inMonth)).toEqual([
+    expect(weeks[0]!.map((d) => d.inMonth)).toEqual([
       false,
       false,
       true,
@@ -243,15 +243,15 @@ describe("buildCalendarMonth", () => {
     ]);
 
     // Last week ends Sunday August 2.
-    expect(weeks[4][6]).toMatchObject({ date: "2026-08-02", inMonth: false });
+    expect(weeks[4]![6]).toMatchObject({ date: "2026-08-02", inMonth: false });
   });
 
   it("handles a leap-year February", () => {
     const weeks = buildCalendarMonth("2028-02", []);
     const days = weeks.flat().filter((d) => d.inMonth);
     expect(days).toHaveLength(29);
-    expect(days[0].date).toBe("2028-02-01");
-    expect(days[28].date).toBe("2028-02-29");
+    expect(days[0]!.date).toBe("2028-02-01");
+    expect(days[28]!.date).toBe("2028-02-29");
   });
 
   it("projects an entry onto every day it covers, with an exclusive end", () => {
@@ -278,7 +278,7 @@ describe("buildCalendarMonth", () => {
     expect(last).toMatchObject({ isStart: false, isEnd: true });
 
     // All slices of the same entry share a stable key.
-    expect(new Set([start.key, middle.key, last.key]).size).toBe(1);
+    expect(new Set([start!.key, middle!.key, last!.key]).size).toBe(1);
   });
 
   it("shows the label on the start day and again on each Monday continuation", () => {
@@ -293,10 +293,10 @@ describe("buildCalendarMonth", () => {
     const weeks = buildCalendarMonth("2026-07", [entry]);
     const byDate = new Map(weeks.flat().map((d) => [d.date, d]));
 
-    expect(byDate.get("2026-07-16")!.segments[0].showLabel).toBe(true);
-    expect(byDate.get("2026-07-17")!.segments[0].showLabel).toBe(false);
-    expect(byDate.get("2026-07-20")!.segments[0].showLabel).toBe(true);
-    expect(byDate.get("2026-07-21")!.segments[0].showLabel).toBe(false);
+    expect(byDate.get("2026-07-16")!.segments[0]!.showLabel).toBe(true);
+    expect(byDate.get("2026-07-17")!.segments[0]!.showLabel).toBe(false);
+    expect(byDate.get("2026-07-20")!.segments[0]!.showLabel).toBe(true);
+    expect(byDate.get("2026-07-21")!.segments[0]!.showLabel).toBe(false);
   });
 
   it("stacks overlapping entries in a stable order (by start date) on every day", () => {
@@ -341,7 +341,7 @@ describe("buildCalendarMonth", () => {
 
     const start = byDate.get("2026-07-10")!.segments[0];
     expect(start).toMatchObject({ isStart: true, isEnd: false });
-    expect(start.key).toBe("block-blk1");
+    expect(start!.key).toBe("block-blk1");
     const last = byDate.get("2026-07-12")!.segments[0];
     expect(last).toMatchObject({ isStart: false, isEnd: true });
   });
@@ -351,7 +351,7 @@ describe("buildCalendarMonth", () => {
     // February 2027: Feb 1 2027 is a Monday, Feb 28 a Sunday → exactly 4 weeks.
     const weeks = buildCalendarMonth("2027-02", []);
     expect(weeks).toHaveLength(4);
-    expect(weeks[0][0]).toMatchObject({ date: "2027-02-01", inMonth: true });
-    expect(weeks[3][6]).toMatchObject({ date: "2027-02-28", inMonth: true });
+    expect(weeks[0]![0]).toMatchObject({ date: "2027-02-01", inMonth: true });
+    expect(weeks[3]![6]).toMatchObject({ date: "2027-02-28", inMonth: true });
   });
 });

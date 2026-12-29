@@ -50,7 +50,7 @@ describe("computeDashboard — new requests", () => {
       TODAY,
     );
     expect(result.newRequests).toHaveLength(1);
-    expect(result.newRequests[0].name).toBe("Test Guest");
+    expect(result.newRequests[0]!.name).toBe("Test Guest");
   });
 });
 
@@ -62,7 +62,7 @@ describe("computeDashboard — upcoming confirmed stays", () => {
       TODAY,
     );
     expect(result.upcoming).toHaveLength(1);
-    expect(asBooking(result.upcoming[0]).name).toBe("Test Guest");
+    expect(asBooking(result.upcoming[0]!).name).toBe("Test Guest");
   });
 
   it("does not include a confirmed booking that already ended", () => {
@@ -93,7 +93,7 @@ describe("computeDashboard — upcoming confirmed stays", () => {
       TODAY,
     );
     expect(result.upcoming).toHaveLength(1);
-    expect(asBooking(result.upcoming[0]).name).toBe("Test Guest");
+    expect(asBooking(result.upcoming[0]!).name).toBe("Test Guest");
   });
 
   it("sorts upcoming stays by startDate ascending across both types", () => {
@@ -105,8 +105,8 @@ describe("computeDashboard — upcoming confirmed stays", () => {
       [],
       TODAY,
     );
-    expect(result.upcoming[0].startDate).toBe("2026-07-10");
-    expect(result.upcoming[1].startDate).toBe("2026-09-01");
+    expect(result.upcoming[0]!.startDate).toBe("2026-07-10");
+    expect(result.upcoming[1]!.startDate).toBe("2026-09-01");
   });
 
   it("does not include non-confirmed bookings in upcoming", () => {
@@ -132,8 +132,8 @@ describe("computeDashboard — upcoming iCal intervals", () => {
       TODAY,
     );
     expect(result.upcoming).toHaveLength(1);
-    expect(asIcal(result.upcoming[0]).sourceName).toBe("Airbnb");
-    expect(result.upcoming[0].startDate).toBe("2026-08-01");
+    expect(asIcal(result.upcoming[0]!).sourceName).toBe("Airbnb");
+    expect(result.upcoming[0]!.startDate).toBe("2026-08-01");
   });
 
   it("excludes a past iCal interval (end date before today)", () => {
@@ -169,9 +169,9 @@ describe("computeDashboard — upcoming iCal intervals", () => {
       ],
       TODAY,
     );
-    expect(result.upcoming[0].startDate).toBe("2026-07-15");
-    expect(asIcal(result.upcoming[0]).sourceName).toBe("Airbnb");
-    expect(result.upcoming[1].startDate).toBe("2026-09-01");
+    expect(result.upcoming[0]!.startDate).toBe("2026-07-15");
+    expect(asIcal(result.upcoming[0]!).sourceName).toBe("Airbnb");
+    expect(result.upcoming[1]!.startDate).toBe("2026-09-01");
   });
 
   it("handles a source with no cached intervals", () => {
@@ -192,7 +192,7 @@ describe("computeDashboard — broken iCal feeds", () => {
       TODAY,
     );
     expect(result.brokenFeeds).toHaveLength(1);
-    expect(result.brokenFeeds[0].name).toBe("Airbnb");
+    expect(result.brokenFeeds[0]!.name).toBe("Airbnb");
   });
 
   it("does not include a healthy feed in brokenFeeds", () => {
@@ -343,7 +343,7 @@ describe("computeDashboard — admin dashboard never treats an expired hold as a
     const result = computeDashboard([expiredHold], [], TODAY);
 
     expect(result.overdue).toHaveLength(1);
-    expect(result.overdue[0].id).toBe("expired-1");
+    expect(result.overdue[0]!.id).toBe("expired-1");
     expect(result.approaching).toHaveLength(0);
     expect(result.upcoming).toHaveLength(0);
   });
@@ -374,6 +374,6 @@ describe("computeDashboard — admin dashboard never treats an expired hold as a
     expect(result.overdue.map((b) => b.id)).toEqual(["expired"]);
     expect(result.approaching).toHaveLength(0);
     expect(result.upcoming).toHaveLength(1);
-    expect(asBooking(result.upcoming[0]).name).toBe("Test Guest");
+    expect(asBooking(result.upcoming[0]!).name).toBe("Test Guest");
   });
 });

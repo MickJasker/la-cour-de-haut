@@ -65,7 +65,7 @@ const rows = await db
 let migrated = 0;
 
 for (const row of rows) {
-  if (row.value?.type !== "localizedText") {
+  if (row.value.type !== "localizedText") {
     console.log(`Skipping "${row.key}": not a plain-text row.`);
     continue;
   }

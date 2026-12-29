@@ -23,8 +23,7 @@ export function resolveReviewBody(
     body.en ??
     body.fr ??
     body.de ??
-    review.originalBody ??
-    ""
+    review.originalBody
   );
 }
 

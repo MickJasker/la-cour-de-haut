@@ -451,7 +451,7 @@ export function OccupancyCalendar({
         <div>
           {weeks.map((week) => (
             <div
-              key={week[0].date}
+              key={week[0]?.date}
               className="grid grid-cols-7 border-b border-stone-100 last:border-0"
             >
               {week.map((day) => {

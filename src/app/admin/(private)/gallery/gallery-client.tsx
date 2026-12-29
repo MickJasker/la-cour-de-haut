@@ -263,11 +263,10 @@ export function UploadForm() {
     // startTransition is required so Next.js sends back updated RSC after each
     // server action and re-renders GalleryList with the new images.
     startTransition(async () => {
-      for (let i = 0; i < filesToUpload.length; i++) {
+      for (const [i, file] of filesToUpload.entries()) {
         setProgress(`Uploaden ${i + 1} / ${filesToUpload.length}…`);
         // The file streams straight from the browser to Vercel Blob; the
         // action only ever receives the resulting URL string. See #98.
-        const file = filesToUpload[i];
         const dimensions = await readImageDimensions(file);
         const imageUrl = await uploadAdminImage(file, "gallery");
         await uploadGalleryImageAction(imageUrl, dimensions);

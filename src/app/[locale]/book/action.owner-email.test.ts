@@ -53,7 +53,7 @@ async function ownerEmailRows(from: string, to: string) {
   });
   await Promise.all(waitUntil.mock.calls.map(([promise]) => promise));
 
-  const { html } = resendSend.mock.calls[0][0];
+  const { html } = resendSend.mock.calls[0]![0];
   const doc = new DOMParser().parseFromString(html, "text/html");
   return Object.fromEntries(
     [...doc.querySelectorAll("tr")].map((tr) => [

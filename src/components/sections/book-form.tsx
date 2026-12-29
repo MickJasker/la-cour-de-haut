@@ -55,8 +55,8 @@ function priceFormValues(
   pricePerNight: number,
 ) {
   return priceStay({
-    startDate: values.stayDates?.from ?? "",
-    endDate: values.stayDates?.to ?? "",
+    startDate: values.stayDates.from,
+    endDate: values.stayDates.to,
     guestCount: Number(values.guestCount),
     pricePerNight,
   });
@@ -149,7 +149,7 @@ export function BookForm({
     handledActionStateRef.current = state;
 
     if (state.success) {
-      const from = form.state.values.stayDates?.from ?? "";
+      const from = form.state.values.stayDates.from;
       const { nights, totalPrice } = priceFormValues(
         form.state.values,
         pricePerNight,
@@ -198,12 +198,12 @@ export function BookForm({
                   <input
                     type="hidden"
                     name="stayDates.from"
-                    value={field.state.value?.from}
+                    value={field.state.value.from}
                   />
                   <input
                     type="hidden"
                     name="stayDates.to"
-                    value={field.state.value?.to}
+                    value={field.state.value.to}
                   />
                   <Calendar
                     siteLocale={locale}
@@ -223,18 +223,18 @@ export function BookForm({
                         isCalendarDayDisabled(
                           bookedNights,
                           format(date, "yyyy-MM-dd"),
-                          field.state.value?.from,
-                          field.state.value?.to,
+                          field.state.value.from,
+                          field.state.value.to,
                         ),
                       ...Array.from({ length: 31 }, (_, i) =>
                         addDays(new Date(), -i),
                       ),
                     ]}
                     selected={{
-                      from: field.state.value?.from
+                      from: field.state.value.from
                         ? new Date(field.state.value.from + "T00:00:00")
                         : undefined,
-                      to: field.state.value?.to
+                      to: field.state.value.to
                         ? new Date(field.state.value.to + "T00:00:00")
                         : undefined,
                     }}
@@ -334,7 +334,7 @@ export function BookForm({
                     // and min-nights validation) — the rows only appear after a
                     // date selection, a post-hydration interaction, so there is no
                     // server/client "today" to disagree on.
-                    const arrival = formState.values.stayDates?.from ?? "";
+                    const arrival = formState.values.stayDates.from;
                     const scheduleRows =
                       totalNights && arrival
                         ? paymentScheduleRows(

@@ -217,7 +217,7 @@ describe("fetchIcalFeed", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.intervals).toHaveLength(1);
-    expect(result.intervals[0].start).toBe("2025-08-01");
+    expect(result.intervals[0]!.start).toBe("2025-08-01");
   });
 
   it('skips Airbnb "Not Available" blocks but keeps Reserved bookings', async () => {
@@ -294,8 +294,8 @@ describe("fetchIcalFeed", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     // Both start and end should match YYYY-MM-DD pattern
-    expect(result.intervals[0].start).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(result.intervals[0].end).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(result.intervals[0]!.start).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(result.intervals[0]!.end).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
   describe("recurring (RRULE) events", () => {

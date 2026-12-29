@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { hasLocale } from "@/i18n/routing";
+import { hasLocale, type Locale } from "@/i18n/routing";
 import { renderOgCard, OG_SIZE, OG_CONTENT_TYPE } from "@/lib/seo/og-card";
 
 export const alt = "La Cour de Haut — Gîte in Normandy, France";
@@ -9,7 +9,7 @@ export const contentType = OG_CONTENT_TYPE;
 
 // Localized one-line positioning for the share card (kept local to the route
 // so the image stays a self-contained, statically-optimized asset).
-const SUBTITLE: Record<string, string> = {
+const SUBTITLE: Record<Locale, string> = {
   nl: "Vakantiehuis in Normandië, Frankrijk",
   fr: "Gîte de charme en Normandie, France",
   en: "Gîte in Normandy, France",
@@ -31,7 +31,7 @@ export default async function Image({
 
   return renderOgCard({
     eyebrow: "La Cour de Haut",
-    title: SUBTITLE[loc] ?? SUBTITLE.nl,
+    title: SUBTITLE[loc],
     subtitle: "lacourdehaut.fr",
     backgroundSrc: `data:image/jpeg;base64,${hero}`,
   });

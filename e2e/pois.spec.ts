@@ -565,12 +565,12 @@ test.describe("pois: admin", () => {
     `;
 
     expect(row).toBeDefined();
-    expect(row.title.en).toBe(`${nlTitle} [en]`);
-    expect(row.title.fr).toBe(`${nlTitle} [fr]`);
-    expect(row.title.de).toBe(`${nlTitle} [de]`);
+    expect(row!.title.en).toBe(`${nlTitle} [en]`);
+    expect(row!.title.fr).toBe(`${nlTitle} [fr]`);
+    expect(row!.title.de).toBe(`${nlTitle} [de]`);
 
-    expect(row.body.en).toBe(`${nlBody} [en]`);
-    expect(row.body.fr).toBe(`${nlBody} [fr]`);
-    expect(row.body.de).toBe(`${nlBody} [de]`);
+    expect(row!.body.en).toBe(`${nlBody} [en]`);
+    expect(row!.body.fr).toBe(`${nlBody} [fr]`);
+    expect(row!.body.de).toBe(`${nlBody} [de]`);
   });
 });

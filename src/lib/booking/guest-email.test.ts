@@ -102,7 +102,7 @@ async function deliver(
   resendSend.mockClear();
   await sendGuestEmail(email);
   expect(resendSend).toHaveBeenCalledOnce();
-  return resendSend.mock.calls[0][0];
+  return resendSend.mock.calls[0]![0];
 }
 
 beforeEach(() => {
@@ -169,7 +169,7 @@ describe("guest emails with payment instructions", () => {
     vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://example.com");
 
     const { html } = await deliver({
-      ...emails["deposit received, with security deposit"],
+      ...emails["deposit received, with security deposit"]!,
       locale: "nl",
     });
 
@@ -181,7 +181,7 @@ describe("guest emails that end a booking", () => {
   it.each(["cancellation", "decline"])(
     "%s never mentions refunds, amounts or bank details",
     async (name) => {
-      const { html } = await deliver(emails[name]);
+      const { html } = await deliver(emails[name]!);
 
       expect(html).not.toMatch(/refund|iban|bank|€|deposit|borg|caution/i);
     },

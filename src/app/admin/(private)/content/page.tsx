@@ -34,27 +34,27 @@ export default async function ContentAdminPage() {
         <h1 className="text-2xl font-semibold">Inhoud</h1>
         <ContentClient
           description={
-            descRow?.value?.type === "localizedEditorState"
+            descRow?.value.type === "localizedEditorState"
               ? descRow.value
               : null
           }
           heroDescription={
-            heroDescRow?.value?.type === "localizedEditorState"
+            heroDescRow?.value.type === "localizedEditorState"
               ? heroDescRow.value
               : null
           }
           heroImageUrl={
-            heroImageRow?.value?.type === "imageUrl"
+            heroImageRow?.value.type === "imageUrl"
               ? heroImageRow.value.url
               : null
           }
           aboutUsDescription={
-            aboutUsDescRow?.value?.type === "localizedEditorState"
+            aboutUsDescRow?.value.type === "localizedEditorState"
               ? aboutUsDescRow.value
               : null
           }
           generalInfo={
-            generalInfoRow?.value?.type === "localizedEditorState"
+            generalInfoRow?.value.type === "localizedEditorState"
               ? generalInfoRow.value
               : null
           }

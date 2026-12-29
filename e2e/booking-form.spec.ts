@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { neon } from "@neondatabase/serverless";
-import { pickDay } from "./calendar";
+import { pickDay, toAriaLabel } from "./calendar";
 
 async function deleteTestSubmissions() {
   const sql = neon(process.env.DATABASE_URL!);
@@ -90,6 +90,39 @@ test.describe("booking form — standalone page (/nl/book)", () => {
     // Re-hydration invariant: the typed national number (with its trunk 0) must
     // survive the server validation bounce — not get blanked or reformatted.
     await expect(page.getByLabel("Telefoonnummer")).toHaveValue("0612345678");
+  });
+
+  test("cleared stay dates stay empty through a rejected submit and can be picked again", async ({
+    page,
+  }) => {
+    const from = page.locator("input[name='stayDates.from']");
+    const to = page.locator("input[name='stayDates.to']");
+    const checkin = new Date();
+    checkin.setDate(checkin.getDate() + 1);
+    const checkout = new Date();
+    checkout.setDate(checkout.getDate() + 4);
+
+    // The first click selects a one-day range, the second one clears it.
+    await pickDay(page, checkin);
+    await expect(from).not.toHaveValue("");
+    // The label of a selected day has a suffix, so pickDay cannot find it.
+    await page.locator(`button[aria-label^="${toAriaLabel(checkin)}"]`).click();
+    await expect(from).toHaveValue("");
+    await expect(to).toHaveValue("");
+
+    // The server action's reply is merged back into the form values.
+    const rejected = page.waitForResponse(
+      (res) => res.request().method() === "POST" && res.url().includes("/book"),
+    );
+    await page.getByRole("button", { name: "Boek nu" }).click();
+    await (await rejected).finished();
+    await expect(page.getByText("Dit veld is verplicht").first()).toBeVisible();
+    await expect(from).toHaveValue("");
+    await expect(to).toHaveValue("");
+
+    await pickDay(page, checkin);
+    await pickDay(page, checkout);
+    await expect(page.getByText("× 3 nachten")).toBeVisible();
   });
 
   test("valid submission shows success message", async ({ page }) => {

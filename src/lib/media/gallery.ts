@@ -17,7 +17,7 @@ export async function nextSortOrder(): Promise<number> {
     .orderBy(desc(galleryImage.sortOrder))
     .limit(1);
 
-  return maxRow != null ? (maxRow.sortOrder ?? 0) + 10 : 10;
+  return maxRow != null ? maxRow.sortOrder + 10 : 10;
 }
 
 /**
