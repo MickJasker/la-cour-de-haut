@@ -14,6 +14,8 @@ type EmailMessage = {
   subject: string;
   html: string;
   replyTo?: string;
+  /** Resend sends a message once per key, for 24 hours. */
+  idempotencyKey?: string;
 };
 
 /**
@@ -26,7 +28,10 @@ type EmailMessage = {
  * `E2E_TESTING` selects a deterministic no-op explicitly, so the Playwright
  * suite never relies on an unconfigured transport looking like a success.
  */
-export async function sendEmail(message: EmailMessage): Promise<void> {
+export async function sendEmail({
+  idempotencyKey,
+  ...message
+}: EmailMessage): Promise<void> {
   if (process.env.E2E_TESTING) return;
 
   const apiKey = process.env.RESEND_API_KEY;
@@ -36,10 +41,13 @@ export async function sendEmail(message: EmailMessage): Promise<void> {
     );
   }
 
-  const { error } = await new Resend(apiKey).emails.send({
-    from: process.env.RESEND_FROM ?? "noreply@lacourdehaut.fr",
-    ...message,
-  });
+  const { error } = await new Resend(apiKey).emails.send(
+    {
+      from: process.env.RESEND_FROM ?? "noreply@lacourdehaut.fr",
+      ...message,
+    },
+    ...(idempotencyKey ? [{ idempotencyKey }] : []),
+  );
   if (error) {
     throw new Error(
       `Resend rejected the email: ${error.name}: ${error.message}`,
