@@ -1,10 +1,16 @@
 import { verifySession } from "@/lib/auth/session";
 import { getDb } from "@/db";
-import { bookingRequest, icalSource, ownerBlock } from "@/db/schema";
+import {
+  bookingRequest,
+  emailDeliveryFailure,
+  icalSource,
+  ownerBlock,
+} from "@/db/schema";
 import { notInArray, eq } from "drizzle-orm";
 import {
   computeDashboard,
   type BookingRow,
+  type DeliveryAlert,
   type IcalSourceRow,
   type UpcomingEntry,
 } from "@/lib/booking/dashboard";
@@ -124,6 +130,56 @@ function SystemAlertItem({ source }: { source: IcalSourceRow }) {
   );
 }
 
+const DELIVERY_FAILURE_REASON: Record<DeliveryAlert["type"], string> = {
+  bounced: "De mailserver van de ontvanger heeft de e-mail geweigerd.",
+  complained: "De e-mail is als spam gemarkeerd.",
+  suppressed:
+    "Het adres is geblokkeerd na een eerdere weigering of spammelding.",
+  failed: "Het versturen is mislukt.",
+};
+
+function formatDateTime(date: Date) {
+  return date.toLocaleString("nl-NL", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Amsterdam",
+  });
+}
+
+function DeliveryAlertItem({ alert }: { alert: DeliveryAlert }) {
+  return (
+    <Alert variant={alert.isOwner ? "destructive" : "warning"}>
+      <TriangleAlert className="size-4" />
+      <AlertTitle className="leading-tight break-words">
+        {alert.isOwner
+          ? "E-mail aan uw eigen adres niet afgeleverd"
+          : "E-mail niet afgeleverd"}{" "}
+        — {alert.recipient}
+      </AlertTitle>
+      <AlertDescription className="break-words">
+        {alert.isOwner && (
+          <p className="font-medium">
+            Meldingen van nieuwe boekingsaanvragen komen mogelijk niet aan.
+          </p>
+        )}
+        <p>
+          “{alert.subject}”, {formatDateTime(alert.occurredAt)}.{" "}
+          {DELIVERY_FAILURE_REASON[alert.type]}{" "}
+          <Link
+            href="/admin/bookings"
+            className="underline hover:text-stone-600"
+          >
+            Bekijk boekingen
+          </Link>
+        </p>
+      </AlertDescription>
+    </Alert>
+  );
+}
+
 function UpcomingEntryRow({
   entry,
   today,
@@ -183,17 +239,30 @@ export default async function AdminPage() {
   // single place that applies the shared isExpiredHold predicate to decide
   // what counts as active/upcoming vs. overdue — this query only excludes
   // the terminal statuses that can never need a guest action.
-  const [bookings, sources, blocks] = await Promise.all([
+  const [bookings, sources, blocks, deliveryFailures] = await Promise.all([
     db
       .select()
       .from(bookingRequest)
       .where(notInArray(bookingRequest.status, ["declined", "cancelled"])),
     db.select().from(icalSource).where(eq(icalSource.enabled, true)),
     db.select().from(ownerBlock),
+    db.select().from(emailDeliveryFailure),
   ]);
 
-  const { newRequests, overdue, approaching, brokenFeeds, upcoming } =
-    computeDashboard(bookings, sources, today);
+  const {
+    newRequests,
+    overdue,
+    approaching,
+    brokenFeeds,
+    deliveryAlerts,
+    upcoming,
+  } = computeDashboard(
+    bookings,
+    sources,
+    deliveryFailures,
+    process.env.OWNER_EMAIL,
+    today,
+  );
 
   // Everything that occupies dates (active direct bookings + iCal
   // intervals), for the month-grid calendar. Expired holds are excluded by
@@ -218,6 +287,7 @@ export default async function AdminPage() {
 
   const hasGuestActions =
     newRequests.length > 0 || overdue.length > 0 || approaching.length > 0;
+  const hasSystemAlerts = deliveryAlerts.length > 0 || brokenFeeds.length > 0;
 
   return (
     <main className="min-h-screen p-8">
@@ -259,13 +329,16 @@ export default async function AdminPage() {
         )}
 
         {/* System alerts */}
-        {brokenFeeds.length > 0 && (
+        {hasSystemAlerts && (
           <section className="space-y-3">
             <h2 className="flex items-center gap-2 text-sm font-medium tracking-wide text-stone-500 uppercase">
               <Clock className="size-3.5" />
               Systeemmeldingen
             </h2>
             <div className="space-y-2">
+              {deliveryAlerts.map((a) => (
+                <DeliveryAlertItem key={a.recipient} alert={a} />
+              ))}
               {brokenFeeds.map((f) => (
                 <SystemAlertItem key={f.id} source={f} />
               ))}
@@ -274,7 +347,7 @@ export default async function AdminPage() {
         )}
 
         {/* Empty state */}
-        {!hasGuestActions && brokenFeeds.length === 0 && (
+        {!hasGuestActions && !hasSystemAlerts && (
           <div className="flex items-center gap-3 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
             <CheckCircle className="size-4 shrink-0" />
             <span>Alles in orde — geen openstaande acties.</span>

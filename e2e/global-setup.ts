@@ -3,7 +3,7 @@ import { existsSync } from "fs";
 import { neon } from "@neondatabase/serverless";
 import { request } from "@playwright/test";
 import { blockedRange } from "./availability-fixture";
-import { authFile } from "./constants";
+import { authFile, WEBHOOK_SECRET } from "./constants";
 import {
   BASE_PORT,
   WORKER_COUNT,
@@ -82,6 +82,7 @@ export default async function globalSetup() {
       DATABASE_URL_UNPOOLED: template.directUrl,
       E2E_TESTING: "1",
       NEXT_PUBLIC_E2E_TESTING: "1",
+      RESEND_WEBHOOK_SECRET: WEBHOOK_SECRET,
     };
 
     sh("pnpm", ["db:migrate"], templateEnv);
@@ -90,7 +91,7 @@ export default async function globalSetup() {
     // Empty every table that holds secrets or guest data, and do it before the
     // build so nothing from them is prerendered or cached.
     const sql = neon(template.pooledUrl);
-    await sql`TRUNCATE "user", session, account, verification, ical_source, ical_export_token, booking_request, setting, review, owner_block, document CASCADE`;
+    await sql`TRUNCATE "user", session, account, verification, ical_source, ical_export_token, booking_request, setting, review, owner_block, document, email_delivery_failure CASCADE`;
 
     // A production build is what we serve (ADR-0009). E2E_SKIP_BUILD=1 reuses
     // an existing `.next` for fast local iteration — but the build bakes in
