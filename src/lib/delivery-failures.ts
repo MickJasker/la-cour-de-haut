@@ -61,8 +61,8 @@ export async function recordDeliveryFailure(
 }
 
 /**
- * Resolves an address's failures by deleting them. `before` spares the later
- * ones, because Resend's events can arrive out of order.
+ * `before` spares later failures, because Resend's events can arrive out of
+ * order.
  */
 export async function clearDeliveryFailures(
   recipient: string,
