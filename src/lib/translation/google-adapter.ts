@@ -72,15 +72,16 @@ async function translateReviewBody(
   // the owner must not lose ALL review translations because one locale call
   // rejected (see ADR-0016 "failures degrade, never block").
   const results = await Promise.allSettled(
-    targets.map((targetLanguageCode) =>
-      client.translateText({
+    targets.map(async (locale) => {
+      const [response] = await client.translateText({
         contents: [text],
         ...(isAutoDetect ? {} : { sourceLanguageCode: sourceLocale }),
-        targetLanguageCode,
+        targetLanguageCode: locale,
         mimeType: "text/plain",
         parent,
-      }),
-    ),
+      });
+      return { locale, translation: response.translations?.[0] };
+    }),
   );
 
   const firstFulfilled = results.find(isFulfilled);
@@ -92,22 +93,20 @@ async function translateReviewBody(
         "Google Translate failed for every target locale; cannot detect source language",
       );
     }
-    const raw =
-      firstFulfilled.value[0].translations?.[0]?.detectedLanguageCode ?? "und";
-    detectedSource = raw.split("-")[0].toLowerCase();
+    const raw = firstFulfilled.value.translation?.detectedLanguageCode ?? "und";
+    const [language = raw] = raw.split("-");
+    detectedSource = language.toLowerCase();
   }
 
   const translations: ReviewTranslationResult["translations"] = {};
-  targets.forEach((locale, i) => {
+  for (const { value } of results.filter(isFulfilled)) {
+    const { locale, translation } = value;
     // When auto-detection resolves to one of the four, that slot is the source
     // (seeded verbatim from original_body) — never a machine self-translation.
-    if (isAutoDetect && locale === detectedSource) return;
-    const result = results[i];
-    if (result.status === "rejected") return;
-    const translated = result.value[0].translations?.[0]?.translatedText;
-    if (!translated) return;
-    translations[locale] = translated;
-  });
+    if (isAutoDetect && locale === detectedSource) continue;
+    if (!translation?.translatedText) continue;
+    translations[locale] = translation.translatedText;
+  }
 
   return { detectedSource, translations };
 }

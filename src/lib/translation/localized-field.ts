@@ -68,15 +68,15 @@ export async function resolveAuthoredField<T>(input: {
   }
 
   if (targetsToTranslate.length > 0) {
-    // allSettled so a single-locale failure does not lose the successful ones.
-    const results = await Promise.allSettled(
-      targetsToTranslate.map((target) => translate(source, target)),
+    const results = await Promise.all(
+      targetsToTranslate.map(async (target) => {
+        // allSettled so a single-locale failure does not lose the successful ones.
+        const [result] = await Promise.allSettled([translate(source, target)]);
+        return { target, result };
+      }),
     );
 
-    for (let i = 0; i < targetsToTranslate.length; i++) {
-      const target = targetsToTranslate[i];
-      const result = results[i];
-
+    for (const { target, result } of results) {
       if (result.status === "fulfilled") {
         value[target] = result.value;
       } else {

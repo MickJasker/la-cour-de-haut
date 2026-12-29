@@ -58,7 +58,7 @@ function toFormValues(settings: Settings): SettingsFormValues {
   const values: SettingsFormValues = { ...settingsFormOpts.defaultValues };
   for (const key of allSettingKeys) {
     const raw = settings[key];
-    values[key] = raw !== undefined && raw !== null ? String(raw) : "";
+    values[key] = raw !== undefined ? String(raw) : "";
   }
   return values;
 }

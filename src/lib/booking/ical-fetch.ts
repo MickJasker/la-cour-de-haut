@@ -40,7 +40,15 @@ const RECURRING_EXPANSION_WINDOW_MONTHS = FORWARD_HORIZON_MONTHS;
  */
 const REEXPORTED_BLOCK_SUMMARY = /not available|blokkade/i;
 
-function isReexportedBlock(event: VEvent): boolean {
+/**
+ * node-ical types SUMMARY and DTSTART as always present, but it passes on
+ * whatever the feed holds, and a feed can omit either.
+ */
+type FeedEvent = Partial<
+  Pick<VEvent, "summary" | "start" | "end" | "status" | "rrule">
+>;
+
+function isReexportedBlock(event: FeedEvent): boolean {
   const summary = event.summary;
   const text = typeof summary === "string" ? summary : (summary?.val ?? "");
   return REEXPORTED_BLOCK_SUMMARY.test(text);
@@ -92,7 +100,7 @@ export async function fetchIcalFeed(
 
     for (const component of Object.values(data)) {
       if (!component || component.type !== "VEVENT") continue;
-      const event = component;
+      const event: FeedEvent = component;
 
       if (event.rrule) {
         // Recurring event: materialize individual occurrences within the bounded
@@ -101,7 +109,7 @@ export async function fetchIcalFeed(
         // default true), so a single call covers both without bespoke override
         // logic here. expandOngoing catches an occurrence already in progress
         // at `now` that started before the window but hasn't ended yet.
-        const instances = ical.expandRecurringEvent(event, {
+        const instances = ical.expandRecurringEvent(component, {
           from: windowFrom,
           to: windowTo,
           expandOngoing: true,

@@ -46,9 +46,9 @@ async function upsertSetting(key: string, value: string) {
 
 export async function saveSettings(data: Record<string, string>) {
   await Promise.all(
-    Object.keys(settingsRegistry)
-      .filter((key) => key in data)
-      .map((key) => upsertSetting(key, data[key])),
+    Object.entries(data)
+      .filter(([key]) => Object.hasOwn(settingsRegistry, key))
+      .map(([key, value]) => upsertSetting(key, value)),
   );
   updateTag(CACHE_TAGS.settings);
 }

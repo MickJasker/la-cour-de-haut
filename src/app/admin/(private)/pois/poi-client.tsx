@@ -250,7 +250,7 @@ function PoiForm({
             required={!editing && !file}
             testId="poi-file-input"
           />
-          {typeof state.errorMap?.onServer === "string" && (
+          {typeof state.errorMap.onServer === "string" && (
             <p className="text-sm text-destructive">
               {state.errorMap.onServer}
             </p>

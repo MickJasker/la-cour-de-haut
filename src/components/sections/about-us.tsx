@@ -28,12 +28,10 @@ export async function AboutUsSection({ locale }: { locale: Locale }) {
     >
       <div className="flex flex-col gap-4 md:col-span-6 md:col-start-2 lg:col-span-5 lg:col-start-2">
         <h2 className="text-style-display-large text-balance">{t("title")}</h2>
-        {description && (
-          <RichTextRenderer
-            state={description}
-            className="text-style-body-large"
-          />
-        )}
+        <RichTextRenderer
+          state={description}
+          className="text-style-body-large"
+        />
       </div>
       <Image
         src={AboutUsImage}

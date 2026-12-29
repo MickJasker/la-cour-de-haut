@@ -2,7 +2,7 @@ import { test, expect, type Locator, type Page } from "@playwright/test";
 import { neon } from "@neondatabase/serverless";
 
 const IMAGE_URL = "https://picsum.photos/seed/sortable-test/800/600";
-const IDS = ["sortable-a", "sortable-b", "sortable-c"];
+const IDS = ["sortable-a", "sortable-b", "sortable-c"] as const;
 const [A, B, C] = IDS;
 
 const sql = () => neon(process.env.DATABASE_URL!);

@@ -12,7 +12,7 @@ function getLocale(request: NextRequest): Locale {
   const preferred = header
     .split(",")
     .map((part) => {
-      const [tag, q] = part.trim().split(";q=");
+      const [tag = "", q] = part.trim().split(";q=");
       return { tag: tag.toLowerCase(), q: q ? parseFloat(q) : 1 };
     })
     .sort((a, b) => b.q - a.q);

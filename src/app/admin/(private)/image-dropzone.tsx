@@ -31,7 +31,7 @@ export function ImageDropzone({
         onDrop={(e) => {
           e.preventDefault();
           setIsDragOver(false);
-          const f = e.dataTransfer.files?.[0] ?? null;
+          const f = e.dataTransfer.files[0] ?? null;
           if (f && f.type.startsWith("image/")) onChange(f);
         }}
         className={cn(

@@ -305,7 +305,7 @@ test.describe("gallery: admin", () => {
     const rows =
       await sql`SELECT alt_text FROM gallery_image WHERE id = 'gal-alt-save'`;
     const row = rows[0];
-    expect(row.alt_text).toMatchObject({
+    expect(row!.alt_text).toMatchObject({
       nl: "Zonnebloemenveld",
       en: "Zonnebloemenveld [en]",
       fr: "Zonnebloemenveld [fr]",

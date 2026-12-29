@@ -39,7 +39,7 @@ async function upsertRichText(
         .limit(1)
         .then((r) => r[0] ?? null);
 
-      return existing?.value?.type === "localizedEditorState"
+      return existing?.value.type === "localizedEditorState"
         ? {
             nl: existing.value.nl,
             en: existing.value.en,
@@ -134,7 +134,7 @@ export async function uploadHeroImageAction(
     .then((r) => r[0] ?? null);
 
   const existingUrl =
-    existing?.value?.type === "imageUrl" ? existing.value.url : null;
+    existing?.value.type === "imageUrl" ? existing.value.url : null;
   const heroValue = { type: "imageUrl" as const, url: imageUrl };
 
   await replaceBlob({ oldUrl: existingUrl, newUrl: imageUrl }, async () => {

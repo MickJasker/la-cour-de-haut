@@ -62,7 +62,7 @@ test.describe("admin — delete dead bookings", () => {
     ["Dead Declined", "del-declined"],
     ["Dead Cancelled", "del-cancelled"],
     ["Dead Expired", "del-expired"],
-  ]) {
+  ] as const) {
     test(`owner deletes ${name} via the confirm dialog`, async ({ page }) => {
       await page.goto("/admin/bookings");
       await card(page, name)

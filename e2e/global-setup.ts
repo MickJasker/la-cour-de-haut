@@ -173,7 +173,7 @@ export default async function globalSetup() {
     await ctx.dispose();
 
     const sessions = await neon(
-      workerBranches[0].pooledUrl,
+      workerBranches[0]!.pooledUrl,
     )`SELECT * FROM session`;
     for (const branch of workerBranches.slice(1)) {
       const target = neon(branch.pooledUrl);

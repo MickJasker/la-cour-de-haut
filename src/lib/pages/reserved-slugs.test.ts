@@ -46,7 +46,7 @@ describe("isReservedSlug", () => {
     // File-convention metadata routes claim URL segments as well.
     const metadataRoutes = readdirSync("src/app/[locale]")
       .filter((f) => /^(opengraph-image|twitter-image)\./.test(f))
-      .map((f) => f.split(".")[0]);
+      .map((f) => f.split(".")[0]!);
 
     for (const segment of [...topLevel, ...underLocale, ...metadataRoutes]) {
       expect(isReservedSlug(segment), `"${segment}" must be reserved`).toBe(

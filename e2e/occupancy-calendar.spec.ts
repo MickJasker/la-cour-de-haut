@@ -27,7 +27,7 @@ function monthLabel(month: string): string {
 
 function shiftMonth(month: string, delta: number): string {
   const [y, m] = month.split("-").map(Number);
-  const d = new Date(Date.UTC(y, m - 1 + delta, 1));
+  const d = new Date(Date.UTC(y!, m! - 1 + delta, 1));
   return d.toISOString().slice(0, 7);
 }
 

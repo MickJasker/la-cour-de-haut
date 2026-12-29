@@ -101,8 +101,8 @@ test.describe("owner blocks", () => {
       FROM owner_block WHERE label = 'E2E eigen verblijf'
     `;
     expect(rows).toHaveLength(1);
-    expect(rows[0].start_date).toBe(day10);
-    expect(rows[0].end_date).toBe(day14);
+    expect(rows[0]!.start_date).toBe(day10);
+    expect(rows[0]!.end_date).toBe(day14);
   });
 
   test("a block created without a label shows Geblokkeerd", async ({

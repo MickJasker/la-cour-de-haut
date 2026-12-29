@@ -120,8 +120,8 @@ export type DayCell = {
 
 /** Shifts a YYYY-MM month string by `delta` months, across year boundaries. */
 export function addMonths(month: string, delta: number): string {
-  const [year, monthNumber] = month.split("-").map(Number);
-  const shifted = new Date(Date.UTC(year, monthNumber - 1 + delta, 1));
+  const shifted = new Date(`${month}-01T00:00:00Z`);
+  shifted.setUTCMonth(shifted.getUTCMonth() + delta);
   return toUtcDayString(shifted).slice(0, 7);
 }
 
