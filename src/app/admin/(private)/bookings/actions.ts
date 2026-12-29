@@ -26,7 +26,6 @@ async function run(
   id: string,
   action: BookingAction,
 ): Promise<TransitionActionState> {
-  await verifySession();
   // applyTransition owns the iCal feed invalidation (ADR-0024); this layer
   // only refreshes the admin page.
   const result = await applyTransition(id, action);
@@ -39,29 +38,35 @@ async function run(
 // confirm date inside applyTransition and frozen onto the booking — the owner
 // no longer picks a deadline. See ADR-0021.
 export async function confirmBookingAction(id: string) {
+  await verifySession();
   return run(id, "confirm");
 }
 
 export async function declineBookingAction(id: string) {
+  await verifySession();
   return run(id, "decline");
 }
 
 /** Two-stage path: the deposit landed; balance + borg still due before arrival. */
 export async function markDepositPaidBookingAction(id: string) {
+  await verifySession();
   return run(id, "mark_deposit_paid");
 }
 
 /** Two-stage path: the balance (incl. borg) landed → confirmed. */
 export async function markBalancePaidBookingAction(id: string) {
+  await verifySession();
   return run(id, "mark_balance_paid");
 }
 
 /** Collapse path: the single 100% + borg payment landed → confirmed. */
 export async function markPaidBookingAction(id: string) {
+  await verifySession();
   return run(id, "mark_paid");
 }
 
 export async function cancelBookingAction(id: string) {
+  await verifySession();
   return run(id, "cancel");
 }
 
