@@ -23,6 +23,7 @@ React Doctor did not block the upgrade, but its CI job failed only on errors and
     - `strict-boolean-expressions` (120), `no-confusing-void-expression` (94), `prefer-readonly-parameter-types` (626), `consistent-return` (11), `strict-void-return` (4), `prefer-optional-chain` (2) and any other type-aware rule missing from the config: strictness or style preferences outside the `typescript-eslint` recommended set.
 - **The ADR-0026 status-write rule is an oxlint JS plugin**, `lint/booking-plugin.mts`, using the same selector as before. oxlint has no `no-restricted-syntax`.
 - **oxlint is pinned to an exact version** and held in `renovate.json5`, because JS plugins are alpha. `status-write-rule.test.ts` runs the real config, so an upgrade that breaks the plugin fails the unit tests.
+- **oxfmt replaces Prettier as the formatter**, configured in `.oxfmtrc.json`. It is pinned to an exact version and held in `renovate.json5` (the `oxfmt` rule has `enabled: false`), because it is pre-1.0 and a bump can reformat the repo and fail the Format job.
 
 ## Alternatives rejected
 
