@@ -1,4 +1,5 @@
 import { Resend, type WebhookEventPayload } from "resend";
+import { sendBackupAlert } from "@/lib/backup-alert";
 import {
   isDeliveryFailure,
   recordDeliveryFailure,
@@ -63,5 +64,8 @@ function errorLabel(err: unknown): string {
 }
 
 async function processEvent(messageId: string, event: WebhookEventPayload) {
-  if (isDeliveryFailure(event)) await recordDeliveryFailure(messageId, event);
+  if (isDeliveryFailure(event)) {
+    await recordDeliveryFailure(messageId, event);
+    await sendBackupAlert(messageId);
+  }
 }
