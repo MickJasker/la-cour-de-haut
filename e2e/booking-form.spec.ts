@@ -181,32 +181,6 @@ test.describe("booking form — long-stay discount", () => {
     await sql`DELETE FROM booking_request WHERE email = 'test@example.com'`;
   });
 
-  const dutchDays = [
-    "zondag",
-    "maandag",
-    "dinsdag",
-    "woensdag",
-    "donderdag",
-    "vrijdag",
-    "zaterdag",
-  ];
-  const dutchMonths = [
-    "januari",
-    "februari",
-    "maart",
-    "april",
-    "mei",
-    "juni",
-    "juli",
-    "augustus",
-    "september",
-    "oktober",
-    "november",
-    "december",
-  ];
-  const toAriaLabel = (d: Date) =>
-    `${dutchDays[d.getDay()]} ${d.getDate()} ${dutchMonths[d.getMonth()]} ${d.getFullYear()}`;
-
   async function selectDates(
     page: import("@playwright/test").Page,
     nights: number,
@@ -215,15 +189,8 @@ test.describe("booking form — long-stay discount", () => {
     checkin.setDate(checkin.getDate() + 2);
     const checkout = new Date(checkin);
     checkout.setDate(checkout.getDate() + nights);
-    await page.locator(`button[aria-label="${toAriaLabel(checkin)}"]`).click();
-    // Navigate to the next month if checkout falls outside the currently visible month
-    if (
-      checkout.getMonth() !== checkin.getMonth() ||
-      checkout.getFullYear() !== checkin.getFullYear()
-    ) {
-      await page.locator(".rdp-button_next").click();
-    }
-    await page.locator(`button[aria-label="${toAriaLabel(checkout)}"]`).click();
+    await pickDay(page, checkin);
+    await pickDay(page, checkout);
     await page.waitForFunction(() => {
       const from = document.querySelector<HTMLInputElement>(
         "input[name='stayDates.from']",
@@ -348,50 +315,6 @@ test.describe("booking form — payment-schedule breakdown", () => {
       method: "POST",
     });
   });
-
-  const dutchDays = [
-    "zondag",
-    "maandag",
-    "dinsdag",
-    "woensdag",
-    "donderdag",
-    "vrijdag",
-    "zaterdag",
-  ];
-  const dutchMonths = [
-    "januari",
-    "februari",
-    "maart",
-    "april",
-    "mei",
-    "juni",
-    "juli",
-    "augustus",
-    "september",
-    "oktober",
-    "november",
-    "december",
-  ];
-  const toAriaLabel = (d: Date) =>
-    `${dutchDays[d.getDay()]} ${d.getDate()} ${dutchMonths[d.getMonth()]} ${d.getFullYear()}`;
-
-  // Clicks a day, navigating forward month-by-month until it is visible — robust
-  // to check-in/out falling outside the initially rendered month.
-  async function pickDay(
-    page: import("@playwright/test").Page,
-    d: Date,
-  ): Promise<void> {
-    const selector = `button[aria-label="${toAriaLabel(d)}"]`;
-    for (let i = 0; i < 12; i++) {
-      const btn = page.locator(selector).first();
-      if ((await btn.count()) > 0 && (await btn.isVisible())) {
-        await btn.click();
-        return;
-      }
-      await page.locator(".rdp-button_next").click();
-    }
-    throw new Error(`day not selectable: ${toAriaLabel(d)}`);
-  }
 
   async function selectRange(
     page: import("@playwright/test").Page,
