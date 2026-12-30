@@ -32,8 +32,13 @@ React Doctor did not block the upgrade, but its CI job failed only on errors and
 
 ## Consequences
 
-- Four rules have no oxlint equivalent: `react/no-deprecated`, `react-hooks/config`, `react-hooks/gating` and `@next/next/no-location-assign-relative-destination`. (`react/jsx-uses-react` and `react/jsx-uses-vars` only fed ESLint's unused-variable check and are not needed.)
+- Four rules have no oxlint equivalent as of 1.100.0. We accept each gap instead of porting the rule (#287):
+  - `react-hooks/config` and `react-hooks/gating` check React Compiler options and gating. We only set `reactCompiler: true`, so they have nothing to check. Revisit if we configure either.
+  - `react/no-deprecated`: React 19 and its types have dropped many of the APIs it reports, so using those is a type error. `typescript/no-deprecated` would cover more, but stays off for the reason above.
+  - `@next/next/no-location-assign-relative-destination`: the only `window.location` assignment in `src` is the locale switch, which must be a full navigation. Enable the native rule once an oxlint release has it ([oxc#26301](https://github.com/oxc-project/oxc/pull/26301)).
+- `react/jsx-uses-react` and `react/jsx-uses-vars` only fed ESLint's unused-variable check and are not needed.
 - `jsx-a11y` coverage grows from 6 rules to the whole `correctness` set. `prefer-tag-over-role` is off, because its suggestions do not fit our components.
-- Without React Doctor we lose its dead-code report (unused files and exports) and its React, Next.js and security heuristics, such as sequential awaits and `server-auth-actions`. `oxlint-plugin-react-doctor` can bring the heuristics back as a JS plugin.
+- Without React Doctor we lose its React, Next.js and security heuristics. `oxlint-plugin-react-doctor` could bring many of them back, but we rejected it (#287). A trial of 0.9.23 gave 261 reports on `src`: 189 were about new functions, objects, arrays or JSX as props, which React Compiler largely makes moot. `server-auth-actions` only flagged the public booking form, and `verify-session.test.ts` already enforces auth in the admin. The plugin would also be a second one on oxlint's alpha plugin API.
+- We also lose its dead-code report (unused files and exports), which needs the whole module graph and so cannot be an oxlint rule. #332 evaluates knip for this.
 - `eslint-disable` comments keep working. An unused one is an error.
 - CI runs `next typegen` before linting. Without the generated types lint still passes, but type-aware rules cannot check code that uses them.
