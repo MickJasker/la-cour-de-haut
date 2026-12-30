@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { neon } from "@neondatabase/serverless";
+import { isServerAction } from "./server-action";
 
 const IMAGE_URL = "https://picsum.photos/seed/sortable-test/800/600";
 const IDS = ["sortable-a", "sortable-b", "sortable-c"] as const;
@@ -74,11 +75,6 @@ async function moveDownWithKeyboard(page: Page, row: Locator) {
   }).toPass();
   await page.keyboard.press("Space");
 }
-
-const isServerAction = (request: {
-  method(): string;
-  headers(): Record<string, string>;
-}) => request.method() === "POST" && "next-action" in request.headers();
 
 for (const list of LISTS) {
   test.describe(`sortable ${list.name}`, () => {
