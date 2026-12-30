@@ -1,12 +1,12 @@
 minimumReleaseAge: 10080
 trustPolicy: no-downgrade
 
-# @vercel/oidc lost its npm provenance attestation as of 3.8.2 (2026-08-03)
-# and every release since; pin to the last attested version until that's
-# resolved upstream. Same publish timestamp as the @vercel/functions
-# provenance loss pinned in package.json — likely one release-pipeline change.
+# "-" removes the dependency. drizzle-kit 0.31 still lists the deprecated
+# @esbuild-kit/esm-loader but never loads it, and it pulls in esbuild 0.18
+# (GHSA-67mh-4wv8-2f99). Delete this once we're on drizzle-kit 1.0, which
+# dropped the dependency.
 overrides:
-  "@vercel/oidc": "3.8.1"
+  "drizzle-kit>@esbuild-kit/esm-loader": "-"
 
 packages:
   - .
