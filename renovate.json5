@@ -60,16 +60,6 @@
 
     // Intentional holds. Delete a rule once its lift condition is met.
     {
-      description: "Hold: @vercel/functions is exact-pinned because it lost npm provenance (pnpm trustPolicy rejects newer). Lift when upstream restores provenance",
-      matchPackageNames: ["@vercel/functions"],
-      enabled: false,
-    },
-    {
-      description: "Hold: @vercel/oidc is overridden in pnpm-workspace.yaml to 3.8.1, the last attested version (same cause). Lift with the @vercel/functions pin",
-      matchPackageNames: ["@vercel/oidc"],
-      enabled: false,
-    },
-    {
       description: "Hold: lefthook 2.2.2+ has no npm trust evidence (earlier releases had a trusted publisher), which pnpm's trustPolicy: no-downgrade rejects (ERR_PNPM_TRUST_DOWNGRADE) and fails the whole weekly batch's lockfile. Lift when a release restores provenance",
       matchPackageNames: ["lefthook"],
       enabled: false,
