@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { neon } from "@neondatabase/serverless";
+import { waitForServerAction } from "./server-action";
 
 async function clearContentBlocks() {
   const sql = neon(process.env.DATABASE_URL!);
@@ -278,9 +279,9 @@ test.describe("content: admin", () => {
     await giteSection
       .getByLabel("Beschrijving (NL)")
       .fill("Opgeslagen beschrijving.");
-    await giteSection.getByRole("button", { name: /opslaan/i }).click();
-    // Wait for the server action network round-trip to complete
-    await page.waitForLoadState("networkidle", { timeout: 10000 });
+    await waitForServerAction(page, () =>
+      giteSection.getByRole("button", { name: /opslaan/i }).click(),
+    );
     await gotoFresh(page, "/nl");
     const section = page.locator("[data-testid='gite-section']");
     await expect(section.getByText("Opgeslagen beschrijving.")).toBeVisible();
@@ -294,8 +295,9 @@ test.describe("content: admin", () => {
     const giteSection = page.locator("[data-testid='admin-gite-section']");
     await giteSection.getByLabel("Beschrijving (NL)").fill(nl);
     // Save triggers auto-translate server-side (no dialog needed).
-    await giteSection.getByRole("button", { name: /opslaan/i }).click();
-    await page.waitForLoadState("networkidle", { timeout: 15000 });
+    await waitForServerAction(page, () =>
+      giteSection.getByRole("button", { name: /opslaan/i }).click(),
+    );
 
     const sql = neon(process.env.DATABASE_URL!);
     const [row] = await sql`
@@ -343,21 +345,22 @@ test.describe("content: admin", () => {
     // onChange (same pattern as gallery.spec.ts / pois.spec.ts) — otherwise
     // setInputFiles can land before the listener is attached and silently no-op.
     await expect(heroSection.getByText(/sleep.*hierheen/i)).toBeVisible();
-    await heroSection.locator("[data-testid='hero-file-input']").setInputFiles({
-      name: "hero-test.jpg",
-      mimeType: "image/jpeg",
-      buffer: Buffer.from(
-        "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8U" +
-          "HRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgN" +
-          "DRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIy" +
-          "MjL/wAARCAABAAEDASIAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAA" +
-          "AAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/" +
-          "aAAwDAQACEQMRAD8AJQAB/9k=",
-        "base64",
-      ),
-    });
     // Upload runs as soon as a file is picked (no separate "Opslaan" click).
-    await page.waitForLoadState("networkidle", { timeout: 15000 });
+    await waitForServerAction(page, () =>
+      heroSection.locator("[data-testid='hero-file-input']").setInputFiles({
+        name: "hero-test.jpg",
+        mimeType: "image/jpeg",
+        buffer: Buffer.from(
+          "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8U" +
+            "HRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgN" +
+            "DRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIy" +
+            "MjL/wAARCAABAAEDASIAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAA" +
+            "AAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/" +
+            "aAAwDAQACEQMRAD8AJQAB/9k=",
+          "base64",
+        ),
+      }),
+    );
 
     const sql = neon(process.env.DATABASE_URL!);
     const [row] = await sql`
@@ -398,8 +401,9 @@ test.describe("content: admin", () => {
     await aboutSection
       .getByLabel("Beschrijving (NL)")
       .fill("Opgeslagen over-ons tekst.");
-    await aboutSection.getByRole("button", { name: /opslaan/i }).click();
-    await page.waitForLoadState("networkidle", { timeout: 10000 });
+    await waitForServerAction(page, () =>
+      aboutSection.getByRole("button", { name: /opslaan/i }).click(),
+    );
     await page.goto("/nl");
     const section = page.locator("[data-testid='about-us-section']");
     await expect(section.getByText("Opgeslagen over-ons tekst.")).toBeVisible();
